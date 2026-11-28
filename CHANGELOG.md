@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.5.196 — 2026-11-28
+
+- Documentation: the README names Provider API 1.1 as current and says that release numbers such as `v0.5.195` count the tools, not the API; GOVERNANCE's tag example matches real release numbers; the implement guide says eleven required operations for a native API, as its table does; CONTRIBUTING says how an accepted pull request lands (its patch is applied to the source, published with the contributor's authorship and sign-off, and the pull request is closed with a `Landed in <commit>` comment).
+
 ## 0.5.195 — 2026-11-28
 
 - Correct the documented conformance-suite count after adding engine-native handover checks.
