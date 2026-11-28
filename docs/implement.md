@@ -223,7 +223,7 @@ class ExampleProvider(Provider):  # __init__ makes self._http from self.credenti
         return RunResult(exit_code=body["code"], stdout=body["out"], stderr=body["err"])
 ```
 
-**Native API.** Serve the ten operations under your base URL, as the OpenAPI file defines them.
+**Native API.** Serve the eleven required operations under your base URL, as the OpenAPI file defines them.
 To see a working server, serve the template adapter over the HTTP API. The `serve` command serves
 any installed adapter, and it needs the `http` extra:
 

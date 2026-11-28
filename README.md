@@ -2,7 +2,7 @@
 
 An open standard for running code in sandboxes and describing what each sandbox provider guarantees.
 
-**Status:** Provider API 1.0 · Capability, declaration, request, and matching formats 0.1 (working draft)
+**Status:** Provider API 1.1 · Capability, declaration, request, and matching formats 0.1 (working draft) · Release numbers such as `v0.5.195` count the tools, not the API ([versioning](GOVERNANCE.md#versioning))
 
 [Implement SPS](docs/implement.md) · [OpenAPI file](spec/provider-api-1.0.openapi.yaml) · [Rules](spec/provider-api.md) · [Specification index](spec/README.md) · [Tutorial](docs/getting-started.md) · [Changelog](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
 
@@ -19,7 +19,7 @@ Without a common standard, every tool that supports more than one sandbox provid
 
 The **Sandbox Provider Spec (SPS)** replaces private integrations and guesswork with an open standard that has two parts:
 
-1. **[Provider API 1.0](spec/provider-api.md):** one interface for driving sandboxes, coupled with a conformance tester (`sandbox-provider-spec test`) that checks whether an implementation follows the rules.
+1. **[Provider API 1.1](spec/provider-api.md):** one interface for driving sandboxes, coupled with a conformance tester (`sandbox-provider-spec test`) that checks whether an implementation follows the rules.
 2. **[Capability vocabulary and matching (format 0.1)](spec/spec.md):** a shared language for stating what a sandbox provider actually guarantees, backed by test reports, so that a tool can check offline whether a provider fits a workload before creating a sandbox.
 
 ### What It Gets You
@@ -48,7 +48,7 @@ SPS checks that request offline against each provider's published capability fil
 
 Start with **[Implement SPS](docs/implement.md)**. It is a single-page guide that covers the two ways to conform, the eleven required operations, discovery and price lists, the `cost` operation, the twelve error codes, optional feature sections, the template adapter, and the conformance tester.
 
-A provider conforms to Provider API 1.0 in one of two ways:
+A provider conforms to Provider API 1.1 in one of two ways:
 
 - **Ship a Python adapter:** Write a small Python package that implements the `Provider` class by translating SPS operations into calls to your existing API. You can start by copying [`template/`](template/), which is a working adapter over a fake provider API.
 - **Serve the HTTP API directly:** Serve the operations defined in [`spec/provider-api-1.0.openapi.yaml`](spec/provider-api-1.0.openapi.yaml) at an HTTPS base URL that you choose. Any Python adapter can also be served over HTTP with `sandbox-provider-spec serve`.
@@ -122,7 +122,7 @@ The vocabulary has 16 gates and 48 knobs; the conformance suite has 297 tests.
 
 | Part | Where | Who uses it |
 | --- | --- | --- |
-| Provider API 1.0 | [`spec/provider-api-1.0.openapi.yaml`](spec/provider-api-1.0.openapi.yaml), [`spec/provider-api.md`](spec/provider-api.md) | Providers and consumers |
+| Provider API 1.1 (the file keeps its 1.0 name) | [`spec/provider-api-1.0.openapi.yaml`](spec/provider-api-1.0.openapi.yaml), [`spec/provider-api.md`](spec/provider-api.md) | Providers and consumers |
 | Python interface, tester, and reference server | [`src/sandbox_provider_spec/v1/`](src/sandbox_provider_spec/v1/) | Adapter authors and consumers |
 | Template adapter and its fake provider | [`template/`](template/) | Adapter authors |
 | Capability vocabulary | [`spec/vocabulary.md`](spec/vocabulary.md) | Optional sections, requests, and declarations |

@@ -10,8 +10,12 @@ Documentation corrections and new example requests are useful starting points.
 
 ## Contributing by pull request
 
-Open pull requests on this repository. Maintainers review contributions and merge accepted
-changes with their authorship and sign-off preserved.
+Open pull requests on this repository; a maintainer reviews them here. This repository is
+published from the maintainers' source tree, so an accepted pull request is not merged with
+GitHub's merge button. The maintainers apply its patch to that source unchanged, and the next
+published commit carries it with your authorship and your `Signed-off-by` lines. The pull
+request is then closed with a comment `Landed in <commit>` that names that commit. A pull
+request that needs changes stays open for you to update, as anywhere else.
 
 ## Sign your work
 
