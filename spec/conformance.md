@@ -882,7 +882,7 @@ underscores. Export `make_driver(*, execution_class, fixtures)`, record `provide
 `execution_class` and `sdk_versions`, and pin the SDK as an optional dependency. The command
 finds implemented modules from its hard-coded provider-name list in
 [conformance.py](../src/sandbox_provider_spec/conformance.py): `blaxel`, `daytona`,
-`docker_engine`, `e2b`, `modal` and `vercel`. Add a name there only when adding a bundled native driver.
+`docker_engine`, `e2b`, `kubi`, `modal` and `vercel`. Add a name there only when adding a bundled native driver.
 Report authors follow [the report evidence requirements](#committing-and-checking-report-evidence).
 [E2B's driver](../src/sandbox_provider_spec/drivers/e2b.py) is an example.
 
@@ -1050,3 +1050,16 @@ SDK identity. Current [Python SDK documentation](https://vercel.com/docs/sandbox
 installs `vercel`; migration needs new native reports before the declaration can change
 its SDK set. Its observations and explicit unsupported operations follow the same result
 rules above. See [evidence scope](../providers/vercel/evidence.md).
+
+### Kubi
+
+The [Kubi driver](../src/sandbox_provider_spec/drivers/kubi.py) calls
+[Kubi's public HTTP API](https://docs.trykubi.com) with `httpx`; Kubi publishes no Python
+SDK. A sandbox is a disposable Kubi screen, a Linux desktop in its own VM, named with the
+run's native name before its readiness wait and given a one-hour end time. The driver covers
+the desktop tests: a create that requires any other section is `unsupported`. Screenshots,
+pointer and keyboard input go through the screen's native screenshot and action calls, in the
+desktop's own pixel space, and the live link is the screen's view-only viewer link. Commands
+long-poll Kubi's exec for up to 25 seconds at a time, within the step's timeout plus 60
+seconds. Cleanup deletes the screen and confirms that it reads as deleted, and a process is
+killed and confirmed ended.
