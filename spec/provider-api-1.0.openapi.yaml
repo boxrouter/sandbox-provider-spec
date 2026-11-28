@@ -1887,6 +1887,15 @@ components:
       properties:
         id: {type: string, minLength: 1, description: "`default` for the main class; `create` names a class by this id."}
         name: {type: string, minLength: 1, description: "The display name."}
+        os:
+          type: string
+          pattern: "^[a-z][a-z0-9_]{0,31}$"
+          default: linux
+          description: >-
+            The operating system that a sandbox of this class runs. 1.x defines only `linux`, which is also what a class
+            that leaves the field out runs. A reader leaves out a class that names a value it does not define, before it
+            checks or reads anything else in the class (rule `provider-api/other-systems-left-out`), so a later minor
+            can add another system without changing what any consumer does with the classes it reads.
         ready:
           type: boolean
           description: False means do not create new sandboxes in this class now; existing sandboxes keep working.
@@ -2071,7 +2080,18 @@ components:
         classes:
           type: array
           minItems: 1
-          items: {$ref: "#/components/schemas/SandboxClass"}
+          items:
+            if:
+              type: object
+              required: [os]
+              properties:
+                os: {not: {const: linux}}
+            then:
+              type: object
+              description: >-
+                A class for an operating system that this version does not define. A reader leaves it out unread (rule
+                `provider-api/other-systems-left-out`), so nothing in it is checked here.
+            else: {$ref: "#/components/schemas/SandboxClass"}
           description: The sandbox classes that this account can use.
       description: >-
         What this account can create, and the list prices. Two accounts may see different classes, regions and sizes; a plan

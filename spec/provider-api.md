@@ -362,11 +362,20 @@ out. 1.1 requires `cost` (section 10). A consumer reads
 unknown request fields (section 2), a requirement is never dropped without notice. A 2.0 would be
 a new path (`/v2`), served beside `/v1` for a transition period.
 
-Every class in 1.0 is a Linux sandbox, and a class that names no operating system is one. A later
-1.x may let a class be another operating system without breaking a consumer written before it: that
-class is never `default`, a request that names no class gets `default`, and `create` reaches any
-other class only by naming its id. A consumer that does not know the field naming the operating
-system therefore never meets such a class unless it asks for it.
+Every class in 1.x is a Linux sandbox so far. A class states its operating system in `os`: 1.x
+defines only `linux`, and a class that leaves `os` out runs Linux. A later minor may define another
+value without breaking a consumer written before it, because such a consumer never reads that class.
+
+- A consumer **MUST** leave out every class whose `os` is a value that it does not define, before <!-- rule: provider-api/other-systems-left-out -->
+  it checks or reads anything else in the class: it does not route a request to it, choose it for
+  a request that names no class, test it, price it, or count its operations, sections or prices
+  as the provider's.
+
+A class whose `os` is not `linux` is never `default`, so a `create` that names no class gets a Linux
+sandbox. A consumer that chooses among classes by their facts, as a router does, chooses only among
+the classes it read, so a request that names no operating system never reaches another one. A
+discovery whose every class names another system offers such a consumer nothing, and it treats the
+document as one it cannot use.
 
 ## 14. The adapter manifest and author rules
 
