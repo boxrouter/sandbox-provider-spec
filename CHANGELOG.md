@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.6.9 — 2026-11-29
+
+- The TypeScript client is prepared for npm as `@boxrouter/sandbox-provider-spec-client` (alpha), with a workflow that publishes the client of a release tag. Every word list in its generated types is now open (`(string & {})`), so a word of a later minor reaches a `switch` that handles it, and `discovery()` leaves out a class for an operating system other than Linux.
+
 ## 0.6.8 — 2026-11-29
 
 - Repository front page: `openapi.yaml` and `openapi.json` at the root hold the whole provider API
