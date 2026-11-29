@@ -52,7 +52,7 @@ provider satisfies it.
 
 The package includes declarations and their cited reports. Find a declaration using
 `sandbox-provider-spec installed-declaration docker-engine`; the command prints its absolute path.
-Use that path with `match`, as in the [checked README transcript](../README.md#for-tools-that-choose-a-sandbox).
+Use that path with `match`, as in the [checked transcript in What SPS is](overview.md#choose-a-sandbox-for-a-workload).
 Paths discovered this way work with both a source install and a wheel install.
 
 `match` prints `eligible` or `not eligible` for each provider or execution class, followed
@@ -78,6 +78,6 @@ Other common reasons:
 
 Keep requirements your program needs. To investigate a refusal, [inspect the cited evidence](how-to/read-evidence.md).
 To try a larger workload, copy a request from the source checkout's
-[`examples/requests` directory](https://github.com/boxrouter/sandbox-provider-spec/tree/main/examples/requests)
+[`examples/requests` directory](https://github.com/boxrouter/sandbox-provider-spec/tree/main/docs/examples/requests)
 and save it locally, then
 [compare more providers](how-to/compare-providers.md).

@@ -5,7 +5,7 @@
 
 `SpsClient` calls any server that implements the [Sandbox Provider API](../../docs/implement.md)
 from TypeScript. It has no runtime dependency: it uses the global `fetch` (Node 22 or later).
-Its types are generated from the package's one OpenAPI file, `spec/provider-api-1.0.openapi.yaml`.
+Its types are generated from the package's single-file OpenAPI document, `openapi.yaml`.
 
 This client is not published to a package registry.
 

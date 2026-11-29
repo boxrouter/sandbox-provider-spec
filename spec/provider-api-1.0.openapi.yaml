@@ -10,7 +10,7 @@ info:
     `spec_version` 1.1 or later implements `cost` too. This file is the
     authority for the shapes of every request and result. The rules that span operations
     (idempotency, lifetime, ids, destroy, files, processes, cost, errors, versioning) are in
-    provider-api.md next to this file.
+    spec/provider-api.md of the specification repository.
 
     Every operation has a dotted name, such as `files.read`. The `operationId` is that name with
     each dot replaced by an underscore (`files_read`).

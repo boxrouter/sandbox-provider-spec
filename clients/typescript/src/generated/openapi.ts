@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: BoxRouter, Inc.
 // SPDX-License-Identifier: Apache-2.0
-// This file is generated from spec/provider-api-1.0.openapi.yaml: run `npm run generate`, never edit it.
+// This file is generated from openapi.yaml: run `npm run generate`, never edit it.
 
 export type ClientOptions = {
     baseUrl: `${string}://{base_url}` | (string & {});
@@ -111,7 +111,7 @@ export type Size = {
 };
 
 /**
- * One priced item of a class. The four required fields are enough to publish a price list; the rest state the rules that real price lists have. An item that a class does not list has an unknown price, never a zero price.
+ * One priced item of a class. The four required fields are enough to publish a price list; the rest state the rules that real price lists have. An item that a class does not list has an unknown price, never a zero price. A field that a reader does not define may change what the price charges, so the reader leaves out the whole price (rule `provider-api/unknown-words-left-out`); a provider's own field has the `x-<provider_id>-` prefix (section 2).
  */
 export type Price = unknown & {
     item: PriceItem;
@@ -168,6 +168,11 @@ export type Price = unknown & {
      * Only for this named variant of the class, such as `preemptible`.
      */
     variant?: string;
+    [key: string]: unknown | PriceItem | Decimal | PriceUnit | 'allocated' | 'used' | 'max_allocated_used' | 'fixed' | 'count' | boolean | Array<'running' | 'paused' | 'stopped'> | number | {
+        quantity: Decimal;
+        period: 'month' | 'sandbox';
+        scope: 'account' | 'sandbox';
+    } | Size | string | undefined;
 };
 
 /**
@@ -285,11 +290,11 @@ export type SandboxClass = {
     /**
      * Regions, located-in countries, sizes, default size, disk, arch, maximum lifetime and the other SPS resource facts.
      */
-    resources: Resources;
+    resources: DeclarationResources;
     /**
      * How the provider ends a sandbox when its lifetime runs out.
      */
-    lifetime_timer: LifetimeTimer;
+    lifetime_timer: DeclarationLifetimeTimer;
     /**
      * Who ends a sandbox in this class when its lifetime runs out. `provider` (the default) means the provider does, and the rule `provider-api/lifetime-enforced` applies. `router` means the caller, the router, ends it through its lease and sweeper; the provider still honours `destroy`, and the tester does not check the lifetime timer.
      */
@@ -305,7 +310,7 @@ export type SandboxClass = {
     /**
      * The optional sections claimed, with their variants and knob values. A claim alone turns on nothing.
      */
-    gates?: Gates;
+    gates?: DeclarationGates;
     /**
      * Optional operations that no SPS gate covers. `files.list`, `files.mkdir`, `files.remove` and `files.exists` are listed all four or none, and so are the image operations `image.prepare`, `image.get`, `image.list` and `image.delete` (the class also claims `custom_images` knob `prepared`). `run.base64` says that `run` accepts `output: base64`, and `labels.update`, `cost.capture` and `account.capacity` each stand alone (they are not part of either group), and so does `resume.lifetime` (`resume` takes `lifetime_seconds` and arms that lifetime in the same call; it needs the `pause_resume` section). Two more need `image.prepare`: `image.cost` (`GET /v1/images/{id}/cost`) and `image.prepare.oci_layout` (an OCI image arrives as an image-layout tar in the `context` part, and the provider states `limits.image_layout_bytes`). They turn on when the tester passes them.
      */
@@ -385,15 +390,15 @@ export type CreateRequest = unknown & {
     /**
      * Floors and pins: `cpu_min`, `memory_min_mib`, `disk_min_mib`, `region`, `arch` and the other SPS asks.
      */
-    resources?: RequestSchemaResources;
+    resources?: RequestResources;
     /**
      * The optional sections this sandbox needs, with knob values and settings.
      */
-    requirements?: Requirements;
+    requirements?: RequestRequirements;
     /**
      * A custom image (needs the `custom_images` section). Absent means the class's default image.
      */
-    image?: Image2;
+    image?: RequestImage;
     /**
      * How long the sandbox may run. The provider ends it in the `at_end` state no later than this many seconds after `create` returns, even if the consumer has gone away. Null asks for no lifetime; a provider that cannot run a sandbox without one answers `unsupported`.
      */
@@ -1277,117 +1282,187 @@ export type TerminalLink = {
     expires_at: Timestamp;
 };
 
-export type AtLeast = {
-    at_least: PositiveNumber;
+export type DeclarationResources = {
+    kernel?: DeclarationKernel;
+    kernel_features?: 'unknown' | Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter'>;
+    outbound_traffic?: 'unknown' | Array<'http' | 'any_tcp' | 'udp'>;
+    outbound_ip_families?: 'unknown' | Array<'ipv4' | 'ipv6'>;
+    ipv4_destination_reach?: 'native' | 'nat64' | 'none' | 'unknown';
+    guest_reserved_tcp_ports?: 'unknown' | Array<number>;
+    files_write_executable_effect?: 'preserved' | 'may_clear' | 'unverified';
+    file_stream_max_bytes?: {
+        read?: DeclarationBytesOrUnknown;
+        write?: DeclarationBytesOrUnknown;
+    };
+    long_running?: DeclarationBooleanOrUnknown;
+    size_is_ceiling?: DeclarationBooleanOrUnknown;
+    burstable?: DeclarationBooleanOrUnknown;
+    max_lifetime_seconds?: DeclarationPositiveNumber | DeclarationAtLeast | 'unlimited' | 'unknown';
+    sizes?: 'unknown' | Array<DeclarationSize>;
+    default_size?: DeclarationDefaultSize;
+    disk_mib?: DeclarationNumberOrUnknown;
+    regions?: DeclarationStringListOrUnknown;
+    default_region?: string;
+    located_in?: DeclarationStringListOrUnknown;
+    gpus?: DeclarationStringListOrUnknown;
+    max_gpus?: DeclarationNumberOrUnknown;
+    extendable_lifetime?: DeclarationBooleanOrUnknown;
+    default_user?: string;
+    default_cwd?: string;
+    paused_retention_seconds?: DeclarationNumberOrUnknown;
+    root?: 'unknown' | Array<'by_default' | 'sudo' | 'per_command'>;
+    arch?: 'unknown' | Array<'amd64' | 'arm64'>;
+    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | 'unknown';
+    libc?: 'glibc' | 'musl' | 'unknown';
+    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | 'unknown';
+    max_run_seconds?: DeclarationNumberOrUnknown;
+    max_process_seconds?: DeclarationNumberOrUnknown;
+    disk_in_memory?: DeclarationBooleanOrUnknown;
+    egress_ips?: 'unknown' | Array<'published_ranges' | 'dedicated'>;
+    data_retention?: 'none' | 'safety' | 'retained' | 'unknown';
+    compliance?: 'unknown' | Array<'soc2' | 'soc2_type2' | 'iso27001'>;
+    needs?: DeclarationNeeds;
+    unmet_limits?: DeclarationUnmetLimits;
 };
 
-export type BooleanOrUnknown = boolean | 'unknown';
+export type DeclarationKernel = 'shared' | 'filtered' | 'dedicated' | 'unknown';
 
-export type BytesOrUnknown = number | {
+export type DeclarationBytesOrUnknown = number | {
     at_least: number;
 } | 'unknown';
 
-export type DefaultSize = 'unknown' | {
-    cpu: PositiveNumber;
+export type DeclarationBooleanOrUnknown = boolean | 'unknown';
+
+export type DeclarationPositiveNumber = number;
+
+export type DeclarationAtLeast = {
+    at_least: DeclarationPositiveNumber;
+};
+
+export type DeclarationSize = {
+    cpu?: DeclarationSizeValue;
+    memory_mib?: DeclarationSizeValue;
+    disk_mib?: DeclarationSizeValue;
+};
+
+export type DeclarationSizeValue = DeclarationPositiveNumber | [
+    DeclarationPositiveNumber,
+    DeclarationPositiveNumber
+];
+
+export type DeclarationDefaultSize = 'unknown' | {
+    cpu: DeclarationPositiveNumber;
     memory_mib: number;
     disk_mib?: number;
 };
 
-export type Gate = 'unsupported' | Array<Variant>;
+export type DeclarationNumberOrUnknown = DeclarationPositiveNumber | DeclarationAtLeast | 'unlimited' | 'unknown';
 
-export type Kernel = 'shared' | 'filtered' | 'dedicated' | 'unknown';
+export type DeclarationStringListOrUnknown = 'unknown' | Array<string>;
 
-export type KnobValue = string | boolean | number | Array<string | boolean | number> | AtLeast;
-
-export type Needs = {
+export type DeclarationNeeds = {
     [key: string]: Array<string>;
 };
 
-export type NumberOrUnknown = PositiveNumber | AtLeast | 'unlimited' | 'unknown';
-
-export type PolicyValue = 'deny_all' | 'allowlist' | 'denylist' | 'open' | 'unknown' | Array<'deny_all' | 'allowlist' | 'denylist' | 'open'>;
-
-export type PositiveNumber = number;
-
-export type Size2 = {
-    cpu?: SizeValue;
-    memory_mib?: SizeValue;
-    disk_mib?: SizeValue;
-};
-
-export type SizeCeiling = {
-    cpu: PositiveNumber;
-    memory_mib: number;
-};
-
-export type SizeValue = PositiveNumber | [
-    PositiveNumber,
-    PositiveNumber
-];
-
-export type StringListOrUnknown = 'unknown' | Array<string>;
-
-export type UnmetLimits = {
+export type DeclarationUnmetLimits = {
     sizes?: {
-        [key: string]: SizeCeiling | 'unknown';
+        [key: string]: DeclarationSizeCeiling | 'unknown';
     };
     [key: string]: {
         [key: string]: number | 'unknown';
     } | {
-        [key: string]: SizeCeiling | 'unknown';
+        [key: string]: DeclarationSizeCeiling | 'unknown';
     } | undefined;
 };
 
-export type Variant = unknown & {
-    on_idle?: KnobValue;
-    keeps?: KnobValue;
-    custom_idle_time?: BooleanOrUnknown;
-    auto_wake?: BooleanOrUnknown;
-    access?: KnobValue;
-    credential?: KnobValue;
-    revocable?: BooleanOrUnknown;
-    link_lifetime_seconds?: NumberOrUnknown;
-    websocket?: BooleanOrUnknown;
-    loopback?: BooleanOrUnknown;
-    any_port?: BooleanOrUnknown;
-    survives_pause?: BooleanOrUnknown;
+export type DeclarationSizeCeiling = {
+    cpu: DeclarationPositiveNumber;
+    memory_mib: number;
+};
+
+export type DeclarationLifetimeTimer = {
+    enforced_by: 'provider' | 'router';
+    counts_paused_time: DeclarationBooleanOrUnknown;
+    at_end: 'paused' | 'stopped' | 'destroyed' | 'unknown' | Array<'paused' | 'stopped' | 'destroyed'>;
+    adjustable?: DeclarationBooleanOrUnknown;
+    clearable?: DeclarationBooleanOrUnknown;
+    step_seconds?: number | 'unknown';
+    counts_from?: 'create' | 'ready' | 'unknown';
+    min_seconds?: number | 'unknown';
+    after_resume?: 'same' | 'pauses' | 'unknown';
+};
+
+export type DeclarationGates = {
+    fuse_mount?: DeclarationGate;
+    idle_shutdown?: DeclarationGate;
+    pause_resume?: DeclarationGate;
+    previews?: DeclarationGate;
+    network_lockdown?: DeclarationGate;
+    hidden_secrets?: DeclarationGate;
+    snapshots?: DeclarationGate;
+    volumes?: DeclarationGate;
+    custom_images?: DeclarationGate;
+    processes?: DeclarationGate;
+    user_selection?: DeclarationGate;
+    terminal?: DeclarationGate;
+    docker?: DeclarationGate;
+    tcp_ports?: DeclarationGate;
+    desktop?: DeclarationGate;
+    file_links?: DeclarationGate;
+};
+
+export type DeclarationGate = 'unsupported' | Array<DeclarationVariant>;
+
+export type DeclarationVariant = unknown & {
+    on_idle?: DeclarationKnobValue;
+    keeps?: DeclarationKnobValue;
+    custom_idle_time?: DeclarationBooleanOrUnknown;
+    auto_wake?: DeclarationBooleanOrUnknown;
+    access?: DeclarationKnobValue;
+    credential?: DeclarationKnobValue;
+    revocable?: DeclarationBooleanOrUnknown;
+    link_lifetime_seconds?: DeclarationNumberOrUnknown;
+    websocket?: DeclarationBooleanOrUnknown;
+    loopback?: DeclarationBooleanOrUnknown;
+    any_port?: DeclarationBooleanOrUnknown;
+    survives_pause?: DeclarationBooleanOrUnknown;
     reserved_ports?: Array<number>;
-    policy?: PolicyValue;
-    changeable?: BooleanOrUnknown;
-    switchable?: BooleanOrUnknown;
-    rotates?: BooleanOrUnknown;
-    scrubs_responses?: BooleanOrUnknown;
-    header_templates?: BooleanOrUnknown;
-    transparent?: BooleanOrUnknown;
-    injection?: KnobValue;
-    intercepts?: KnobValue;
-    original_after?: KnobValue;
-    deletable?: BooleanOrUnknown;
-    retention_seconds?: NumberOrUnknown;
-    sharing?: KnobValue;
-    read_only_mounts?: BooleanOrUnknown;
-    kind?: KnobValue;
-    source?: KnobValue;
-    prepared?: BooleanOrUnknown;
-    runs_entrypoint?: BooleanOrUnknown;
-    build_context?: BooleanOrUnknown;
-    image_config?: KnobValue;
-    image_defaults?: BooleanOrUnknown;
-    networking?: KnobValue;
-    tls?: KnobValue;
-    live_view?: BooleanOrUnknown;
-    operations?: KnobValue;
-    user_selection?: BooleanOrUnknown;
-    max_ports?: NumberOrUnknown;
-    max_allow?: NumberOrUnknown;
-    max_deny?: NumberOrUnknown;
-    allow_wildcards?: BooleanOrUnknown;
-    inject_wildcards?: BooleanOrUnknown;
+    policy?: DeclarationPolicyValue;
+    changeable?: DeclarationBooleanOrUnknown;
+    switchable?: DeclarationBooleanOrUnknown;
+    rotates?: DeclarationBooleanOrUnknown;
+    scrubs_responses?: DeclarationBooleanOrUnknown;
+    header_templates?: DeclarationBooleanOrUnknown;
+    transparent?: DeclarationBooleanOrUnknown;
+    injection?: DeclarationKnobValue;
+    intercepts?: DeclarationKnobValue;
+    original_after?: DeclarationKnobValue;
+    deletable?: DeclarationBooleanOrUnknown;
+    retention_seconds?: DeclarationNumberOrUnknown;
+    sharing?: DeclarationKnobValue;
+    read_only_mounts?: DeclarationBooleanOrUnknown;
+    kind?: DeclarationKnobValue;
+    source?: DeclarationKnobValue;
+    prepared?: DeclarationBooleanOrUnknown;
+    runs_entrypoint?: DeclarationBooleanOrUnknown;
+    build_context?: DeclarationBooleanOrUnknown;
+    image_config?: DeclarationKnobValue;
+    image_defaults?: DeclarationBooleanOrUnknown;
+    networking?: DeclarationKnobValue;
+    tls?: DeclarationKnobValue;
+    live_view?: DeclarationBooleanOrUnknown;
+    operations?: DeclarationKnobValue;
+    user_selection?: DeclarationBooleanOrUnknown;
+    max_ports?: DeclarationNumberOrUnknown;
+    max_allow?: DeclarationNumberOrUnknown;
+    max_deny?: DeclarationNumberOrUnknown;
+    allow_wildcards?: DeclarationBooleanOrUnknown;
+    inject_wildcards?: DeclarationBooleanOrUnknown;
     entry_kinds?: 'unknown' | Array<'names' | 'addresses'>;
-    max_mounts?: NumberOrUnknown;
-    max_tcp_ports?: NumberOrUnknown;
-    max_inject_into?: NumberOrUnknown;
-    idle_seconds?: PositiveNumber;
+    max_mounts?: DeclarationNumberOrUnknown;
+    max_tcp_ports?: DeclarationNumberOrUnknown;
+    max_inject_into?: DeclarationNumberOrUnknown;
+    idle_seconds?: DeclarationPositiveNumber;
     ports?: Array<number>;
     allow?: Array<string>;
     deny?: Array<string>;
@@ -1398,104 +1473,56 @@ export type Variant = unknown & {
     image?: string | {
         [key: string]: unknown;
     };
-    resizes_on_restore?: BooleanOrUnknown;
-    input?: BooleanOrUnknown;
-    cancel?: BooleanOrUnknown;
-    reattach?: BooleanOrUnknown;
-    commands?: BooleanOrUnknown;
-    files_write?: BooleanOrUnknown;
-    process_start?: BooleanOrUnknown;
-    needs?: Needs;
+    resizes_on_restore?: DeclarationBooleanOrUnknown;
+    input?: DeclarationBooleanOrUnknown;
+    cancel?: DeclarationBooleanOrUnknown;
+    reattach?: DeclarationBooleanOrUnknown;
+    commands?: DeclarationBooleanOrUnknown;
+    files_write?: DeclarationBooleanOrUnknown;
+    process_start?: DeclarationBooleanOrUnknown;
+    needs?: DeclarationNeeds;
     conflicts?: Array<string>;
 };
 
-export type Gates = {
-    fuse_mount?: Gate;
-    idle_shutdown?: Gate;
-    pause_resume?: Gate;
-    previews?: Gate;
-    network_lockdown?: Gate;
-    hidden_secrets?: Gate;
-    snapshots?: Gate;
-    volumes?: Gate;
-    custom_images?: Gate;
-    processes?: Gate;
-    user_selection?: Gate;
-    terminal?: Gate;
-    docker?: Gate;
-    tcp_ports?: Gate;
-    desktop?: Gate;
-    file_links?: Gate;
-};
+export type DeclarationKnobValue = string | boolean | number | Array<string | boolean | number> | DeclarationAtLeast;
 
-export type LifetimeTimer = {
-    enforced_by: 'provider' | 'router';
-    counts_paused_time: BooleanOrUnknown;
-    at_end: 'paused' | 'stopped' | 'destroyed' | 'unknown' | Array<'paused' | 'stopped' | 'destroyed'>;
-    adjustable?: BooleanOrUnknown;
-    clearable?: BooleanOrUnknown;
-    step_seconds?: number | 'unknown';
-    counts_from?: 'create' | 'ready' | 'unknown';
-    min_seconds?: number | 'unknown';
-    after_resume?: 'same' | 'pauses' | 'unknown';
-};
+export type DeclarationPolicyValue = 'deny_all' | 'allowlist' | 'denylist' | 'open' | 'unknown' | Array<'deny_all' | 'allowlist' | 'denylist' | 'open'>;
 
-export type Resources = {
-    kernel?: Kernel;
-    kernel_features?: 'unknown' | Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter'>;
-    outbound_traffic?: 'unknown' | Array<'http' | 'any_tcp' | 'udp'>;
-    outbound_ip_families?: 'unknown' | Array<'ipv4' | 'ipv6'>;
-    ipv4_destination_reach?: 'native' | 'nat64' | 'none' | 'unknown';
-    guest_reserved_tcp_ports?: 'unknown' | Array<number>;
-    files_write_executable_effect?: 'preserved' | 'may_clear' | 'unverified';
-    file_stream_max_bytes?: {
-        read?: BytesOrUnknown;
-        write?: BytesOrUnknown;
+export type DeclarationLimit = DeclarationNumberOrUnknown;
+
+export type RequestResources = {
+    cpu_min?: number;
+    memory_min_mib?: number;
+    disk_min_mib?: number;
+    extendable_lifetime?: boolean;
+    region?: string;
+    gpu_count?: number;
+    gpu_model?: string | Array<string>;
+    kernel?: 'shared' | 'filtered' | 'dedicated' | Array<'shared' | 'filtered' | 'dedicated'>;
+    kernel_features?: Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter'>;
+    outbound_traffic?: Array<'http' | 'any_tcp' | 'udp'>;
+    outbound_ip_families?: Array<'ipv4' | 'ipv6'>;
+    long_running?: boolean;
+    size_is_ceiling?: boolean;
+    burstable?: boolean;
+    paused_retention_seconds?: number;
+    root?: 'by_default' | 'sudo' | 'per_command' | Array<'by_default' | 'sudo' | 'per_command'>;
+    arch?: 'amd64' | 'arm64' | Array<'amd64' | 'arm64'>;
+    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | Array<'apt' | 'apk' | 'dnf' | 'pacman' | 'none'>;
+    libc?: 'glibc' | 'musl' | Array<'glibc' | 'musl'>;
+    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | Array<'process_killed' | 'sandbox_ended'>;
+    run_seconds?: number;
+    process_seconds?: number;
+    egress_ips?: 'published_ranges' | 'dedicated' | Array<'published_ranges' | 'dedicated'>;
+    data_retention?: 'none' | 'safety' | 'retained' | Array<'none' | 'safety' | 'retained'>;
+    compliance?: Array<'soc2' | 'soc2_type2' | 'iso27001'>;
+    file_stream_bytes?: {
+        read?: number;
+        write?: number;
     };
-    long_running?: BooleanOrUnknown;
-    size_is_ceiling?: BooleanOrUnknown;
-    max_lifetime_seconds?: PositiveNumber | AtLeast | 'unlimited' | 'unknown';
-    sizes?: 'unknown' | Array<Size2>;
-    default_size?: DefaultSize;
-    disk_mib?: NumberOrUnknown;
-    regions?: StringListOrUnknown;
-    default_region?: string;
-    located_in?: StringListOrUnknown;
-    gpus?: StringListOrUnknown;
-    max_gpus?: NumberOrUnknown;
-    extendable_lifetime?: BooleanOrUnknown;
-    default_user?: string;
-    default_cwd?: string;
-    paused_retention_seconds?: NumberOrUnknown;
-    root?: 'unknown' | Array<'by_default' | 'sudo' | 'per_command'>;
-    arch?: 'unknown' | Array<'amd64' | 'arm64'>;
-    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | 'unknown';
-    libc?: 'glibc' | 'musl' | 'unknown';
-    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | 'unknown';
-    max_run_seconds?: NumberOrUnknown;
-    max_process_seconds?: NumberOrUnknown;
-    disk_in_memory?: BooleanOrUnknown;
-    egress_ips?: 'unknown' | Array<'published_ranges' | 'dedicated'>;
-    data_retention?: 'none' | 'safety' | 'retained' | 'unknown';
-    compliance?: 'unknown' | Array<'soc2' | 'soc2_type2' | 'iso27001'>;
-    needs?: Needs;
-    unmet_limits?: UnmetLimits;
 };
 
-export type Hostname = unknown | unknown;
-
-export type Image2 = string | {
-    dockerfile: string;
-} | {
-    private_oci: string;
-} | {
-    provider_artifact: string;
-    provider: ProviderName;
-};
-
-export type ProviderName = string;
-
-export type Requirements = {
+export type RequestRequirements = {
     fuse_mount?: {
         [key: string]: never;
     };
@@ -1539,7 +1566,7 @@ export type Requirements = {
             prefix?: string;
             suffix?: string;
         }>;
-        inject_into: Array<Hostname>;
+        inject_into: Array<RequestHostname>;
     };
     snapshots?: {
         keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory'>;
@@ -1552,7 +1579,7 @@ export type Requirements = {
         read_only_mounts?: boolean;
         kind: 'any' | 'filesystem' | 'object_store' | Array<'filesystem' | 'object_store'>;
         mounts: Array<{
-            provider: ProviderName;
+            provider: RequestProviderName;
             volume: string;
             path: string;
             read_only?: boolean;
@@ -1634,7 +1661,7 @@ export type Requirements = {
             prefix?: string;
             suffix?: string;
         }>;
-        inject_into: Array<Hostname>;
+        inject_into: Array<RequestHostname>;
     } | {
         keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory'>;
         original_after: 'any' | 'continues' | 'briefly_paused' | 'terminated' | Array<'continues' | 'briefly_paused' | 'terminated'>;
@@ -1645,7 +1672,7 @@ export type Requirements = {
         read_only_mounts?: boolean;
         kind: 'any' | 'filesystem' | 'object_store' | Array<'filesystem' | 'object_store'>;
         mounts: Array<{
-            provider: ProviderName;
+            provider: RequestProviderName;
             volume: string;
             path: string;
             read_only?: boolean;
@@ -1681,35 +1708,17 @@ export type Requirements = {
     } | undefined;
 };
 
-export type RequestSchemaResources = {
-    cpu_min?: number;
-    memory_min_mib?: number;
-    disk_min_mib?: number;
-    extendable_lifetime?: boolean;
-    region?: string;
-    gpu_count?: number;
-    gpu_model?: string | Array<string>;
-    kernel?: 'shared' | 'filtered' | 'dedicated' | Array<'shared' | 'filtered' | 'dedicated'>;
-    kernel_features?: Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter'>;
-    outbound_traffic?: Array<'http' | 'any_tcp' | 'udp'>;
-    outbound_ip_families?: Array<'ipv4' | 'ipv6'>;
-    long_running?: boolean;
-    size_is_ceiling?: boolean;
-    paused_retention_seconds?: number;
-    root?: 'by_default' | 'sudo' | 'per_command' | Array<'by_default' | 'sudo' | 'per_command'>;
-    arch?: 'amd64' | 'arm64' | Array<'amd64' | 'arm64'>;
-    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | Array<'apt' | 'apk' | 'dnf' | 'pacman' | 'none'>;
-    libc?: 'glibc' | 'musl' | Array<'glibc' | 'musl'>;
-    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | Array<'process_killed' | 'sandbox_ended'>;
-    run_seconds?: number;
-    process_seconds?: number;
-    egress_ips?: 'published_ranges' | 'dedicated' | Array<'published_ranges' | 'dedicated'>;
-    data_retention?: 'none' | 'safety' | 'retained' | Array<'none' | 'safety' | 'retained'>;
-    compliance?: Array<'soc2' | 'soc2_type2' | 'iso27001'>;
-    file_stream_bytes?: {
-        read?: number;
-        write?: number;
-    };
+export type RequestHostname = unknown | unknown;
+
+export type RequestProviderName = string;
+
+export type RequestImage = string | {
+    dockerfile: string;
+} | {
+    private_oci: string;
+} | {
+    provider_artifact: string;
+    provider: RequestProviderName;
 };
 
 /**

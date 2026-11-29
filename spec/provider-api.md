@@ -1,4 +1,4 @@
-# Provider API 1.0: the normative rules
+# Provider API: the normative rules
 
 This page holds the rules of the provider API that span several operations. The shapes and the
 meaning of every field are in the [OpenAPI file](provider-api-1.0.openapi.yaml);

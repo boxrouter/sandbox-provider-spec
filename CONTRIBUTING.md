@@ -65,7 +65,7 @@ stays `unknown`; never guess a value.
 
 ## Adding a provider
 
-An adapter states Provider API 1.1, which requires `cost`: a router cannot bill, or accept
+An adapter states `spec_version` `1.1`, which requires `cost`: a router cannot bill, or accept
 credits for, a sandbox whose provider states no cost. Reporting the quantities each sandbox used,
 from your own usage records, is enough ([Cost](docs/implement.md#cost)).
 

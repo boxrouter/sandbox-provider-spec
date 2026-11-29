@@ -3,7 +3,7 @@
 The Sandbox Provider Spec (SPS) is an open standard interface for sandboxes. A provider that
 implements SPS works with any consumer that speaks it: an SDK, an agent framework, an
 evaluation harness, or a router. This page is everything you need to implement it. The
-[OpenAPI file](../spec/provider-api-1.0.openapi.yaml) defines every request and result, and the
+[OpenAPI file](../openapi.yaml) defines every request and result, and the
 [rules page](../spec/provider-api.md) holds the rules that span several operations.
 
 ## Two Ways To Conform
@@ -15,7 +15,7 @@ evaluation harness, or a router. This page is everything you need to implement i
 | Credentials | `Authorization: Bearer <token>`, where the token is your account's own API token | Your declared credential fields, passed to the constructor |
 | Start from | The OpenAPI file; `sandbox-provider-spec serve` shows a working server | The template adapter in [`template/`](../template/) |
 | Test with | `sandbox-provider-spec test <base URL>` | `sandbox-provider-spec test <provider_id>` |
-| Call it with | Any HTTP client, or the package's `HttpProvider` ([example](../README.md#call-any-sps-server)) | The consumer imports it |
+| Call it with | Any HTTP client, or the package's `HttpProvider` ([example](../README.md#clients)) | The consumer imports it |
 
 Both ways carry the same operations, fields, and rules, and pass the same tests. An operation's
 Python method and OpenAPI `operationId` are its dotted name with underscores (`files.read` is
@@ -81,8 +81,8 @@ of sandbox, such as a container or a microVM; the main class has the id `default
 
 Every class in the specification is a Linux sandbox today: the required operations assume a POSIX
 system with `bash` and `python3`, so a provider that also offers machines with another operating
-system lists only its Linux classes. A class names its operating system in `os`, and 1.x defines
-only `linux` (also what a class without `os` runs). A consumer leaves out a class that names any
+system lists only its Linux classes. A class names its operating system in `os`, and SPS defines
+only `linux` so far (also what a class without `os` runs). A consumer leaves out a class that names any
 other value, so such a class is never routed, tested or priced until a later version defines what
 each operation means on that system ([Provider API section 13](../spec/provider-api.md#13-versioning)).
 That is how another operating system can be added without changing anything a Linux provider or

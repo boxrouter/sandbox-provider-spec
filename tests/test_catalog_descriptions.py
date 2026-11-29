@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_catalog_descriptions_match_vocabulary_source() -> None:
     result = subprocess.run(
-        [sys.executable, "tools/sync_catalog_descriptions.py", "--check"],
+        [sys.executable, "scripts/sync_catalog_descriptions.py", "--check"],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -59,7 +59,7 @@ def test_guest_reserved_ports_is_informative_port_list_with_unknown_omission() -
 
 
 def test_new_informative_resource_description_generates_a_vocabulary_row() -> None:
-    generator = ROOT / "tools/sync_catalog_descriptions.py"
+    generator = ROOT / "scripts/sync_catalog_descriptions.py"
     namespace = __import__("runpy").run_path(str(generator))
     catalog = yaml.safe_load((ROOT / "spec/catalog.yaml").read_text(encoding="utf-8"))
     summaries = namespace["descriptions"](catalog)
@@ -92,7 +92,7 @@ def test_catalog_schema_rejects_missing_unknown_or_empty_resource_descriptions(
 
 
 def test_description_generator_rejects_non_neutral_wording() -> None:
-    generator = ROOT / "tools/sync_catalog_descriptions.py"
+    generator = ROOT / "scripts/sync_catalog_descriptions.py"
     namespace = __import__("runpy").run_path(str(generator))
     catalog = yaml.safe_load((ROOT / "spec/catalog.yaml").read_text(encoding="utf-8"))
     catalog["resource_descriptions"]["kernel"] = "Daytona uses this kernel."
@@ -110,7 +110,7 @@ def test_description_generator_rejects_non_neutral_wording() -> None:
 def test_description_generator_rejects_missing_or_unknown_keys(
     mutate: Callable[[dict[str, str], str], object],
 ) -> None:
-    generator = ROOT / "tools/sync_catalog_descriptions.py"
+    generator = ROOT / "scripts/sync_catalog_descriptions.py"
     namespace = __import__("runpy").run_path(str(generator))
     catalog = yaml.safe_load((ROOT / "spec/catalog.yaml").read_text(encoding="utf-8"))
     name = next(iter(catalog["resource_descriptions"]))

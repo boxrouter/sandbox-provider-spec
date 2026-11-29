@@ -6,6 +6,7 @@ RUN := $(UV) run --all-extras --group docs
 check: lint
 	$(RUN) pytest
 	$(RUN) sandbox-provider-spec check-catalog
+	$(RUN) python scripts/bundle_openapi.py --check
 	$(MAKE) check-declarations
 	$(RUN) sandbox-provider-spec check-rules
 	$(RUN) sandbox-provider-spec provider-assets
@@ -21,7 +22,7 @@ check: lint
 		$(UV) venv --quiet "$$build/venv" && \
 		$(UV) pip install --quiet --python "$$build/venv/bin/python" \
 			"$$build/dist"/sandbox_provider_spec-*.whl && \
-		$(RUN) python tools/check_docs.py --readme-examples \
+		$(RUN) python scripts/check_docs.py --examples \
 			--cli "$$build/venv/bin/sandbox-provider-spec"
 
 lint:
@@ -39,16 +40,17 @@ check-typescript:
 	cd clients/typescript && npm ci && npm run check-generated && npm run build && npm test
 
 check-docs:
-	$(RUN) pymarkdown --config .pymarkdown.json scan --recurse \
+	$(RUN) pymarkdown scan --recurse \
 		README.md CONTRIBUTING.md GOVERNANCE.md CHANGELOG.md docs spec
-	$(RUN) python tools/check_docs.py --links --formats --readme-examples
+	$(RUN) python scripts/check_docs.py --links --formats --versions --examples
 
 format:
 	$(RUN) ruff format .
 
-# Regenerate spec/catalog.json from spec/catalog.yaml.
+# Regenerate spec/catalog.json from spec/catalog.yaml, and openapi.yaml and openapi.json from the OpenAPI source.
 write:
-	$(RUN) python tools/sync_catalog_descriptions.py
+	$(RUN) python scripts/bundle_openapi.py
+	$(RUN) python scripts/sync_catalog_descriptions.py
 	$(RUN) python -c 'import json; from sandbox_provider_spec import load, spec_dir; \
 		d = spec_dir(); \
 		(d / "catalog.json").write_text(json.dumps(load(d / "catalog.yaml"), indent=2) + "\n", encoding="utf-8")'

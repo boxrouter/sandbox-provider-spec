@@ -110,7 +110,7 @@ ban-relative-imports = "all"
 python_version = "3.11"
 follow_imports_for_stubs = true  # lets the numpy override below skip its stub
 strict = true
-files = ["src", "tests", "tools"]
+files = ["src", "tests", "scripts"]
 
 [[tool.mypy.overrides]]
 # The workspace environment holds the benchmark runner's numpy 2.5, whose stub uses the Python 3.12 `type`
@@ -119,7 +119,7 @@ module = ["numpy", "numpy.*"]
 follow_imports = "skip"
 
 [tool.pyright]
-include = ["src", "tests", "tools"]
+include = ["src", "tests", "scripts"]
 venvPath = "."
 venv = ".venv"
 pythonVersion = "3.11"
@@ -143,3 +143,8 @@ disable = [
     # The strict YAML loader subclasses PyYAML's SafeLoader, which has eight bases.
     "too-many-ancestors",
 ]
+
+[tool.pymarkdown]
+plugins.md013.enabled = false
+plugins.md024.enabled = false
+plugins.md033.enabled = false

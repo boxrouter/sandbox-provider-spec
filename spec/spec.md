@@ -2,9 +2,9 @@
 
 [Specification index](README.md) · [Documentation](../docs/README.md)
 
-This is version 0.1. Declarations, conformance tests and run reports written against it
-carry `spec: sandbox-provider-spec/0.1`. The specification is 0.x: a minor version may
-still change what a file means, and changes aim to stay additive.
+Declarations, conformance tests and run reports written against this version carry
+`spec: sandbox-provider-spec/0.1`. The format is still `0.x`: a minor version may still change
+what a file means, and changes aim to stay additive.
 
 ## Contents
 
