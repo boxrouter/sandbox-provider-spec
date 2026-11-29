@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.6.10 — 2026-11-29
+
+- The reading of a later minor's result (rule `provider-api/unknown-words-left-out`) moved from `v1/wire.py` to its own module, `v1/reading.py`, and passes the package's own type and lint checks; `from_json` behaves as before.
+
 ## 0.6.9 — 2026-11-29
 
 - The TypeScript client is prepared for npm as `@boxrouter/sandbox-provider-spec-client` (alpha), with a workflow that publishes the client of a release tag. Every word list in its generated types is now open (`(string & {})`), so a word of a later minor reaches a `switch` that handles it, and `discovery()` leaves out a class for an operating system other than Linux.
