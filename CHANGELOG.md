@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.5.201 — 2026-11-29
+
+- Add thirteen shared conformance tests that catch the contract violations outside-adapter review found by hand, with the matching rule ids in the spec: a create that refuses a non-boolean resource ask the class states or accepts a `requirements` section it does not claim (`contract.create_meets_stated_values`, `contract.unclaimed_sections_refused`); an optional operation or a `user` knob served although unclaimed (`contract.unclaimed_operations_refused`, `contract.user_selection_unclaimed`); a `destroy` whose reported state is not what the sandbox does (`contract.destroy_consistent`); a replayed create after a destroy that makes a second sandbox (`contract.idempotent_create_after_destroy`); the label, `argv`-element and environment floors (`contract.labels_max`, `contract.argv_element_limit`, `contract.environment_limit`); output over `output_limit_bytes` answered with the caller's fault or text that is not the UTF-8 decoding of the bytes written (`contract.run_output_limit`, `contract.output_utf8`); a `files.write` onto a directory answered other than `invalid_request` (`contract.files_write_directory`); and a `calculated` cost line whose item and unit discovery does not price or whose amount is not quantity times price (`contract.cost_priced_from_discovery`). `provider-api/state-known` gets a waiver in `untested.yaml`: no shared test can make a provider invent a state to translate.
+
 ## 0.5.200 — 2026-11-29
 
 - Documentation: the native HTTP API is the first way to conform in the README and the implement guide; the README's new "Call Any SPS Server" section shows `HttpProvider` calling any SPS server by base URL and token (a test runs that example as printed); every tester command in the guide pins one release through `SPS_VERSION`, set from the newest release tag.
