@@ -679,6 +679,7 @@ map in [catalog.yaml](catalog.yaml).
 | --- | --- | --- | --- |
 | `sizes`, `disk_mib` | The CPU, memory and disk the provider allocates. Most providers tie CPU and memory together, so sizes are combinations. | `cpu_min`, `memory_min_mib`, `disk_min_mib` | a declared size has at least that much of each |
 | `size_is_ceiling` | A sandbox created with a declared size cannot use more CPU time or memory than that size, however many processes it runs. | `size_is_ceiling: true` | it is `true` |
+| `burstable` | A sandbox can be created to use up to its declared size while only the smallest allocation the class offers is reserved for it, so it is guaranteed less than its size. | `burstable: true` | it is `true` |
 | `max_lifetime_seconds` | The longest a sandbox may run continuously: at least 300, as a number, {at_least: N} or unlimited. Never written unknown; left out, it is unknown. | `lifetime_seconds` | the maximum is at least that |
 | `extendable_lifetime` | The lifetime of a running sandbox can be lengthened. | `extendable_lifetime: true` | it is `true` |
 | `long_running` | A sandbox is not stopped for being idle or unattended; this is separate from how long it may live (max_lifetime_seconds). | `long_running: true` | it is `true` |
@@ -780,7 +781,10 @@ SOC 2 report fits it. An audit that the provider says is in progress or planned 
 The reports themselves stay with the provider, usually under a non-disclosure agreement. A
 request lists every audit it needs, such as `compliance: [soc2_type2]`.
 
-- A sandbox created with a declared size **MUST** receive that allocation. <!-- rule: facts/sizes -->
+- A sandbox created with a declared size **MUST** receive that allocation, unless its request <!-- rule: facts/sizes -->
+  asked `burstable: true`.
+- A sandbox created with `burstable: true` **MUST** be able to use its declared size while the host <!-- rule: facts/burstable -->
+  has capacity, and **MUST NOT** use more than it. The provider reserves less than the size for it.
 - With `size_is_ceiling: true`, a sandbox created with a declared size **MUST NOT** use more CPU time per second than the size's `cpu`, or more memory than its `memory_mib`. A declaration **MAY** state `size_is_ceiling: true` only when it cites a passing `coverage.facts.size_is_ceiling.true` report, run with the check's current CPU burn. <!-- rule: facts/size-is-ceiling -->
 - A sandbox **MUST** be able to run continuously for `max_lifetime_seconds`. <!-- rule: facts/max-lifetime -->
 - With `extendable_lifetime: true`, the lifetime of a running sandbox **MUST** be able to <!-- rule: facts/extendable-lifetime -->

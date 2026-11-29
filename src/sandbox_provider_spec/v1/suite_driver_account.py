@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Sequence
 from typing import TYPE_CHECKING, TypeVar
 
-from sandbox_provider_spec.driver import Inputs, Observation, Unsupported
+from sandbox_provider_spec.driver import Inputs, NotRun, Observation, Unsupported
 from sandbox_provider_spec.v1.provider import Provider
 
 T = TypeVar("T")
@@ -28,9 +28,14 @@ class AccountSteps:
         `snapshot.list` return: `used` at least that count, and at most `limit` when both are
         stated. Skipped where the provider reports none."""
         del target, inputs
-        stated = self.wait(self.api.account_capacity()).stored_artifacts
+        try:
+            stated = self.wait(self.api.account_capacity()).stored_artifacts
+        except Unsupported:
+            # `account.capacity` has no claim in discovery, so the provider reports the
+            # absence rather than offering it: the check cannot apply, it does not fail.
+            stated = None
         if stated is None or (stated.used is None and stated.limit is None):
-            raise Unsupported("the provider reports no stored_artifacts")
+            raise NotRun("the provider reports no stored_artifacts")
         listed = 0
         for page_of in (self._image_pages, self._snapshot_pages):
             cursor: str | None = None

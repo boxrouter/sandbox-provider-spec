@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from sandbox_provider_spec.cost_checks import _read_final, _wait_out_rate_limit, same_figures
-from sandbox_provider_spec.driver import Inputs, NativeFailure, Observation, Unsupported
+from sandbox_provider_spec.driver import Inputs, NativeFailure, NotRun, Observation
 from sandbox_provider_spec.v1.types import Cost
 
 if TYPE_CHECKING:
@@ -41,7 +41,7 @@ def batch(driver: ProviderDriver, sandbox_ids: Sequence[str], inputs: Inputs) ->
     reads. Sandboxes beyond `limits.cost_batch_max` are left out of the call."""
     limit = driver.wait(driver.api.discovery()).limits.cost_batch_max
     if limit is None:
-        raise Unsupported("the provider does not state cost_batch_max")
+        raise NotRun("the provider does not state cost_batch_max")
     ids = list(sandbox_ids)[:limit]
     alone = {sandbox_id: _read_final(driver, sandbox_id, inputs)[0] for sandbox_id in ids}
     answered = list(_read_batch(driver, ids))

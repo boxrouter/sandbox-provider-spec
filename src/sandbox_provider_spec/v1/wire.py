@@ -1032,12 +1032,48 @@ def to_json(value: object) -> Json:
     return data
 
 
+#: The one operating system that 1.x defines (provider-api section 13): a class that names none in
+#: `os` runs it.
+LINUX = "linux"
+
+
+def _runs_linux(item: object) -> bool:
+    return not isinstance(item, Mapping) or item.get("os", LINUX) == LINUX
+
+
+def _linux_only(cls: type, data: object) -> object:
+    """`data` as a 1.x reader reads it (rule `provider-api/other-systems-left-out`): a discovery
+    without the classes that name an operating system other than Linux, taken out before the
+    schema check so that nothing a later minor adds to such a class can refuse the document. A
+    single class that names one is refused, as is a discovery that has no other class."""
+    if cls is SandboxClass and not _runs_linux(data):
+        assert isinstance(data, Mapping)
+        raise WireError(
+            f"not a valid SandboxClass: os: {data['os']!r} is not an operating system this "
+            "version defines"
+        )
+    if cls is not Discovery or not isinstance(data, Mapping):
+        return data
+    classes = data.get("classes")
+    if not isinstance(classes, list) or all(_runs_linux(item) for item in classes):
+        return data
+    kept = [item for item in classes if _runs_linux(item)]
+    if not kept:
+        raise WireError(
+            "not a valid Discovery: classes: every class names an operating system other than "
+            "Linux, and this version reads only Linux classes"
+        )
+    return {**data, "classes": kept}
+
+
 def from_json(cls: type[T], data: object) -> T:
     """The 1.0 value of a JSON document. Raises `WireError` when the document does not fit the
-    schema of `cls`; an unknown field of a result is accepted and dropped."""
+    schema of `cls`; an unknown field of a result is accepted and dropped, and so is a discovery
+    class that names an operating system other than Linux."""
     codec = _CODECS.get(cls)
     if codec is None:
         raise TypeError(f"{cls.__name__} has no JSON form")
+    data = _linux_only(cls, data)
     _check(codec.schema, data)
     assert isinstance(data, dict)
     return cast(T, codec.decode(data))

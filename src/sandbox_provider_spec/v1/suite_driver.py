@@ -205,6 +205,10 @@ def _secret_headers(items: object) -> tuple[SecretHeader, ...]:
 RESUME_SKEW_S = 5
 RESUME_STEP_S = 60
 
+#: Why `discovery_within_static` does not run for a provider whose package states no
+#: `static_discovery()` (an HTTP form has no package to read one from): the run does not count it.
+NO_STATIC_DISCOVERY = "the provider states no static discovery"
+
 
 def _iso(moment: datetime | None) -> str | None:
     return None if moment is None else moment.isoformat().replace("+00:00", "Z")
@@ -317,7 +321,8 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
             for client in self._clients:
                 with contextlib.suppress(Exception):
                     self.wait(client.aclose())
-            self.wait(self.api.aclose())
+            with contextlib.suppress(Exception):
+                self.wait(self.api.aclose())
         finally:
             self._loop.call_soon_threadsafe(self._loop.stop)
             self._thread.join(timeout=10)
@@ -352,14 +357,14 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
     def _create(self, inputs: Inputs, *, snapshot: SnapshotHandle | None = None) -> Observation:
         extra = sorted(set(inputs) - CREATE_INPUTS)
         if extra:
-            raise Unsupported("a create input that SPS 1.0 does not define")
+            raise NotRun("a create input that SPS 1.0 does not define")
         image = image_reference(inputs.get("image"), self.provider) or inputs.get("image")
         if image is not None and not isinstance(image, (str, Mapping)):
-            raise Unsupported("an image that SPS 1.0 cannot name")
+            raise NotRun("an image that SPS 1.0 cannot name")
         env = strings(inputs, "environment")
         requirements = _request_requirements(inputs.get("requirements", {}))
         if inputs.get("at_end", "destroyed") not in ("destroyed", "paused"):
-            raise Unsupported("an at_end that SPS 1.0 cannot name")
+            raise NotRun("an at_end that SPS 1.0 cannot name")
         secrets = self._secrets(inputs, requirements, env)
         request = CreateRequest(
             sandbox_class=self.sandbox_class if snapshot is None else snapshot.sandbox_class,
@@ -530,13 +535,14 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
         }
 
     def discovery_within_static(self, target: object, inputs: Inputs) -> Observation:
-        """Whether the live discovery is within the provider's `static_discovery()`: skipped for a
-        provider that does not state one (an HTTP form has no package to read it from)."""
+        """Whether the live discovery is within the provider's `static_discovery()`: not run for
+        a provider that does not state one (an HTTP form has no package to read it from), and not
+        counted by the run."""
         del target, inputs
         try:
             ceiling = provider_class(self.api).static_discovery()
         except NotImplementedError:
-            raise Unsupported("the provider states no static_discovery()") from None
+            raise NotRun(NO_STATIC_DISCOVERY) from None
         return {"outside": within(self.wait(self.api.discovery()), ceiling)}
 
     def cost_final(self, target: object, inputs: Inputs) -> Observation:
@@ -608,7 +614,7 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
         """The native operation when claimed, else `test -e`; `native` steps need the claim."""
         if "files.exists" in self.command_fallback:
             if inputs.get("native") is True:
-                raise Unsupported("discovery does not claim the directory operations")
+                raise NotRun("discovery does not claim the directory operations")
             result = self.wait(
                 self.api.run(
                     self._sandbox(target), RunRequest(argv=["test", "-e", text(inputs, "path")])
@@ -736,7 +742,7 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
 
     def files_link(self, target: object, inputs: Inputs) -> Observation:
         if "user" in inputs:
-            raise Unsupported("SPS 1.0 has no user selection for file links")
+            raise NotRun("SPS 1.0 has no user selection for file links")
         request = FileLinkRequest(
             path=text(inputs, "path"),
             operation=cast(Any, text(inputs, "operation")),
@@ -1232,7 +1238,7 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
         nothing is left behind.
         """
         started = time.monotonic()
-        deadline = started + 30
+        deadline = started + suite_driver_cleanup.LEFTOVER_LIST_SECONDS
         delay = 0.2
         while True:
             try:
@@ -1267,9 +1273,18 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
             return []
 
     def sweep_run(self) -> builtins.list[Observation]:
-        """Destroy every sandbox and delete every snapshot that still carries this run's label."""
+        """Destroy every sandbox and delete every snapshot that still carries this run's label.
+
+        A listing the provider cannot answer is a cleanup failure of that kind — what the run
+        left behind is then unknown — never the end of the run: the kinds it did answer are
+        still swept, and prepared images are swept last."""
         results: builtins.list[Observation] = []
-        for sandbox_id in self.leftovers():
+        try:
+            sandbox_ids = self.leftovers()
+        except Exception as error:  # pylint: disable=broad-exception-caught
+            sandbox_ids = []
+            results.append(suite_driver_cleanup.cleanup_failure("sandbox", error, "unknown"))
+        for sandbox_id in sandbox_ids:
             try:
                 results.append({"kind": "sandbox", **self._destroy(sandbox_id)})
             except Exception as error:  # pylint: disable=broad-exception-caught
@@ -1277,10 +1292,8 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
         try:
             snapshot_ids = self.snapshot_leftovers()
         except Exception as error:  # pylint: disable=broad-exception-caught
-            return [
-                *results,
-                {"kind": "snapshot", "result": "error", "reason": type(error).__name__},
-            ]
+            snapshot_ids = []
+            results.append(suite_driver_cleanup.cleanup_failure("snapshot", error, "unknown"))
         for snapshot_id in snapshot_ids:
             try:
                 results.append({"kind": "snapshot", **self._delete_snapshot(snapshot_id)})

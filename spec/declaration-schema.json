@@ -73,6 +73,7 @@
         "file_stream_max_bytes": {"type": "object", "minProperties": 1, "additionalProperties": false, "properties": {"read": {"$ref": "#/$defs/bytes_or_unknown"}, "write": {"$ref": "#/$defs/bytes_or_unknown"}}},
         "long_running": {"$ref": "#/$defs/boolean_or_unknown"},
         "size_is_ceiling": {"$ref": "#/$defs/boolean_or_unknown"},
+        "burstable": {"$ref": "#/$defs/boolean_or_unknown"},
         "max_lifetime_seconds": {"oneOf": [{"$ref": "#/$defs/positive_number"}, {"$ref": "#/$defs/at_least"}, {"enum": ["unlimited", "unknown"]}]},
         "sizes": {"oneOf": [{"const": "unknown"}, {"type": "array", "items": {"$ref": "#/$defs/size"}}]},
         "default_size": {"$ref": "#/$defs/default_size"},

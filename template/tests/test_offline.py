@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import sys
 import threading
 import uuid
@@ -90,7 +91,7 @@ class FakeCloud:
                 machine["ended"] = self._now()
                 return self._json(200, {"status": "ended"})
         if rest == ["exec"] and request.method == "POST":
-            return self._exec(request)
+            return self._exec(request, machine)
         if rest == ["fs"] and request.url.params.get("op") == "ls":
             return self._ls(request, machine["machine_id"])
         if rest == ["fs"]:
@@ -218,9 +219,10 @@ class FakeCloud:
             return self._json(200, {"machines": found, "next_page_token": None})
         return self._error(405, "invalid_request", "method not allowed")
 
-    def _exec(self, request: httpx.Request) -> httpx.Response:
+    def _exec(self, request: httpx.Request, machine: dict[str, Any]) -> httpx.Response:
         body = json.loads(request.content)
         cmd = body["cmd"]
+        env = {**machine["env"], **dict(body.get("env") or {})}
         if cmd[:2] == ["python3", "-c"] and "isdir" in cmd[2]:  # the adapter's cwd probe
             return self._json(
                 200,
@@ -232,12 +234,50 @@ class FakeCloud:
             return self._json(200, {"code": None, "out": "", "err": "", "killed": True})
         if cmd == ["shout"]:
             return self._json(200, {"code": 2, "out": "", "err": "x" * 40, "killed": False})
+        if cmd[:2] == ["mkdir", "-p"] and len(cmd) == 3:
+            parts = [part for part in cmd[2].split("/") if part]
+            for end in range(1, len(parts) + 1):
+                self.special.setdefault((machine["machine_id"], "/" + "/".join(parts[:end])), "dir")
+            return self._json(200, {"code": 0, "out": "", "err": "", "killed": False})
+        if cmd[:2] == ["bash", "-c"] and len(cmd) >= 3:
+            script = cmd[2]
+            count = re.fullmatch(r'printf %s "\$(\w+)" \| wc -c', script)
+            if count:
+                name = count.group(1)
+                value = ""
+                if name.isdigit():
+                    value = cmd[3 + int(name)] if len(cmd) > 3 + int(name) else ""
+                else:
+                    value = env.get(name, "")
+                return self._json(
+                    200,
+                    {
+                        "code": 0,
+                        "out": str(len(value.encode())),
+                        "err": "",
+                        "killed": False,
+                    },
+                )
+            zeros = re.fullmatch(r"head -c (\d+) /dev/zero \| tr '\\0' x", script)
+            if zeros:
+                return self._json(
+                    200,
+                    {"code": 0, "out": "x" * int(zeros.group(1)), "err": "", "killed": False},
+                )
+            euros = re.fullmatch(r'printf "\\u20ac%\.0s" \{1\.\.(\d+)\}', script)
+            if euros:
+                return self._json(
+                    200,
+                    {"code": 0, "out": "€" * int(euros.group(1)), "err": "", "killed": False},
+                )
         return self._json(200, {"code": 0, "out": "", "err": "", "killed": False})
 
     def _fs(self, request: httpx.Request, machine: dict[str, Any]) -> httpx.Response:
         path = request.url.params["path"]
         if request.method == "PUT":
             data = _drain(request.stream)
+            if self._kind(machine["machine_id"], path) == "dir":
+                return self._error(400, "invalid_request", f"{path} is a directory")
             self.files[(machine["machine_id"], path)] = data
             return self._json(200, {"path": path, "size": len(data)})
         if request.method == "GET":
@@ -334,6 +374,10 @@ class FakeCloud:
         }
         if body["cmd"] == ["count"]:
             self.jobs[jid].update({"out": "1\n2\n", "err": "e\n"})
+        elif body["cmd"][:2] == ["bash", "-c"]:
+            euros = re.fullmatch(r"printf '€%\.0s' \{1\.\.(\d+)\}", body["cmd"][2])
+            if euros:
+                self.jobs[jid].update({"out": "€" * int(euros.group(1))})
         return self._json(200, {"job_id": jid})
 
     def _job_log(self, jid: str) -> httpx.Response:

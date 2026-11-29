@@ -8,18 +8,19 @@ evaluation harness, or a router. This page is everything you need to implement i
 
 ## Two Ways To Conform
 
-| | Adapter | Native API |
+| | Native API | Adapter |
 | --- | --- | --- |
-| What you build | A Python package with one `Provider` subclass and an `sps-provider.yaml` manifest | The SPS HTTP API, served at an HTTPS base URL that you choose |
-| Who runs it | The consumer installs and runs it, so you host nothing | You do; the consumer calls your base URL |
-| Credentials | Your declared credential fields, passed to the constructor | `Authorization: Bearer <token>`, where the token is your account's own API token |
-| Start from | The template adapter in [`template/`](../template/) | The OpenAPI file; `sandbox-provider-spec serve` shows a working server |
-| Test with | `sandbox-provider-spec test <provider_id>` | `sandbox-provider-spec test <base URL>` |
+| What you build | The SPS HTTP API, served at an HTTPS base URL that you choose | A Python package with one `Provider` subclass and an `sps-provider.yaml` manifest |
+| Who runs it | You do; any consumer calls your base URL | The consumer installs and runs it, so you host nothing |
+| Credentials | `Authorization: Bearer <token>`, where the token is your account's own API token | Your declared credential fields, passed to the constructor |
+| Start from | The OpenAPI file; `sandbox-provider-spec serve` shows a working server | The template adapter in [`template/`](../template/) |
+| Test with | `sandbox-provider-spec test <base URL>` | `sandbox-provider-spec test <provider_id>` |
+| Call it with | Any HTTP client, or the package's `HttpProvider` ([example](../README.md#call-any-sps-server)) | The consumer imports it |
 
 Both ways carry the same operations, fields, and rules, and pass the same tests. An operation's
 Python method and OpenAPI `operationId` are its dotted name with underscores (`files.read` is
-`files_read`). Any adapter can be served over the HTTP API unchanged, so you can start with an
-adapter and move to a native API later.
+`files_read`). Any adapter can be served over the HTTP API unchanged, so an adapter is also a quick
+way to a native API.
 
 ## Required Operations
 
@@ -75,11 +76,14 @@ plans may see different classes, regions, and sizes. Prices are list prices: a p
 an account never changes them. A class is a wholesale different kind
 of sandbox, such as a container or a microVM; the main class has the id `default`.
 
-Every class describes a Linux sandbox: the required operations assume a POSIX system with `bash`
-and `python3`. A provider that also offers macOS, Windows, Android or iOS machines lists only its
-Linux classes. A class for another operating system would be matched to programs that need a
-shell, so the specification does not accept one until it defines how a class names its operating
-system ([section 13](../spec/spec.md#13-where-the-specification-stops)); open an issue first.
+Every class in the specification is a Linux sandbox today: the required operations assume a POSIX
+system with `bash` and `python3`, so a provider that also offers machines with another operating
+system lists only its Linux classes. A class names its operating system in `os`, and 1.x defines
+only `linux` (also what a class without `os` runs). A consumer leaves out a class that names any
+other value, so such a class is never routed, tested or priced until a later version defines what
+each operation means on that system ([Provider API section 13](../spec/provider-api.md#13-versioning)).
+That is how another operating system can be added without changing anything a Linux provider or
+client relies on; open an issue before adding one.
 
 ```json
 {
@@ -184,9 +188,20 @@ valid error body, counts as `provider_error` with outcome `unknown`.
 
 The tester and a reference server ship in the `sandbox-provider-spec` package. The package and the
 template are in the [GitHub repository](https://github.com/boxrouter/sandbox-provider-spec); the
-commands below run the package straight from it, so there is nothing else to install. Add `@` and
-a release tag after the URL (`git+https://github.com/boxrouter/sandbox-provider-spec@<tag>`) to pin a release.
-The package's own version numbers the tools, not the contract that you implement.
+commands below run the package straight from it, so there is nothing else to install. Every command
+pins one release through `SPS_VERSION`, so the tester that judges you is the same in every run until
+you choose a newer one. Set it once, to the newest release tag or to the release you want to test against:
+
+```console
+export SPS_VERSION=$(git ls-remote --tags --refs --sort=-v:refname https://github.com/boxrouter/sandbox-provider-spec 'v*' | head -n 1 | sed 's#.*/##')
+```
+
+The package's own version numbers the tools, not the contract that you implement. Public releases come
+weekly ([versioning](../GOVERNANCE.md#versioning)).
+
+**Native API.** Serve the eleven required operations under your base URL, as the OpenAPI file
+defines them, then test that URL as step 3 shows. To see a working server first, serve the template
+adapter over the HTTP API, as the end of this step shows.
 
 **Adapter.** The template is a complete adapter for Example Cloud, a small fake provider API that
 runs each sandbox as a local Docker container. Example Cloud is deliberately not shaped like SPS,
@@ -195,7 +210,7 @@ in `pyproject.toml` and `src/<package>/sps-provider.yaml`, and replace each Exam
 yours. [`template/README.md`](../template/README.md) shows how to run it on your machine.
 
 ```console
-git clone https://github.com/boxrouter/sandbox-provider-spec
+git clone --branch "$SPS_VERSION" https://github.com/boxrouter/sandbox-provider-spec
 cp -r sandbox-provider-spec/template my_adapter
 ```
 
@@ -223,12 +238,11 @@ class ExampleProvider(Provider):  # __init__ makes self._http from self.credenti
         return RunResult(exit_code=body["code"], stdout=body["out"], stderr=body["err"])
 ```
 
-**Native API.** Serve the ten operations under your base URL, as the OpenAPI file defines them.
-To see a working server, serve the template adapter over the HTTP API. The `serve` command serves
-any installed adapter, and it needs the `http` extra:
+**Serve the template as a native API.** The `serve` command serves any installed adapter over the
+HTTP API, and it needs the `http` extra:
 
 ```console
-uvx --from 'sandbox-provider-spec[http] @ git+https://github.com/boxrouter/sandbox-provider-spec' --with ./my_adapter sandbox-provider-spec serve example --port 18431
+uvx --from "sandbox-provider-spec[http] @ git+https://github.com/boxrouter/sandbox-provider-spec@$SPS_VERSION" --with ./my_adapter sandbox-provider-spec serve example --port 18431
 ```
 
 Use your own provider id in place of `example` after you rename the template. A served adapter takes
@@ -267,10 +281,10 @@ variable that you name, never from the command line.
 ```console
 # Adapter: the provider id from your manifest, and one --credential for each field of your manifest
 export EXAMPLE_API_KEY=dev EXAMPLE_ENDPOINT=http://127.0.0.1:18080
-uvx --from git+https://github.com/boxrouter/sandbox-provider-spec --with ./my_adapter sandbox-provider-spec test example --credential api_key=EXAMPLE_API_KEY --credential endpoint=EXAMPLE_ENDPOINT
+uvx --from "git+https://github.com/boxrouter/sandbox-provider-spec@$SPS_VERSION" --with ./my_adapter sandbox-provider-spec test example --credential api_key=EXAMPLE_API_KEY --credential endpoint=EXAMPLE_ENDPOINT
 
 # Native API: your base URL (the URL form needs the http extra)
-uvx --from 'sandbox-provider-spec[http] @ git+https://github.com/boxrouter/sandbox-provider-spec' sandbox-provider-spec test \
+uvx --from "sandbox-provider-spec[http] @ git+https://github.com/boxrouter/sandbox-provider-spec@$SPS_VERSION" sandbox-provider-spec test \
   https://api.example.com/sps --credential token=EXAMPLE_TOKEN
 ```
 
@@ -279,7 +293,7 @@ as a native API, serve it as in step 1, make its token, and test its URL:
 
 ```console
 export SPS_TOKEN=$(python3 -c 'import base64, json; print("sps1." + base64.urlsafe_b64encode(json.dumps({"api_key": "dev", "endpoint": "http://127.0.0.1:18080"}).encode()).decode().rstrip("="))')
-uvx --from 'sandbox-provider-spec[http] @ git+https://github.com/boxrouter/sandbox-provider-spec' sandbox-provider-spec test http://127.0.0.1:18431 --credential token=SPS_TOKEN
+uvx --from "sandbox-provider-spec[http] @ git+https://github.com/boxrouter/sandbox-provider-spec@$SPS_VERSION" sandbox-provider-spec test http://127.0.0.1:18431 --credential token=SPS_TOKEN
 ```
 
 The tester runs the baseline and contract tests, then the tests of every optional section that
@@ -287,7 +301,7 @@ your discovery claims, and deletes every sandbox that it created. It prints one 
 one per required operation, one for `cost` and one per claimed section, such as
 `operation create passed`; a status is `passed`, `differs`, `unsupported`, `not_run`, or `error`.
 When discovery states no `cost_final_within_seconds`, `cost` is `differs`. It writes a JSON report (`sps-report.json`) and exits 0 only when
-every test that it ran passed, `cost` included.
+every test that it ran passed, `cost` included, and its cleanup is confirmed.
 A full run also waits for a final cost, up to your `cost_final_within_seconds` after it destroys a
 sandbox, and for a sandbox to end at the lifetime that it asked for (60 seconds, plus up to 30). `--quick`
 skips the 1 GiB round trip and those waits while you iterate, and prints `not_run` for what it did

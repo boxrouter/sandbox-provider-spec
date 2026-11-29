@@ -16,7 +16,7 @@ import httpx
 import pytest
 
 from sandbox_provider_spec import cost_batch_checks
-from sandbox_provider_spec.driver import Unsupported
+from sandbox_provider_spec.driver import NotRun
 from sandbox_provider_spec.v1 import (
     Cost,
     CostBatch,
@@ -205,6 +205,6 @@ def test_the_check_leaves_the_unknown_id_out_when_the_call_is_at_the_limit() -> 
     assert check(Api(limit=2))["unknown_absent"] is True
 
 
-def test_the_check_is_unsupported_without_cost_batch_max() -> None:
-    with pytest.raises(Unsupported):
+def test_the_check_is_not_run_without_cost_batch_max() -> None:
+    with pytest.raises(NotRun):
         check(Api(limit=None))

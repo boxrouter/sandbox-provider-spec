@@ -638,7 +638,7 @@ def fit_resources(
     asked_facts.update(
         dict.fromkeys(
             key
-            for key in ("long_running", "size_is_ceiling", "extendable_lifetime")
+            for key in ("long_running", "size_is_ceiling", "burstable", "extendable_lifetime")
             if asked.get(key)
         )
     )
@@ -770,7 +770,7 @@ def fit_resources(
     provisioned.update(size)
     failed += size_failed
 
-    for flag in ("extendable_lifetime", "long_running", "size_is_ceiling"):
+    for flag in ("extendable_lifetime", "long_running", "size_is_ceiling", "burstable"):
         if asked.get(flag) and resources.get(flag) is not True:
             declared = resources.get(flag, UNKNOWN)
             failed.append(
@@ -783,7 +783,7 @@ def fit_resources(
                     offered=declared,
                 )
             )
-        elif flag == "size_is_ceiling" and asked.get(flag):
+        elif flag in ("size_is_ceiling", "burstable") and asked.get(flag):
             # Preserve the validated fact so an adapter can apply it to its native plan.
             provisioned[flag] = True
     for ask, fact in SECONDS_RESOURCES.items():

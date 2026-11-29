@@ -2,7 +2,7 @@
 
 An open standard for running code in sandboxes and describing what each sandbox provider guarantees.
 
-**Status:** Provider API 1.0 · Capability, declaration, request, and matching formats 0.1 (working draft)
+**Status:** Provider API 1.1 · Capability, declaration, request, and matching formats 0.1 (working draft) · Release numbers such as `v0.5.195` count the tools, not the API ([versioning](GOVERNANCE.md#versioning))
 
 [Implement SPS](docs/implement.md) · [OpenAPI file](spec/provider-api-1.0.openapi.yaml) · [Rules](spec/provider-api.md) · [Specification index](spec/README.md) · [Tutorial](docs/getting-started.md) · [Changelog](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
 
@@ -11,7 +11,7 @@ An open standard for running code in sandboxes and describing what each sandbox 
 
 ## What SPS Is
 
-A **sandbox** is an isolated Linux machine that an agent or a program controls through an API to run commands, read and write files, and run background processes.
+A **sandbox** is an isolated machine that an agent or a program controls through an API to run commands, read and write files, and run background processes. Every sandbox in the specification is Linux today, and the specification is built so that other operating systems can be added without changing anything a Linux provider or client relies on.
 
 Many cloud providers offer sandboxes. At the surface, their interfaces look similar: you create a machine, run a command, copy files in and out, and stop or destroy the machine. Underneath, providers differ in the guarantees that code relies on. On one provider, pausing a sandbox keeps running processes in memory; on another, pausing keeps only the files on disk. One provider's outbound network allowlist accepts domain names; another accepts only IPv4 addresses.
 
@@ -19,7 +19,7 @@ Without a common standard, every tool that supports more than one sandbox provid
 
 The **Sandbox Provider Spec (SPS)** replaces private integrations and guesswork with an open standard that has two parts:
 
-1. **[Provider API 1.0](spec/provider-api.md):** one interface for driving sandboxes, coupled with a conformance tester (`sandbox-provider-spec test`) that checks whether an implementation follows the rules.
+1. **[Provider API 1.1](spec/provider-api.md):** one interface for driving sandboxes, coupled with a conformance tester (`sandbox-provider-spec test`) that checks whether an implementation follows the rules.
 2. **[Capability vocabulary and matching (format 0.1)](spec/spec.md):** a shared language for stating what a sandbox provider actually guarantees, backed by test reports, so that a tool can check offline whether a provider fits a workload before creating a sandbox.
 
 ### What It Gets You
@@ -48,20 +48,62 @@ SPS checks that request offline against each provider's published capability fil
 
 Start with **[Implement SPS](docs/implement.md)**. It is a single-page guide that covers the two ways to conform, the eleven required operations, discovery and price lists, the `cost` operation, the twelve error codes, optional feature sections, the template adapter, and the conformance tester.
 
-A provider conforms to Provider API 1.0 in one of two ways:
+A provider conforms to Provider API 1.1 in one of two ways:
 
-- **Ship a Python adapter:** Write a small Python package that implements the `Provider` class by translating SPS operations into calls to your existing API. You can start by copying [`template/`](template/), which is a working adapter over a fake provider API.
-- **Serve the HTTP API directly:** Serve the operations defined in [`spec/provider-api-1.0.openapi.yaml`](spec/provider-api-1.0.openapi.yaml) at an HTTPS base URL that you choose. Any Python adapter can also be served over HTTP with `sandbox-provider-spec serve`.
+- **Serve the HTTP API:** Serve the eleven required operations of [`spec/provider-api-1.0.openapi.yaml`](spec/provider-api-1.0.openapi.yaml) at an HTTPS base URL that you choose, and run the tester against that URL. Any tool then reaches your sandboxes with your base URL and an account's API token, as the [client example](#call-any-sps-server) below does.
+- **Ship a Python adapter:** Write a small Python package that implements the `Provider` class by translating SPS operations into calls to your existing API. Start by copying [`template/`](template/), a working adapter over a fake provider API. `sandbox-provider-spec serve` serves any adapter as the HTTP API, so an adapter is also a quick way to an endpoint.
+
+Pin one release for every command (releases are listed on the [releases page](https://github.com/boxrouter/sandbox-provider-spec/releases)):
 
 ```console
-git clone https://github.com/boxrouter/sandbox-provider-spec
+SPS_VERSION=$(git ls-remote --tags --refs --sort=-v:refname https://github.com/boxrouter/sandbox-provider-spec 'v*' | head -n 1 | sed 's#.*/##')
+git clone --branch "$SPS_VERSION" https://github.com/boxrouter/sandbox-provider-spec
 cp -r sandbox-provider-spec/template my_adapter
 # Replace the template's Example Cloud calls with calls to your API, then run the tester.
 ```
 
 The guide's [Get Started](docs/implement.md#get-started) section has every command, from starting the template's stand-in cloud to running the tester.
 
-The tester runs the same conformance checks that any consumer runs. It prints one result line for each required operation and for each optional section that your discovery response claims, writes a JSON report, and exits 0 only when every test that it ran passes. A provider that serves the HTTP API directly runs the same command against its HTTPS base URL.
+The tester runs the same conformance checks that any consumer runs. It prints one result line for each required operation and for each optional section that your discovery response claims, writes a JSON report, and exits 0 only when every test that it ran passes and its cleanup is confirmed. A provider that serves the HTTP API runs the same command against its HTTPS base URL.
+
+## Call Any SPS Server
+
+A tool needs only a server's base URL and an account's API token. The Python package ships `HttpProvider`, a client for any SPS server; install it with the `http` extra (`python -m pip install "sandbox-provider-spec[http] @ git+https://github.com/boxrouter/sandbox-provider-spec@$SPS_VERSION"`). It sends the token only in the `Authorization` header and accepts plain `http://` only for a loopback host. Every operation is an `async` method named after the operation (`files.read` is `files_read`), and an error response raises `SpsError` with its `code`:
+
+<!-- sps:client-example -->
+
+```python
+import asyncio
+import os
+import uuid
+
+from sandbox_provider_spec.v1 import CreateRequest, RunRequest
+from sandbox_provider_spec.v1.http_client import HttpProvider
+
+
+async def main() -> None:
+    sps = HttpProvider(os.environ["SPS_BASE_URL"], os.environ["SPS_TOKEN"])
+    try:
+        discovery = await sps.discovery()
+        print("classes:", [sandbox_class.id for sandbox_class in discovery.classes])
+        sandbox = await sps.create(
+            CreateRequest(lifetime_seconds=300), idempotency_key=str(uuid.uuid4())
+        )
+        try:
+            result = await sps.run(sandbox.id, RunRequest(argv=["echo", "hello from SPS"]))
+            print("exit", result.exit_code, result.stdout.strip())
+        finally:
+            await sps.destroy(sandbox.id)
+    finally:
+        await sps.aclose()
+
+
+asyncio.run(main())
+```
+
+To try it without a provider account, serve the template over its stand-in cloud as the guide's [Get Started](docs/implement.md#get-started) shows, set `SPS_BASE_URL` to the served URL and `SPS_TOKEN` to the template's `sps1.` token, and run the file.
+
+From TypeScript, use [`clients/typescript/`](clients/typescript/): `SpsClient` takes the same base URL and token, has no runtime dependency, and its types are generated from the OpenAPI file. It is built from a checkout and is not published to a package registry.
 
 ## For Tools That Choose A Sandbox
 
@@ -116,13 +158,13 @@ docker-engine: not eligible
 Matching runs offline without provider credentials and without creating a sandbox. Exit code 0 means that at least one declaration qualifies; exit code 1 means that no declaration qualifies or that an input file is invalid. A `baseline_failed` refusal means that the declaration's cited reports do not establish a clean pass across every baseline test that all providers must pass. The [tutorial](docs/getting-started.md) walks through checking requests and reading refusal reasons in detail.
 
 <!-- sps:counts -->
-The vocabulary has 16 gates and 48 knobs; the conformance suite has 297 tests.
+The vocabulary has 16 gates and 48 knobs; the conformance suite has 310 tests.
 
 ## What Is In This Repository
 
 | Part | Where | Who uses it |
 | --- | --- | --- |
-| Provider API 1.0 | [`spec/provider-api-1.0.openapi.yaml`](spec/provider-api-1.0.openapi.yaml), [`spec/provider-api.md`](spec/provider-api.md) | Providers and consumers |
+| Provider API 1.1 (the file keeps its 1.0 name) | [`spec/provider-api-1.0.openapi.yaml`](spec/provider-api-1.0.openapi.yaml), [`spec/provider-api.md`](spec/provider-api.md) | Providers and consumers |
 | Python interface, tester, and reference server | [`src/sandbox_provider_spec/v1/`](src/sandbox_provider_spec/v1/) | Adapter authors and consumers |
 | Template adapter and its fake provider | [`template/`](template/) | Adapter authors |
 | Capability vocabulary | [`spec/vocabulary.md`](spec/vocabulary.md) | Optional sections, requests, and declarations |

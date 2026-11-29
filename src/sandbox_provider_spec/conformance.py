@@ -21,7 +21,7 @@ from sandbox_provider_spec.coverage_file_transfer import FileTransferRunner
 from sandbox_provider_spec.coverage_guest_reserved_tcp_ports import (
     GuestReservedTcpPortsRunner,
 )
-from sandbox_provider_spec.driver import Driver, Observation
+from sandbox_provider_spec.driver import Driver, NativeFailure, Observation
 from sandbox_provider_spec.opt_in import OPT_IN_CHECKS, select_tests
 from sandbox_provider_spec.report import report, revision, write_report
 from sandbox_provider_spec.runner import now
@@ -43,7 +43,21 @@ def run_suite(
         raise
     finish = getattr(driver, "finish", None)
     if callable(finish):
-        for cleanup in cast(list[Observation], finish()):
+        try:
+            swept = cast(list[Observation], finish())
+        except Exception as error:  # pylint: disable=broad-exception-caught
+            swept = [
+                {
+                    "kind": "unknown",
+                    "result": "error",
+                    "reason": (
+                        "NativeFailure"
+                        if isinstance(error, NativeFailure)
+                        else type(error).__name__
+                    ),
+                }
+            ]
+        for cleanup in swept:
             if results:
                 cleanups = results[-1].setdefault("cleanup", [])
                 if isinstance(cleanups, list):

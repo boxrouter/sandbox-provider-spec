@@ -31,6 +31,7 @@ from sandbox_provider_spec.driver import (
 )
 from sandbox_provider_spec.v1.oci_layout import LayoutError, build_layout
 from sandbox_provider_spec.v1.provider import Provider
+from sandbox_provider_spec.v1.suite_driver_cleanup import cleanup_failure
 from sandbox_provider_spec.v1.types import (
     DockerfileSource,
     ImageConfig,
@@ -327,13 +328,13 @@ class ImageSteps:
         except Unsupported:
             return []
         except Exception as error:  # pylint: disable=broad-exception-caught
-            return [{"kind": "image", "result": "error", "reason": type(error).__name__}]
+            return [cleanup_failure("image", error, "unknown")]
         results: builtins.list[Observation] = []
         for image_id in ids:
             try:
                 results.append({"kind": "image", **self._delete_image(image_id)})
             except Exception as error:  # pylint: disable=broad-exception-caught
-                results.append({"kind": "image", "result": "error", "reason": type(error).__name__})
+                results.append(cleanup_failure("image", error, image_id))
         return results
 
     def image_list(self, target: object, inputs: Inputs) -> Observation:

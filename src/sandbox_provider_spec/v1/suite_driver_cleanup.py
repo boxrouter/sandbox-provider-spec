@@ -29,6 +29,10 @@ T = TypeVar("T")
 CLEANUP_BUDGET_SECONDS = 600
 #: A destroy that a step makes (not the cleanup) asks again for this long.
 STEP_BUDGET_SECONDS = 180
+#: The sweep's leftover listing asks a retryable failure again for this long, then the failure
+#: stands and the sweep reports it as a cleanup failure of that kind. A list that races with a
+#: sandbox still ending usually answers on the next try.
+LEFTOVER_LIST_SECONDS = 30
 
 
 class CleanupBudget:

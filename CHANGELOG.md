@@ -3,6 +3,80 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.6.5 — 2026-11-29
+
+- Docs: a sandbox is defined without an operating system. The README, the implementation guide, spec.md section 13 and Provider API section 13 now say that every sandbox in the specification is Linux today and that the specification is built so other operating systems can be added without changing anything a Linux provider or client relies on. The Linux-only baseline (a POSIX system with `bash` and `python3`) and the rules `scope/linux-is-the-default`, `scope/other-systems-are-additive` and `provider-api/other-systems-left-out` are unchanged.
+
+## 0.6.4 — 2026-11-29
+
+- The region registry lists Archil's three public regions: `archil:aws-us-east-1` and `archil:aws-us-west-2` (US), and `archil:aws-eu-west-1` (IE). A request that names one of them in `resources.region` now matches a class that lists it, where a tool that lacked the registry entries read the identifier as `unknown`.
+
+## 0.6.3 — 2026-11-29
+
+- Tester: a provider fault during the end-of-run cleanup sweep no longer crashes the run before
+its report is written. A `list`, `snapshot.list` or `image.list` that fails while the sweep
+looks for the run's leftovers is recorded as a cleanup failure of that kind — what the run
+left behind is then unknown — and the other kinds are still swept. A run whose cleanup is not
+confirmed does not pass: the report is written and the exit status is non-zero, as the README
+and implement guide now say. The `finish` a native driver reports for `conformance run` is
+recorded the same way instead of ending the run without a report.
+
+## 0.6.2 — 2026-11-29
+
+- The template's README says that the template is Apache-2.0 here and in `providers/example/` of sandbox-provider-adapters, and points to that repository's CONTRIBUTING.md for the licence of a contributed adapter.
+
+## 0.6.1 — 2026-11-29
+
+- Add thirteen shared conformance tests that catch the contract violations outside-adapter review found by hand, with the matching rule ids in the spec: a create that refuses a non-boolean resource ask the class states or accepts a `requirements` section it does not claim (`contract.create_meets_stated_values`, `contract.unclaimed_sections_refused`); an optional operation or a `user` knob served although unclaimed (`contract.unclaimed_operations_refused`, `contract.user_selection_unclaimed`); a `destroy` whose reported state is not what the sandbox does (`contract.destroy_consistent`); a replayed create after a destroy that makes a second sandbox (`contract.idempotent_create_after_destroy`); the label, `argv`-element and environment floors (`contract.labels_max`, `contract.argv_element_limit`, `contract.environment_limit`); output over `output_limit_bytes` answered with the caller's fault or text that is not the UTF-8 decoding of the bytes written (`contract.run_output_limit`, `contract.output_utf8`); a `files.write` onto a directory answered other than `invalid_request` (`contract.files_write_directory`); and a `calculated` cost line whose item and unit discovery does not price or whose amount is not quantity times price (`contract.cost_priced_from_discovery`). `provider-api/state-known` gets a waiver in `untested.yaml`: no shared test can make a provider invent a state to translate.
+
+This landing also fixes what the first attempt exposed in the template provider and its fake clouds: a create accepts the `root` and `outbound_traffic` asks the class states; `run`, `files.write` and `process.start` refuse the `user` knob and non-text output they do not claim; a replayed create returns the first sandbox after it ends, from the adapter's own replay record; a write onto a directory answers `invalid_request` (Docker's `get_archive` stat carries a Go FileMode, not a POSIX mode); and a job-log page holds back the bytes of a UTF-8 character cut at the page edge.
+
+## 0.6.0 — 2026-11-29
+
+- A new resource ask and fact, `burstable`: the sandbox may use up to its declared size, while only
+the class's smallest allocation is reserved for it (rule `facts/burstable`).
+
+## 0.5.205 — 2026-11-29
+
+- Tooling: the TypeScript client generator's embedded header lines are marked for the license
+scanner, so the source distribution reports the file's own license header correctly.
+
+## 0.5.204 — 2026-11-29
+
+- Tester: a test row that meets a declared absence now reports `not_run` for a reason the run does not count, instead of `unsupported`, so a run no longer fails over an optional thing the provider never claimed or cannot apply. This covers the operations `discovery` does not list (the `unsupported` the tester itself answers for the provider), `account.stored_artifacts` where `account.capacity` reports no `stored_artifacts`, `cost.final` and `cost.batch` without their `limits` statements, a request the 1.0 driver cannot express (an undefined create input, an unnameable `image` or `at_end`, a `user` file link, a `native` `files.exists` where the directory operations are not claimed) and `discovery_within_static` over HTTP (the served process's own word cannot set its ceiling). An operation that IS claimed and still answers `unsupported` keeps its row `unsupported` and fails the run, as does a provider stating 1.1 or later without the required `cost`.
+
+## 0.5.203 — 2026-11-29
+
+- Removes the thirteen conformance tests the previous entry announced. On the specification's own template provider — in process and over HTTP — six of the rows failed for reasons in the tests rather than in the provider: a label the runner adds pushed the 32-label row to 33, probes for operations and a `user` no class claims could not run over every transport, and a replayed create met the template's own `conflict` refusal. The new rule ids and the `provider-api/state-known` waiver go with the rows; each row returns once it passes on the template and on the served providers.
+
+## 0.5.202 — 2026-11-29
+
+- The `modal` extra requires `modal==1.6.4`.
+
+## 0.5.201 — 2026-11-29
+
+- Add thirteen shared conformance tests that catch the contract violations outside-adapter review found by hand, with the matching rule ids in the spec: a create that refuses a non-boolean resource ask the class states or accepts a `requirements` section it does not claim (`contract.create_meets_stated_values`, `contract.unclaimed_sections_refused`); an optional operation or a `user` knob served although unclaimed (`contract.unclaimed_operations_refused`, `contract.user_selection_unclaimed`); a `destroy` whose reported state is not what the sandbox does (`contract.destroy_consistent`); a replayed create after a destroy that makes a second sandbox (`contract.idempotent_create_after_destroy`); the label, `argv`-element and environment floors (`contract.labels_max`, `contract.argv_element_limit`, `contract.environment_limit`); output over `output_limit_bytes` answered with the caller's fault or text that is not the UTF-8 decoding of the bytes written (`contract.run_output_limit`, `contract.output_utf8`); a `files.write` onto a directory answered other than `invalid_request` (`contract.files_write_directory`); and a `calculated` cost line whose item and unit discovery does not price or whose amount is not quantity times price (`contract.cost_priced_from_discovery`). `provider-api/state-known` gets a waiver in `untested.yaml`: no shared test can make a provider invent a state to translate.
+
+## 0.5.200 — 2026-11-29
+
+- Documentation: the native HTTP API is the first way to conform in the README and the implement guide; the README's new "Call Any SPS Server" section shows `HttpProvider` calling any SPS server by base URL and token (a test runs that example as printed); every tester command in the guide pins one release through `SPS_VERSION`, set from the newest release tag.
+
+## 0.5.199 — 2026-11-29
+
+- Add a TypeScript client for any server that implements the Provider API, in `clients/typescript`: `SpsClient`, with one method for each required operation, types generated from the OpenAPI file, and a round trip against the served template. It is built from a checkout and is not published to a package registry; `make check-typescript` builds and tests it, and the wheel and the source archive do not carry it.
+
+## 0.5.198 — 2026-11-29
+
+- GOVERNANCE: public releases come as weekly trains (the first release of each week, UTC, plus early releases for urgent fixes); `main` follows every change, so pin a published release.
+
+## 0.5.197 — 2026-11-28
+
+- Spec: a discovery class states its operating system in `os` (1.x defines only `linux`, also what a class without `os` runs), and new rule `provider-api/other-systems-left-out` says a consumer leaves out every class that names a value it does not define, before it checks anything else in the class. This replaces Provider API section 13's claim that such a class is reached only by naming its id, which did not hold for a consumer that chooses classes by their facts. The Discovery schema accepts such a class unchecked; `from_json` leaves it out (a discovery with no other class, and a lone `SandboxClass` that names another system, are refused), so the HTTP client, the tester, `within` and the report digest never see it. Rule `scope/linux-is-the-default` is now tested instead of waived.
+
+## 0.5.196 — 2026-11-28
+
+- Documentation: the README names Provider API 1.1 as current and says that release numbers such as `v0.5.195` count the tools, not the API; GOVERNANCE's tag example matches real release numbers; the implement guide says eleven required operations for a native API, as its table does; CONTRIBUTING says how an accepted pull request lands (its patch is applied to the source, published with the contributor's authorship and sign-off, and the pull request is closed with a `Landed in <commit>` comment).
+
 ## 0.5.195 — 2026-11-28
 
 - Correct the documented conformance-suite count after adding engine-native handover checks.

@@ -21,11 +21,11 @@ To ship a real provider, copy this directory and rename its Python package and d
 in `pyproject.toml`. Set the provider entry-point key there and `provider_id` in
 `src/<package>/sps-provider.yaml` to the same id, and set the display name in that manifest.
 Discovery reads its provider id and name from the manifest. Replace each Example Cloud call
-with your own API's. An adapter contributed to
-[sandbox-provider-adapters](https://github.com/boxrouter/sandbox-provider-adapters) carries that
-repository's licence, the PolyForm Shield License 1.0.0: set `license = "LicenseRef-PolyForm-Shield-1.0.0"`
-in `pyproject.toml` (that repository's `providers/example/` has it already). A provider keeps
-ownership of its adapter and may use it anywhere.
+with your own API's. This template is under Apache-2.0, as is its copy in
+[sandbox-provider-adapters](https://github.com/boxrouter/sandbox-provider-adapters)
+(`providers/example/`). An adapter contributed to that repository carries the repository's licence
+instead: its [CONTRIBUTING.md](https://github.com/boxrouter/sandbox-provider-adapters/blob/main/CONTRIBUTING.md#add-a-provider)
+says what to change in your copy. A provider keeps ownership of its adapter and may use it anywhere.
 
 ## Run it
 

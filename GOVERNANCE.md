@@ -44,8 +44,14 @@ yes/no knob, offering it means declaring it `true`.
   carries its version, as major.minor: `spec: sandbox-provider-spec/0.1`. A tool refuses a
   file whose version it does not know. A request carries no version; a tool reads it under
   its own.
-- Releases are tagged `v0.1.0`, `v0.1.1` and so on, and the Python package carries the same
-  version. The version in `pyproject.toml` changes before the tag.
+- Releases are tagged `v<version>` (for example `v0.5.195`), and the Python package carries the
+  same version. The version in `pyproject.toml` changes before the tag. This release number
+  counts the tools and the files the package carries. It is not the Provider API version: a
+  provider states that version as `spec_version` (`1.0`, `1.1`), and it changes only as
+  [Provider API §13](spec/provider-api.md#13-versioning) says.
+- Public releases come as weekly trains: the first release of each week (UTC) is published, and the
+  maintainers publish a release between trains only for a fix that cannot wait. The repository's
+  `main` branch follows every change. Pin a published release, not `main`.
 - A patch release changes no file's meaning. It carries updated declarations and evidence,
   new run reports, new tests for existing values, new registry identifiers, and
   documentation.

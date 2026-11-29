@@ -27,6 +27,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, ClassVar, TypeVar
 
+import httpx
 import jsonschema
 import pytest
 
@@ -65,7 +66,13 @@ from sandbox_provider_spec.v1 import (
 )
 from sandbox_provider_spec.v1 import suite_driver_cleanup as suite_driver_cleanup_module
 from sandbox_provider_spec.v1 import tester as tester_module
-from sandbox_provider_spec.v1.suite_driver import RUN_LABEL, ProviderDriver
+from sandbox_provider_spec.v1.http_client import HttpProvider
+from sandbox_provider_spec.v1.server import create_app
+from sandbox_provider_spec.v1.suite_driver import (
+    NO_STATIC_DISCOVERY,
+    RUN_LABEL,
+    ProviderDriver,
+)
 from sandbox_provider_spec.v1.tester import (
     COST_TESTS,
     QUICK_SKIPS,
@@ -163,6 +170,9 @@ class LocalProvider(Provider, manifest=False):
 
     async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
         await self.get(sandbox_id)
+        if request.output == "base64":
+            # No example class lists `run.base64`; the operation answers `unsupported`.
+            raise SpsError("unsupported", "base64 output is not claimed")
         process = await asyncio.create_subprocess_exec(
             *request.argv,
             cwd=request.cwd,
@@ -637,7 +647,7 @@ def test_driver_maps_unsupported_and_other_errors(driver: ProviderDriver) -> Non
     made = driver.call("create", None, {})
     with pytest.raises(Unsupported):
         driver.call("pause", made, {})
-    with pytest.raises(Unsupported):
+    with pytest.raises(NotRun):
         driver.call("create", None, {"volumes": []})
     with pytest.raises(NativeFailure) as failure:
         driver.call("files.read_bytes", {"resource": made["resource"]}, {"path": "/nonexistent/x"})
@@ -819,6 +829,74 @@ def test_the_tester_labels_its_sandboxes_with_the_run_id_a_sweep_lists_by(
     assert {labels[RUN_LABEL] for labels in provider.created_labels} == {"sweep-check-1"}
     left = asyncio.run(provider.list(labels={RUN_LABEL: run_id_module.run_id()}))
     assert [box.id for box in left.sandboxes] == list(provider.boxes)
+
+
+class Unlisted(LocalProvider, manifest=False):
+    """Its `list` always fails: the sweep cannot learn what the run left behind."""
+
+    async def list(self, **_kwargs: object) -> SandboxPage:
+        raise SpsError("provider_error", "the listing failed", outcome="unknown")
+
+
+def test_a_sweep_listing_failure_is_a_cleanup_failure_not_a_crash(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A provider whose `list` fails at the end-of-run sweep used to crash `run_tests` before
+    the report existed: the listing failure is a cleanup failure of the run — the leftovers
+    are unknown — and the run fails, reported like every other cleanup failure."""
+    monkeypatch.setattr(suite_driver_cleanup_module, "LEFTOVER_LIST_SECONDS", 0)
+
+    report = run_tests(Unlisted(), TestOptions(tests=["baseline.create_env"]))
+
+    assert not report.all_passed
+    assert report["clean"] is False
+    assert {
+        "kind": "sandbox",
+        "result": "error",
+        "reason": "NativeFailure",
+        "code": "provider_error",
+        "outcome": "unknown",
+    } in report["tests"][-1]["cleanup"]
+
+
+def test_a_provider_whose_list_fails_still_writes_its_report(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The `test` command over such a provider exits non-zero and still writes the report."""
+    monkeypatch.setattr(suite_driver_cleanup_module, "LEFTOVER_LIST_SECONDS", 0)
+    monkeypatch.setattr(
+        "sandbox_provider_spec.cli._load_provider_class",
+        lambda _provider_id, _command: Unlisted,
+    )
+    monkeypatch.setenv("SPS_TEST_TOKEN", "test-token")
+    output = tmp_path / "report.json"
+
+    result = main(
+        [
+            "test",
+            "local",
+            "--credential",
+            "api_key=SPS_TEST_TOKEN",
+            "--test",
+            "baseline.create_env",
+            "--output",
+            str(output),
+        ]
+    )
+
+    assert result == 1
+    document = json.loads(output.read_text("utf-8"))
+    assert document["clean"] is False
+    assert {
+        "kind": "sandbox",
+        "result": "error",
+        "reason": "NativeFailure",
+        "code": "provider_error",
+        "outcome": "unknown",
+    } in document["tests"][-1]["cleanup"]
+    assert "cleanup failed: kind=sandbox id=unknown" in capsys.readouterr().err
 
 
 def test_a_named_key_stays_a_wire_key_for_any_run_id() -> None:
@@ -1049,6 +1127,12 @@ class ContractProvider(LocalProvider, manifest=False):
     Each flag turns one promise off, so a test can show that its `contract.` test notices.
     """
 
+    #: The `requirements` sections the served class's gates claim; a create naming another
+    #: section asks for a knob no class here has.
+    claimed_sections: ClassVar[frozenset[str]] = frozenset(
+        example(Discovery).classes[0].gates or {}
+    )
+
     def __init__(self, credentials: Mapping[str, str] | None = None) -> None:
         super().__init__(credentials)
         self.keys: dict[str, tuple[str, str]] = {}
@@ -1060,7 +1144,11 @@ class ContractProvider(LocalProvider, manifest=False):
         self.timeout_child = Path(self._timeout_directory.name) / "sps-timeout-child"
 
     async def create(self, request: CreateRequest, *, idempotency_key: str) -> Sandbox:
-        if request.image not in (None, "base") or float(request.resources.get("cpu_min", 0)) > 4:  # type: ignore[arg-type]
+        if (
+            set(request.requirements) - set(self.claimed_sections)
+            or request.image not in (None, "base")
+            or float(request.resources.get("cpu_min", 0)) > 4  # type: ignore[arg-type]
+        ):
             raise SpsError("unsupported", "no class meets the request")
         body = json.dumps(
             [dict(request.env), dict(request.labels), request.image, dict(request.resources)],
@@ -1092,6 +1180,11 @@ class ContractProvider(LocalProvider, manifest=False):
 
     async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
         await self.get(sandbox_id)
+        if request.output == "base64":
+            # No example class lists `run.base64`; the operation answers `unsupported`.
+            raise SpsError("unsupported", "base64 output is not claimed")
+        if request.user is not None:
+            raise SpsError("unsupported", "user selection is not claimed")
         if request.cwd is not None and not Path(request.cwd).is_dir():
             raise SpsError("not_found", "no such directory")
         process = await asyncio.create_subprocess_exec(
@@ -1135,21 +1228,65 @@ class ContractProvider(LocalProvider, manifest=False):
                 with contextlib.suppress(TimeoutError):
                     await asyncio.wait_for(process.wait(), 1)
             timed_out = True
+
+        def decode(data: bytes, cut: bool) -> str:
+            text = data.decode("utf-8", "replace")
+            # The limit cut can split a character; its bytes decode to a trailing U+FFFD.
+            return text.removesuffix("�") if cut else text
+
+        limit = request.output_limit_bytes
+        wrote, wrote_err = bytes(out), bytes(err)
+        stdout_cut, stderr_cut = len(wrote) > limit, len(wrote_err) > limit
         return RunResult(
             exit_code=None if timed_out else process.returncode,
-            stdout=out.decode(),
-            stderr=err.decode(),
+            stdout=decode(wrote[:limit], stdout_cut),
+            stderr=decode(wrote_err[:limit], stderr_cut),
+            stdout_truncated=stdout_cut,
+            stderr_truncated=stderr_cut,
             timed_out=timed_out,
         )
+
+    async def files_write(
+        self,
+        sandbox_id: str,
+        path: str,
+        data: AsyncIterable[bytes],
+        *,
+        size: int,
+        user: str | None = None,
+    ) -> FileInfo:
+        if user is not None:
+            raise SpsError("unsupported", "user selection is not claimed")
+        if Path(path).is_dir():
+            raise SpsError("invalid_request", "the path is a directory")
+        return await super().files_write(sandbox_id, path, data, size=size, user=user)
+
+    async def process_start(self, sandbox_id: str, request: ProcessStartRequest) -> Process:
+        if request.user is not None:
+            raise SpsError("unsupported", "user selection is not claimed")
+        return await super().process_start(sandbox_id, request)
 
 
 CONTRACT_TESTS = (
     "contract.discovery_valid",
     "contract.idempotent_create_same_body",
     "contract.idempotent_create_other_body",
+    "contract.idempotent_create_after_destroy",
     "contract.list_label_filter",
     "contract.not_found_codes",
     "contract.unsupported_unclaimed",
+    "contract.create_meets_stated_values",
+    "contract.unclaimed_sections_refused",
+    "contract.unclaimed_operations_refused",
+    "contract.user_selection_unclaimed",
+    "contract.destroy_consistent",
+    "contract.labels_max",
+    "contract.argv_element_limit",
+    "contract.environment_limit",
+    "contract.run_output_limit",
+    "contract.output_utf8",
+    "contract.files_write_directory",
+    "contract.cost_priced_from_discovery",
     "contract.run_timeout_ends_command",
     "contract.destroy_repeat",
     "contract.cost_final",
@@ -1161,7 +1298,7 @@ def results(provider: Provider, tests: tuple[str, ...] = CONTRACT_TESTS) -> dict
     return {str(row["id"]): str(row["result"]) for row in report["tests"]}
 
 
-def test_there_are_sixteen_contract_tests_and_the_tester_selects_each_by_default() -> None:
+def test_the_contract_tests_are_the_ones_the_tester_selects_by_default() -> None:
     suite = shared_suite()
     ids = {test.id for test in suite.tests if test.id.startswith("contract.")}
     assert ids == {
@@ -1197,7 +1334,11 @@ def test_contract_providers_have_distinct_timeout_directories() -> None:
     [
         (
             "replay_creates",
-            ["contract.idempotent_create_same_body", "contract.idempotent_create_other_body"],
+            [
+                "contract.idempotent_create_same_body",
+                "contract.idempotent_create_other_body",
+                "contract.idempotent_create_after_destroy",
+            ],
         ),
         ("filter_labels", ["contract.list_label_filter"]),
         ("repeat_destroy", ["contract.destroy_repeat"]),
@@ -1468,8 +1609,9 @@ def test_a_1_0_provider_that_states_no_final_window_does_not_offer_cost() -> Non
     assert "contract.discovery_valid" in left_out
     explicit = run_tests(NoCost(), TestOptions(tests=("contract.cost_final",)))
     assert [line for line in explicit.lines if line.startswith("contract.cost")] == [
-        "contract.cost_final unsupported"
+        "contract.cost_final not_run"
     ]
+    assert explicit.all_passed
 
 
 def test_a_stated_window_beyond_the_testers_limit_is_not_run() -> None:
@@ -1655,13 +1797,14 @@ def test_a_provider_that_does_the_commands_work_passes_the_directories_section()
 
 
 @pytest.mark.usefixtures("local_paths")
-def test_a_provider_that_does_not_claim_the_operations_has_them_unsupported() -> None:
+def test_a_provider_that_does_not_claim_the_operations_has_the_tests_not_run() -> None:
     class Unclaimed(ContractProvider, manifest=False):
         async def discovery(self) -> Discovery:
             return with_operations(())
 
     report = run_tests(Unclaimed(), TestOptions(tests=("directories.",)))
-    assert {row["result"] for row in report["tests"]} == {"unsupported"}
+    assert {row["result"] for row in report["tests"]} == {"not_run"}
+    assert report.all_passed
     assert not any(line.startswith("section directories") for line in report.lines)
 
 
@@ -1669,7 +1812,7 @@ def test_exists_runs_the_command_until_the_operation_is_claimed(driver: Provider
     # No discovery yet: nothing is claimed, so `files.exists` is `test -e`.
     made = driver.call("create", None, {})
     assert driver.call("files.exists", made, {"path": "/tmp"}) == {"exists": True}
-    with pytest.raises(Unsupported):
+    with pytest.raises(NotRun):
         driver.call("files.exists", made, {"path": "/tmp", "native": True})
 
 
@@ -1830,12 +1973,13 @@ def test_a_provider_that_claims_run_base64_but_returns_text_fails_its_test() -> 
     assert results(Lossy(), ("run.base64",)) == {"run.base64": "differs"}
 
 
-def test_a_class_that_does_not_claim_run_base64_has_its_test_unsupported() -> None:
+def test_a_class_that_does_not_claim_run_base64_has_its_test_not_run() -> None:
     # `run.user` is not run here: its setup steps would add a user on this machine.
     report = run_tests(ContractProvider(), TestOptions(tests=("run.base64",)))
     assert {str(row["id"]): str(row["result"]) for row in report["tests"]} == {
-        "run.base64": "unsupported"
+        "run.base64": "not_run"
     }
+    assert report.all_passed
 
 
 class TimedProvider(ContractProvider, manifest=False):
@@ -1953,7 +2097,11 @@ def test_memory_totals_untrusted_round_trips_and_defaults_to_nothing() -> None:
 def test_discovery_within_static_row_passes_fails_and_skips() -> None:
     row = ("contract.discovery_within_static",)
     absent = run_tests(ContractProvider(), TestOptions(tests=row))
-    assert [r["result"] for r in absent["tests"]] == ["unsupported"]  # no static discovery stated
+    # No static discovery stated: the row cannot apply, so it is `not_run` and the run passes.
+    assert [(r["result"], r.get("reason")) for r in absent["tests"]] == [
+        ("not_run", NO_STATIC_DISCOVERY)
+    ]
+    assert absent.all_passed
 
     class Stated(ContractProvider, manifest=False):
         extra_region = False
@@ -1978,6 +2126,20 @@ def test_discovery_within_static_row_passes_fails_and_skips() -> None:
 
     failed = run_tests(Wider(), TestOptions(tests=row))
     assert [r["result"] for r in failed["tests"]] == ["differs"]
+
+
+@pytest.mark.rule("provider-api/discovery-within-static")
+def test_discovery_within_static_over_http_is_not_applicable_and_the_run_passes() -> None:
+    """A URL target is the live suite's form: the served process's own word cannot set its
+    ceiling, so the row is `not_run` with a reason the run does not count, and the `test`
+    command's all-passed gate (its exit-0 condition) holds."""
+    app = create_app(ContractProvider)
+    provider = HttpProvider("https://provider.test", "k", transport=httpx.ASGITransport(app))
+    report = run_tests(provider, TestOptions(tests=("contract.discovery_within_static",)))
+    assert [(r["result"], r.get("reason")) for r in report["tests"]] == [
+        ("not_run", NO_STATIC_DISCOVERY)
+    ]
+    assert report.all_passed
 
 
 def test_reports_dir_names_one_class_and_one_selection(tmp_path: Path) -> None:
@@ -2055,12 +2217,12 @@ def test_a_claimed_section_with_only_coverage_rows_runs_them_by_default() -> Non
     assert chosen({"snapshots": {"keeps": "files_only"}}) == set()  # sections with tests unchanged
 
 
-def test_driver_answers_unsupported_for_an_end_state_1_0_cannot_name(
+def test_driver_cannot_run_an_end_state_1_0_cannot_name(
     driver: ProviderDriver,
 ) -> None:
     """`at_end: stopped` is not a 1.0 value (destroyed | paused): sent over HTTP it was a
-    `WireError`, so the driver says `unsupported` and sends nothing."""
-    with pytest.raises(Unsupported):
+    `WireError`, so the driver reads the request as not applicable and sends nothing."""
+    with pytest.raises(NotRun):
         driver.call("create", None, {"at_end": "stopped"})
 
 

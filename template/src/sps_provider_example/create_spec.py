@@ -16,7 +16,9 @@ from sps_provider_example.facts import (
     DEFAULT_SIZE,
     IMAGE,
     MAX_LIFETIME_S,
+    OUTBOUND,
     REGION,
+    ROOT_WAYS,
     SIZES,
     SNAPSHOTS,
     TAG_BODY,
@@ -92,13 +94,23 @@ def plan_create(
         raise SpsError("unsupported", "Example Cloud offers only the 'base' image")
     floors: dict[str, Any] = {}
     for key, value in dict(request.resources).items():
-        if value is None or (key == "root" and value == "by_default"):
+        if value is None:
             continue
         if key in ("cpu_min", "memory_min_mib"):
             floors[key] = float(value)
         elif key == "region":
             if value != REGION:
                 raise SpsError("unsupported", f"Example Cloud has no region {value!r}")
+        elif key == "root":
+            # The ask names every way the program may take root; one offered way meets it.
+            wanted = value if isinstance(value, list) else [value]
+            if not any(way in ROOT_WAYS for way in wanted):
+                raise SpsError("unsupported", "Example Cloud runs commands as root by default")
+        elif key == "outbound_traffic":
+            # The ask lists every kind it needs; the class offers `OUTBOUND`.
+            wanted = value if isinstance(value, list) else [value]
+            if any(kind not in OUTBOUND for kind in wanted):
+                raise SpsError("unsupported", "Example Cloud cannot meet that traffic kind")
         else:
             raise SpsError("unsupported", f"Example Cloud cannot meet resources.{key}")
     if snapshot_size is not None:
