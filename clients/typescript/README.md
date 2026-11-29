@@ -13,17 +13,16 @@ Its types are generated from the specification's single-file OpenAPI document,
 
 ## Install
 
+This package is not on npm yet. Build it from a release tag of the
+[specification repository](https://github.com/boxrouter/sandbox-provider-spec), `v0.7.6` or later:
+
 ```console
-npm install @boxrouter/sandbox-provider-spec-client
+git clone --depth 1 --branch v0.7.6 https://github.com/boxrouter/sandbox-provider-spec
+cd sandbox-provider-spec/clients/typescript
+npm ci && npm run build
 ```
 
-A version of this package is the specification release it was built from (`0.6.9` comes from the tag
-`v0.6.9`). Not every release is published.
-
-To use a checkout of the
-[specification repository](https://github.com/boxrouter/sandbox-provider-spec) instead, run
-`npm ci && npm run build` in `clients/typescript`, and link the folder into your project with
-`npm link`.
+Then add that folder to your project with `npm install <path to the folder>`.
 
 ## Example
 
@@ -84,7 +83,7 @@ does not define
 | `npm run build` | Compiles `src` to `dist`. |
 | `npm test` | Compiles the tests and runs them with `node --test`. |
 | `npm run served-template` | Serves the template adapter and runs a round trip against it. It needs Docker and `uv`. Add `-- <tarball or name@version>` to run an installed release. |
-| `npm run pack-release -- <dir>` | Builds the release tarball into `<dir>` and checks its version, alpha label and files. |
+| `npm run pack-release -- <dir>` | Builds the release tarball into `<dir>` and checks its version, alpha label, registry install command and files. |
 
 `make check-typescript` in the package folder runs the first four after `npm ci`. It is not part of
 `make check`, because it needs the npm registry.

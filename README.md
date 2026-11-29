@@ -102,13 +102,15 @@ asyncio.run(main())
 
 To try it without a provider account, serve the template over its stand-in cloud as the guide's [Get Started](docs/implement.md#get-started) shows, set `SPS_BASE_URL` to the served URL and `SPS_TOKEN` to the template's `sps1.` token, and run the file.
 
-From TypeScript, install [`@boxrouter/sandbox-provider-spec-client`](https://www.npmjs.com/package/@boxrouter/sandbox-provider-spec-client) (alpha):
+From TypeScript, use the client in [`clients/typescript/`](clients/typescript/). It is not on npm yet, so build it from a release tag, `v0.7.6` or later:
 
 ```sh
-npm install @boxrouter/sandbox-provider-spec-client
+git clone --depth 1 --branch v0.7.6 https://github.com/boxrouter/sandbox-provider-spec
+cd sandbox-provider-spec/clients/typescript
+npm ci && npm run build
 ```
 
-Its `SpsClient` takes the same base URL and token, has no runtime dependency, and its types are generated from `openapi.yaml`. It passes a later minor's words through, with every word list typed open; [its README](clients/typescript/README.md#words-from-a-later-minor) says what your code leaves out. The source is [`clients/typescript/`](clients/typescript/).
+Then add that folder to your project with `npm install <path to the folder>`. Its `SpsClient` takes the same base URL and token, has no runtime dependency, and its types are generated from `openapi.yaml`. It passes a later minor's words through, with every word list typed open; [its README](clients/typescript/README.md#words-from-a-later-minor) says what your code leaves out.
 
 ## What is in this repository
 

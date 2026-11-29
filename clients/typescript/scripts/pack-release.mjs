@@ -23,6 +23,8 @@ const manifest = JSON.parse(read("package.json"));
 assert.match(version ?? "", /^0\.\d+\.\d+$/, "a public release is 0.x");
 assert.match(manifest.description, /\balpha\b/i, "the description says alpha");
 assert.match(read("README.md").slice(0, 600), /^> \*\*Alpha\.\*\*/m, "the README opens with the alpha note");
+// The README is the package's page on the registry, so a release must say how to install it from there.
+assert.ok(read("README.md").includes(`\nnpm install ${manifest.name}\n`), "the README gives the registry install command");
 
 const stage = mkdtempSync(join(tmpdir(), "sps-release-"));
 try {
