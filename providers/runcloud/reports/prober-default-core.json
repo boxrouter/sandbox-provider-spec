@@ -1,91 +1,94 @@
 {
   "baseline": "passed",
   "check_digests": {
-    "baseline.create_env": "sha256:b70f06c61145aea1edb9f54553ae203eead39b64ce53c925fddcbcf5e98d3d18",
-    "baseline.destroy": "sha256:526413ed6699fa1726dc1f5fa2564bc6fc6f99d10025220a0135923ab98e49b1",
-    "baseline.environment_bash": "sha256:736e85a80a92b440c49553c522adc7b657a1156efe113cdbc3d2664834448c44",
-    "baseline.environment_python3": "sha256:a6bf3110edfbaf0c8ea8fa2ce9c0ed93a49351f05257bf5c1b1463dd66228412",
-    "baseline.files_read": "sha256:3f255e580c75cf0e5e26970861b970c7c1ebf666f647a5dc361eeadb329dbebb",
-    "baseline.files_write": "sha256:c67478c48626f0f3920f8cbd45ef406ee34e58bdbc7b1858b3a2fbd58a069054",
-    "baseline.files_write_binary": "sha256:ecff6840fb0a7098424eddb08fbcf96ed1ba967da39eb36f143925a861883ac8",
-    "baseline.get": "sha256:daf5e657953a952216396c9e6ca22eb4849c29ec8d9546e7ed42634162f1cca2",
-    "baseline.list": "sha256:a56d5929fd88ef0d7a6570986dc31ec3f5d7771aa8c0753040ae0509ea1c175b",
-    "baseline.loopback_private": "sha256:6fffed714259f4de2f9fc927339dddc4f52b36f446af26d59f830fe05dfa5252",
-    "baseline.no_metadata": "sha256:661394a8851c4f18f051779c20bf83ba049045f508a9320e1b45086308c84842",
-    "baseline.outbound_network": "sha256:fde09b225c0e8d87a826d468dc11ad2fff2604e6e6cb2614007e8553c35e5d87",
-    "baseline.process_eof_is_not_exit": "sha256:e57b1c1f37cc0e82a55a8d08963f7102d7e6b7240fb52de36b9930281b8effed",
-    "baseline.process_stream": "sha256:abcb302d25226fd98112d69100597ba351b4c0dc55b2f5f0c0a26c167cd2d074",
-    "baseline.run_cwd": "sha256:033fab064c4826453831b7029cd555da8f3a3bb569fba91ba39a96c84c1e4e97",
-    "baseline.run_env": "sha256:7ec32a78a4e1988c5064310ca6ddfc1a156c79156ef5b3791642839a3cde2a29",
-    "baseline.run_exit_code": "sha256:6202a8f24b6e340b8d19d994ff8a7d8963462862d6bc705064d928d524fbcb5d",
-    "baseline.run_output": "sha256:dc3e5299a5c32b5a57a3d8325608f077b8388e0acca3c49becba607fc8cd8aa1",
-    "baseline.run_separate_streams": "sha256:8f215c96e4cf1193ad775c72bf3970af0271bd7d01b250a6b07cb63b55eb439c",
-    "contract.argv_element_limit": "sha256:b52b102a3e755b26ee679fbf727d1d263598bd1c0d6ef3de2dc927772bec2d11",
-    "contract.cost_final": "sha256:e9e7ecf6d990315a0f9ede4dd5597ef948db6e7bebfbc3d60aa283c0cab211cf",
-    "contract.cost_priced_from_discovery": "sha256:db64d1017d39e26be209d0488052dc46f3dcd9661ede958b71bb3a80feb932af",
-    "contract.create_meets_stated_facts": "sha256:648d2c9fa2b51af06e74e119f845fc1a1387042ee85fb127c6cf1d01f3f8da4e",
-    "contract.create_meets_stated_values": "sha256:2e0bbbd9925affb9725b604427ad083f5ca05bb2e08291822f5c2d1fee3fcb04",
-    "contract.destroy_consistent": "sha256:3702b826acc560c654959f2e63629c25792a939c08433e4ca12a44e7be292ea8",
-    "contract.destroy_repeat": "sha256:f8b3307a97c16972ef0479596d97bf713cbd31c381e4173b9560adf00fdc1c62",
-    "contract.discovery_valid": "sha256:fb7e37c5ff55a6bd6c3a0a184554bcfe989e6407eb4674fcb55ed84ea9e3eaaf",
-    "contract.discovery_within_static": "sha256:0218149c31a6003856740adb6c9f185c12ef515f9923cd5cb37d4fd1207257a9",
-    "contract.environment_limit": "sha256:461633c0991261c3bc72380c2187eb241a8712efd3299f330be283eca00cf864",
-    "contract.files_1gib_roundtrip": "sha256:c3b3ebfb97f54746e0ba8e8b8953a6795a4f088cc0ad6bd07ba78379c64dfb7a",
-    "contract.files_write_directory": "sha256:8e05112e15d21bbc7b4bfa0cc02241419800a31090922ee4c3e80aec69577d5c",
-    "contract.files_write_missing_parent": "sha256:5dff642937169428e2507d9ee15cc3cbdda96ff640f1b8b3faceec6329d1bb3c",
-    "contract.idempotent_create_after_destroy": "sha256:50af2362023298a56a26fbd519a430bdb24b96a877449c1312a99194205b27e1",
-    "contract.idempotent_create_other_body": "sha256:da5398218d9d7aa8ba4018f11537c234d00c7192564b27a5d341bd31c0db2de8",
-    "contract.idempotent_create_same_body": "sha256:4e687b94e6899aa4cb9d65a551bd4dc47ff9dd0c9bfdfe75a9b4406226988ba3",
-    "contract.labels_max": "sha256:ca392086b845bac7c6d4b71a9e7e0a5e53a7c7f32fb83eac42f8e8fd41f12241",
-    "contract.lifetime_ends": "sha256:1f0d2aefbd1731622b1fa46653d20d69e2417847f6e6fd306ccb72d030ed1758",
-    "contract.list_label_filter": "sha256:c1ad308977a90a8b1b006291dca6f0421f20546cc159865814d9c9d1d5dce63f",
-    "contract.not_found_codes": "sha256:b99237a9a696a9742dfd09c55a19eccfecf25959974ef9dc44fe881c3851c590",
-    "contract.output_utf8": "sha256:2232fe3c063600a345baf719c8c09301b386086e2b1f82df40de292c9931f781",
-    "contract.run_output_limit": "sha256:639b048f65bca2b874a3269e11be015612a3d3854f503fcc0c6edebd82cfbc84",
-    "contract.run_timeout_ends_command": "sha256:9726b22bde3615f8571326af87d109ba0963fe6c1b696aa89f686f0479ffb087",
-    "contract.stored_artifacts": "sha256:ae96f37b34f642f42f9be66633d2b2f7897dacca9e78de9d250f7f1c353e76d5",
-    "contract.unclaimed_operations_refused": "sha256:c9547c563ab7639b441cb74c139588b5f600220d5c09f970d7b7d610130844f4",
-    "contract.unclaimed_sections_refused": "sha256:b080c54150bf2656ebe73f4c2ff384f58ee2a3923033931ce82d8f6383c1b2a0",
-    "contract.unsupported_unclaimed": "sha256:8cb718265a8001bda4d8a68d28f7ca2cc7701665b977f0ff06219dfc89873823",
-    "contract.user_selection_unclaimed": "sha256:078e10c20100e131315a829974be03035e07d3bda2e29914dc3d9767e46269f2",
-    "router.account_pin": "sha256:f0d3d3c74c66ee7872533227e37f9259dad41faa1b429d3a34be2fa8a53b6af3",
-    "router.batch2_fields_refused_unrouted": "sha256:e69fe23d9de4f1b33e1fe5e336706d95c43d65b870d5f62dcbddc9bee1d2fb03",
-    "router.build_context_unknown": "sha256:014b19f4e06aa87d2f855257eb1defb34238499f431bcbd64af8ddf6b3359b9c",
-    "router.combination": "sha256:26038257372ef87f48cdae50f841cc7ef4f17b45d5626d29e4bdc17abc22743a",
-    "router.default_linux": "sha256:eb977987eae153473d597f31a72f954735a98bde4018fe3eb6d8bb9b0c5efb04",
-    "router.discard_unsaved_noop": "sha256:5e31d9ac34102244e2736e88f2af3d0ecf4729368e68341d7cea391c4a2808d6",
-    "router.env_secrets_unknown": "sha256:248f6fcdcb03f3ea08a3970d73a21ef4f6b8d08ee5799875661db14793215abc",
-    "router.fields_refused_unrouted": "sha256:3ea8005bb83abd537d28ae29596ec6d42834fc8567c109025c883bfa9e517f4c",
-    "router.grant_unnamed_refused": "sha256:61348e40194b00d6205d3ac1ca0db7f2dbbe59d9202b4238fc936d301ffa8e5c",
-    "router.idempotent_run": "sha256:db191a318e23f6c706146098c4b538fa3044e3208acb16b70623a20012c37f17",
-    "router.match_lists_routes": "sha256:21d078cf3e56fc885070ffc1a5f39c1dee1c9e9a349a7c6b7dd960c66f3ee56b",
-    "router.match_nearest_verified": "sha256:e030083f1901cd8d4ff168378e62083927f575efb44c6354a4e00f92d737aff7",
-    "router.match_route_size": "sha256:b56a444c427df7fb279992b9b92417c2c22b341614bea55a68354a92550c2135",
-    "router.match_unmet_empty": "sha256:45553be1061b10774777ad544a45ec34225a379de39bc92303561b830f47fc66",
-    "router.only_unknown_refused": "sha256:b26c0befe8eb7c3783f7500174924d5dcd5178c2458391b7c781db18508d2ba8",
-    "router.pins_stay_linux": "sha256:62c845befa5eb888c15b8ac62d1e437b14f201ba29fe1e5a585b75279cbcd0a9",
-    "router.preferences_accepted": "sha256:786a5ae9e923fff204404977b59bb52a8331a632b5a924dae91802af29cb689a",
-    "router.prepaid_hold_renewed": "sha256:e171ce16a215f38d8c23795dd66947a80a0b852c6fd9fc3b347c59677442add3",
-    "router.ready_made_images": "sha256:1f3f9379dcf85f25924f35f5932887d6d3a1c666d704a47be00b54f0a73df38c",
-    "router.registry_credentials_pairing": "sha256:ec05300baea249e0ddb61e574491228974aa6099ab8662be3b58f12a7479f770",
-    "router.route_pin": "sha256:20aca9d0781fbc9e048c6799c369b969ffab98b77eab1dbd4c48b0dd23ed811d",
-    "router.route_pin_unknown": "sha256:af7ebfc5c72d7a485b44c53cf8387f263e0f2394ab75a87fe1163d709a02bedc",
-    "router.supply_filter": "sha256:c5a0098cc3cef69f1afb6d2f1f5f4fbd43cc6a0b4d6cee178ef136c143279b5f",
-    "router.transient_accepted": "sha256:d5a696e2af6296a15a6ef3cc8a6907bd9ba351467172f8c9c673d8cc16978562",
-    "router.unmet_details": "sha256:bad0e5104d04d2eb2d9a7d5f78197612817f9e7b8659fb08556ab93fe2f5401f",
-    "router.volume_unknown": "sha256:804eea9226d854c1fe8cd92b8eb1ee4bba0e3c7b8fab6a7f3e69a3b22af173a0"
+    "baseline.create_env": "sha256:67e5fec5312649517201c1351a294bb171d44dc658fd0fd16f8b41a2c868ff71",
+    "baseline.destroy": "sha256:e07fc7dbfa15d7b48bf8f53ea75f971cc588089349d1fd699fd9b7e610b6488e",
+    "baseline.environment_bash": "sha256:1471af5eb1d0c72361073a52f305f4c89c6493215a4ebe5acb88a02478751132",
+    "baseline.environment_python3": "sha256:c5ff2fadb7ddafc78f634506a1b5861964ab7fbdeb78d30e58fff3e2121e4b82",
+    "baseline.files_read": "sha256:4ee469562fdfa02e2e25a935ac31faaef03377d005a0d29c019b8be82658de16",
+    "baseline.files_write": "sha256:7b7b4a8ad6aee7237c2b865ea3d2677a30848294e970bdab961fea7879913b0d",
+    "baseline.files_write_binary": "sha256:c7d4eaeba47c59a8678a186fea12fc3a27609b6e2bdbe319b6003b95758be4f9",
+    "baseline.get": "sha256:732de435b2f020dff29f94e2c0235800e085749445c16ac2502cf2286f728ce3",
+    "baseline.list": "sha256:7b516efa4ce1f8d24cc03e8d466fae8415525e84146203d1129dbdc6ceb0b9dc",
+    "baseline.loopback_private": "sha256:28b7dad2f7717d5b56b271b61428859acd85be606840232f33496ac4efd9155c",
+    "baseline.no_metadata": "sha256:a21afa4edcf453150bf64ee322f08e00372cd733720aef5d86e0fafda5c3630f",
+    "baseline.outbound_network": "sha256:6814efdc2a0960d18a35111668156226ae4a49d33e7210b0697119a9ad78677a",
+    "baseline.process_eof_is_not_exit": "sha256:e8c88c9fb346bdfabe292e8ff479bf13d09bb0ec794d56955c796b2514532d0a",
+    "baseline.process_stream": "sha256:7225dc958cf1f76adec36ac5e7b0cdbad7ae4f034826f0d59fd362742d2028c8",
+    "baseline.run_cwd": "sha256:5a64140b8eb8e3486bd61279abe1485c970ebbb6c5e6144deb9beeec44348b64",
+    "baseline.run_env": "sha256:79793324d42e898c8d0f0a78a712af04081ed2d9c70a4c037e4af80eac370dee",
+    "baseline.run_exit_code": "sha256:06f525d4afa86b9fc8a936548a172fbbb949e8d2c04161bc59be94351df3ed39",
+    "baseline.run_output": "sha256:484b4c9fde2d4bfad1ed05a6c9774ab90199b617e9bfb94bd238e9e58e752a4d",
+    "baseline.run_separate_streams": "sha256:74caf79b10f505bede5f4fc9fe8096fcc897c67df9ea0070652116ea324e4a8d",
+    "contract.argv_element_limit": "sha256:3b69dd12bd077009aadb09107073b80ecf115e42ee7fa9177d962f0fe59cf999",
+    "contract.cost_final": "sha256:324f96d367e5fa6e10f018b00b97326815f4ab9f182b93472f506eaeae034e15",
+    "contract.cost_priced_from_discovery": "sha256:a9fcd84f90d78d9c8a51ddd47482acda20d49b7508ce929507c9c7945317ae7b",
+    "contract.create_meets_stated_facts": "sha256:effa34e9f9994f7e3e632e76c8afd3fcbb0fdddef271418dec3b1cfea6d8b65c",
+    "contract.create_meets_stated_values": "sha256:6004592a522a108721bcc626f190548aaf39e7b267d2a537a7d31d2f1acc615c",
+    "contract.destroy_consistent": "sha256:697588d1beb0497a363384427780a0531fc3219fc7904b95fe38e601879f6b4d",
+    "contract.destroy_repeat": "sha256:0f083aed2f7014e123cf1626d9fe3aeac560ca0d952442a9a0f65fb161ab6c7f",
+    "contract.discovery_valid": "sha256:7f1feb62d7d9c5ae8495e78f01b997913651cd51bfd3aafed406a4e35ead184e",
+    "contract.discovery_within_static": "sha256:939772810867556729962a348bdec5960597f13e67fb7b0509664e3986b0a1e2",
+    "contract.environment_limit": "sha256:8ae3453d976cd397c30251eb113ba6dd9ca10ebd61c8c92edd417c7371c52272",
+    "contract.files_1gib_roundtrip": "sha256:5015db337b08f73402751af315c2b1e531f52d9268460aefc0c461991ee2e460",
+    "contract.files_write_directory": "sha256:8d9b02f3e1584c065a30de1515477aeaf318723dbb1fc69b59110396e093439d",
+    "contract.files_write_missing_parent": "sha256:6854e3ae7d85f64719becb0276aa8d04c511b1124dd8dedb6a71a16778296d58",
+    "contract.idempotent_create_after_destroy": "sha256:1c8b1eece49e873afc3d48b47bd1bc1e31c95977ccee018a34fab10d84c980bb",
+    "contract.idempotent_create_other_body": "sha256:73bcd4bc92bdf0888071177243224b639f577d9c111b504333c0a0cbb36c5b6f",
+    "contract.idempotent_create_same_body": "sha256:bda7674de899e797bf821ae944685ba4eff55491dd1b67ed596babb0566130bc",
+    "contract.labels_max": "sha256:06167eb49274432de7ac2e219fa0a1bf42434b670f5129e8fadb19fd6e385ca3",
+    "contract.lifetime_ends": "sha256:547f2db4fee12c3fbe656bca7fd16698ae291c5c935b1c309636ec727cb91c1b",
+    "contract.list_label_filter": "sha256:40e3fa1ba93c9b20d24f63dc3756229ecfa97ae6c8e7457a3a04ac8b0be99e9c",
+    "contract.not_found_codes": "sha256:3f00bf503ee85665bdb2ebec3e07fa7f93ee55cd0a3efe64611b1284035afdb9",
+    "contract.output_utf8": "sha256:c25b1b1c52da222fd580a856372ffb82ec0dd1563a3492c93458f3a42a67508f",
+    "contract.run_output_limit": "sha256:258efa9d5c1d798bf5c42da645bca3c48c0e1007d0dbacdd0df361ea9aadaa38",
+    "contract.run_timeout_ends_command": "sha256:6152b440cc4767771c4859988a17d4e70219efb4efa90cfd5c9b0ce88f525e39",
+    "contract.stored_artifacts": "sha256:d8bd4513adfae7ed6bbe4f40413fd8a28cb4081b5e0add5dc218abf75d779e08",
+    "contract.unclaimed_operations_refused": "sha256:d8299f5e3300fa137749955c00fefd838aec04b282ca8d9445d87a67764461bd",
+    "contract.unclaimed_sections_refused": "sha256:edb0076fcde86a7cfd4d043b2823d706ef7fcbc6fcd605ba2053fde84492aa3a",
+    "contract.unsupported_unclaimed": "sha256:6f88dde49f46722969f7bb63ff1c32320768f0afff39d793fb4ce751e079cc68",
+    "contract.user_selection_unclaimed": "sha256:8ab5c2c13a448b26954a36af38d8a070cab0d7f638ce1094ad782a5fe60827d2",
+    "router.account_pin": "sha256:c958a2d4517bca86db24ab0e407d867065fa60493f2765736f1e55b538850c4e",
+    "router.batch2_fields_refused_unrouted": "sha256:ecfe2990029c76bef8f3bf00801bc2501e1c14004bf0465444150cb1b7508871",
+    "router.build_context_unknown": "sha256:fb5e348999b53090c552a29fc26e0f1d154ed02737127d491dd69bea57667ce1",
+    "router.combination": "sha256:77a3ce4ce07924ef8767e079b408068276fcb622afa72c2589cf85b11347bd18",
+    "router.default_linux": "sha256:0c93649ea7cf1c672ca50664c212f1bc04e5c946159c90fdc393d70393b95496",
+    "router.discard_unsaved_noop": "sha256:4edff42ca0b2684f7710f57801b54013438dcea7977593d68ca43b4b9cd52804",
+    "router.env_secrets_unknown": "sha256:44c684d9dc5d3bd19b7ab3113b5a8ae0e7f2d92f1bb17ec248d384e9de78f480",
+    "router.fields_refused_unrouted": "sha256:1d49ab7bd5736f24856c70b18a1d827c2b1d1b4a075d59db3cece5f0a674eeab",
+    "router.grant_unnamed_refused": "sha256:6ff47e6dd1a831d90bdddb789c2e4c4c015609181a0fde9cf335e09afe4f163f",
+    "router.idempotent_run": "sha256:42e6d9324920f96467fe965883f112bcb20bd54bfd7382aa0ee7e2c0391fae66",
+    "router.image_fields_refused_unrouted": "sha256:41ff4116416bc2f62c26b3005770d36720649890a219cb36851d397320ac98a9",
+    "router.image_ready_any_route": "sha256:b88e7b0b15fa9adb561822d1ecdcf8ace1be95e1bf0f84ec701b8b5619547bae",
+    "router.image_reference_resolved": "sha256:6b5ebd4aee15b0cefee03ce7c57ad52d801a3c3ac69139bcfdc72b3622129230",
+    "router.match_lists_routes": "sha256:f24fdd6fb56da478770c2df4ed817bf1b46d127ae786af3ace12e2d676fda5ab",
+    "router.match_nearest_verified": "sha256:56b953b842564f44d339654799b05195476d742b4e97100919a549f07255590d",
+    "router.match_route_size": "sha256:27b7782bfb20bafb94a61a4e864389a298dd33834b99135d91a14f631c609ba4",
+    "router.match_unmet_empty": "sha256:e19fa6ab054e5ef52432e98278bdfc9cc4c047a9b00b5b936d82fa4ab9477c51",
+    "router.only_unknown_refused": "sha256:95abe1bc1fb986b20126dadf2acb139e94a523f889280e408ffccd2308a0ce88",
+    "router.pins_stay_linux": "sha256:553e21537ef6e41be29c48db5f54657d946db2b0b42cfadf4e4f1b804b5e2ca3",
+    "router.preferences_accepted": "sha256:400ee786e5413364000f3ea5baf13813e9f9820573b1317b8563965e60e16a10",
+    "router.prepaid_hold_renewed": "sha256:4628c1a457f1ae428ead22cf1b410a843f97393b6ff3fce0c33250ce3221b0bb",
+    "router.ready_made_images": "sha256:81e3772e831c3fcfeb90d95ac1ff4522847942873b402fa43bcf5eef59dbc969",
+    "router.registry_credentials_pairing": "sha256:da7ef83ca959bf92c6ed978c4a1fd24d9c87dfb376a3209fb771c502f18a2431",
+    "router.route_pin": "sha256:cfb12631d7080f4e2150be99e5274eb3b8934ecc89742c5a4cf74af906f851cd",
+    "router.route_pin_unknown": "sha256:ae85cdf46b2557d2b898f271d7b07c2c2d3439dc73197cd8557db9141011a24b",
+    "router.supply_filter": "sha256:ff7f2ca89d683056180dc58b9a1af9e32f70cab38e39c9d25d49a6352ca46c47",
+    "router.transient_accepted": "sha256:367916b5c33286bf3d804d380374ae131a27fd67f08fc07d30dde8d0cb2de38a",
+    "router.unmet_details": "sha256:dc0e0fa06e79f798e3743d0c0d701a6a87091c20428474a5fd056f309fe52b60",
+    "router.volume_unknown": "sha256:9b898b970a05060f636a15b174fb62aaa8f8e0b487853bd180691f41faa6f1ad"
   },
   "clean": true,
   "driver": {
     "name": "RouterDriver",
-    "version": "0.7.9"
+    "version": "0.8.0"
   },
-  "finished_at": "2026-11-29T13:12:33.588766+00:00",
+  "finished_at": "2026-11-29T21:46:15.163313+00:00",
   "provider": "runcloud",
-  "revision": "3cadb8638d32ca7bd6a6b8361cc8f6a93e7f87e8",
-  "run_id": "public-11eba76cf3d5a68d0f55",
+  "revision": "bc4f8d9fafb518e2d5d84c7ee1df5c472117b7c6",
+  "run_id": "public-3c766918b9f0a9992180",
   "sdk_versions": {
-    "sandbox-provider-spec": "0.7.9"
+    "sandbox-provider-spec": "0.8.0"
   },
   "selected_tests": [
     "baseline.create_env",
@@ -159,12 +162,15 @@
     "router.match_nearest_verified",
     "router.unmet_details",
     "router.pins_stay_linux",
+    "router.image_fields_refused_unrouted",
+    "router.image_reference_resolved",
+    "router.image_ready_any_route",
     "baseline.no_metadata",
     "baseline.files_write_binary"
   ],
   "spec": "sandbox-provider-spec/0.1",
-  "started_at": "2026-11-29T13:01:03.749904+00:00",
-  "suite_digest": "sha256:b328a6635c4b6742dd87fd5b366ef6f3115bd3696ae2d199488199ebb4c2bc47",
+  "started_at": "2026-11-29T21:36:43.155382+00:00",
+  "suite_digest": "sha256:68f109a04f4e789c0c2da9fd22dfa7becd42c4173e71ef4fd2cb3014f98a7cd9",
   "tests": [
     {
       "class": "default",
@@ -174,7 +180,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5159,
+      "duration_ms": 4109,
       "id": "baseline.create_env",
       "proves": [],
       "result": "passed",
@@ -210,7 +216,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4718,
+      "duration_ms": 5435,
       "id": "baseline.get",
       "proves": [],
       "result": "passed",
@@ -246,7 +252,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4877,
+      "duration_ms": 4736,
       "id": "baseline.list",
       "proves": [],
       "result": "passed",
@@ -278,7 +284,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 4751,
+      "duration_ms": 4746,
       "id": "baseline.destroy",
       "proves": [],
       "result": "passed",
@@ -319,7 +325,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5102,
+      "duration_ms": 5287,
       "id": "baseline.run_output",
       "proves": [],
       "result": "passed",
@@ -355,7 +361,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5065,
+      "duration_ms": 5854,
       "id": "baseline.run_exit_code",
       "proves": [],
       "result": "passed",
@@ -388,7 +394,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5186,
+      "duration_ms": 4105,
       "id": "baseline.run_separate_streams",
       "proves": [],
       "result": "passed",
@@ -431,7 +437,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5106,
+      "duration_ms": 6049,
       "id": "baseline.run_cwd",
       "proves": [],
       "result": "passed",
@@ -467,7 +473,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5032,
+      "duration_ms": 4970,
       "id": "baseline.run_env",
       "proves": [],
       "result": "passed",
@@ -503,7 +509,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5228,
+      "duration_ms": 5290,
       "id": "baseline.files_write",
       "proves": [],
       "result": "passed",
@@ -554,7 +560,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5233,
+      "duration_ms": 4861,
       "id": "baseline.files_read",
       "proves": [],
       "result": "passed",
@@ -604,7 +610,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 21406,
+      "duration_ms": 19422,
       "id": "baseline.process_stream",
       "proves": [],
       "result": "passed",
@@ -669,7 +675,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5103,
+      "duration_ms": 4365,
       "id": "baseline.environment_bash",
       "proves": [],
       "result": "passed",
@@ -703,7 +709,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5110,
+      "duration_ms": 4267,
       "id": "baseline.environment_python3",
       "proves": [],
       "result": "passed",
@@ -737,7 +743,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5483,
+      "duration_ms": 5160,
       "id": "baseline.outbound_network",
       "proves": [],
       "result": "passed",
@@ -787,7 +793,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 17833,
+      "duration_ms": 13865,
       "id": "baseline.loopback_private",
       "proves": [],
       "result": "passed",
@@ -828,7 +834,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6895,
+      "duration_ms": 5072,
       "id": "baseline.process_eof_is_not_exit",
       "proves": [],
       "result": "passed",
@@ -863,7 +869,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 97,
+      "duration_ms": 90,
       "id": "contract.discovery_valid",
       "proves": [],
       "result": "passed",
@@ -935,7 +941,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6787,
+      "duration_ms": 5878,
       "id": "contract.idempotent_create_same_body",
       "proves": [],
       "result": "passed",
@@ -1008,7 +1014,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5924,
+      "duration_ms": 4408,
       "id": "contract.idempotent_create_other_body",
       "proves": [],
       "result": "passed",
@@ -1040,7 +1046,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 3,
+      "duration_ms": 7,
       "id": "contract.create_meets_stated_facts",
       "proves": [],
       "reason": "stated_fact_refused",
@@ -1068,7 +1074,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 11350,
+      "duration_ms": 8732,
       "id": "contract.list_label_filter",
       "proves": [],
       "result": "passed",
@@ -1156,7 +1162,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5704,
+      "duration_ms": 5193,
       "id": "contract.not_found_codes",
       "proves": [],
       "result": "passed",
@@ -1189,7 +1195,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 99,
+      "duration_ms": 80,
       "id": "contract.unsupported_unclaimed",
       "proves": [],
       "result": "passed",
@@ -1226,7 +1232,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 11328,
+      "duration_ms": 11187,
       "id": "contract.run_timeout_ends_command",
       "proves": [],
       "result": "passed",
@@ -1278,7 +1284,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 283071,
+      "duration_ms": 245496,
       "id": "contract.files_1gib_roundtrip",
       "proves": [],
       "result": "passed",
@@ -1336,7 +1342,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 11801,
+      "duration_ms": 8917,
       "id": "contract.destroy_repeat",
       "proves": [],
       "result": "passed",
@@ -1424,7 +1430,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 65706,
+      "duration_ms": 66936,
       "id": "contract.lifetime_ends",
       "proves": [],
       "result": "passed",
@@ -1464,7 +1470,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 31100,
+      "duration_ms": 30376,
       "id": "contract.cost_final",
       "proves": [],
       "result": "passed",
@@ -1536,7 +1542,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5098,
+      "duration_ms": 4102,
       "id": "contract.files_write_missing_parent",
       "proves": [],
       "result": "passed",
@@ -1573,7 +1579,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 8198,
+      "duration_ms": 5332,
       "id": "contract.idempotent_create_after_destroy",
       "proves": [],
       "result": "passed",
@@ -1610,7 +1616,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 4,
+      "duration_ms": 8,
       "id": "contract.create_meets_stated_values",
       "proves": [],
       "reason": "stated_value_refused",
@@ -1629,7 +1635,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 99,
+      "duration_ms": 169,
       "id": "contract.unclaimed_sections_refused",
       "proves": [],
       "result": "passed",
@@ -1652,7 +1658,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4699,
+      "duration_ms": 4988,
       "id": "contract.unclaimed_operations_refused",
       "proves": [],
       "result": "passed",
@@ -1680,7 +1686,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 38900,
+      "duration_ms": 4215,
       "id": "contract.user_selection_unclaimed",
       "proves": [],
       "result": "passed",
@@ -1712,7 +1718,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6200,
+      "duration_ms": 4386,
       "id": "contract.destroy_consistent",
       "proves": [],
       "result": "passed",
@@ -1746,7 +1752,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5998,
+      "duration_ms": 5197,
       "id": "contract.labels_max",
       "proves": [],
       "result": "passed",
@@ -1779,7 +1785,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5219,
+      "duration_ms": 4338,
       "id": "contract.argv_element_limit",
       "proves": [],
       "result": "passed",
@@ -1811,7 +1817,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4930,
+      "duration_ms": 4189,
       "id": "contract.environment_limit",
       "proves": [],
       "result": "passed",
@@ -1838,7 +1844,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 7093,
+      "duration_ms": 3996,
       "id": "contract.run_output_limit",
       "proves": [],
       "result": "passed",
@@ -1874,7 +1880,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6668,
+      "duration_ms": 4876,
       "id": "contract.output_utf8",
       "proves": [],
       "result": "passed",
@@ -1921,7 +1927,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 8532,
+      "duration_ms": 4204,
       "id": "contract.files_write_directory",
       "proves": [],
       "result": "passed",
@@ -1953,7 +1959,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 8361,
+      "duration_ms": 4399,
       "id": "contract.cost_priced_from_discovery",
       "proves": [],
       "reason": "cost_source_reported",
@@ -1987,7 +1993,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 306,
+      "duration_ms": 327,
       "id": "router.fields_refused_unrouted",
       "proves": [],
       "result": "passed",
@@ -2015,7 +2021,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "get",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2034,7 +2040,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.only_unknown_refused",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2053,7 +2059,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.combination",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2072,7 +2078,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.grant_unnamed_refused",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2091,7 +2097,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.match_lists_routes",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2110,7 +2116,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.match_unmet_empty",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2129,7 +2135,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.idempotent_run",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2148,7 +2154,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.default_linux",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2162,7 +2168,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6596,
+      "duration_ms": 4805,
       "id": "router.batch2_fields_refused_unrouted",
       "proves": [],
       "result": "passed",
@@ -2192,7 +2198,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.route_pin",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2211,7 +2217,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.route_pin_unknown",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2230,7 +2236,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.supply_filter",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2249,7 +2255,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.account_pin",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2268,7 +2274,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.transient_accepted",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2277,7 +2283,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 0,
+      "duration_ms": 4,
       "id": "router.prepaid_hold_renewed",
       "proves": [],
       "reason": "not_claimed: the class is not routed",
@@ -2287,7 +2293,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.prepaid_hold_renewed",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2307,7 +2313,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.ready_made_images",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2326,7 +2332,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.registry_credentials_pairing",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2345,7 +2351,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.build_context_unknown",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2364,7 +2370,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.env_secrets_unknown",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2383,7 +2389,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.volume_unknown",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2402,7 +2408,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.discard_unsaved_noop",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2421,7 +2427,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.match_route_size",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2441,7 +2447,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.match_nearest_verified",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2460,7 +2466,7 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.unmet_details",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2469,7 +2475,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 0,
+      "duration_ms": 1,
       "id": "router.pins_stay_linux",
       "proves": [],
       "reason": "not_claimed: the class is not routed",
@@ -2479,7 +2485,69 @@
       ],
       "steps": [
         {
-          "operation": "prepare",
+          "operation": "router.pins_stay_linux",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 292,
+      "id": "router.image_fields_refused_unrouted",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/routed-image-preferences",
+        "provider-api/routed-image-reference"
+      ],
+      "steps": [
+        {
+          "observations": {
+            "refused": {
+              "matches": true
+            }
+          },
+          "operation": "router.image_fields_refused_unrouted",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.image_reference_resolved",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-image-reference"
+      ],
+      "steps": [
+        {
+          "operation": "router.image_reference_resolved",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.image_ready_any_route",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-image-preferences",
+        "provider-api/routed-image-ready"
+      ],
+      "steps": [
+        {
+          "operation": "router.image_ready_any_route",
           "reason": "not_claimed: the class is not routed",
           "result": "not_run"
         }
@@ -2493,7 +2561,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 8793,
+      "duration_ms": 6896,
       "id": "baseline.no_metadata",
       "proves": [],
       "result": "passed",
@@ -2525,7 +2593,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 7617,
+      "duration_ms": 4174,
       "id": "baseline.files_write_binary",
       "proves": [],
       "result": "passed",
