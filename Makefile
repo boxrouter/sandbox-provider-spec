@@ -1,16 +1,10 @@
-.PHONY: check check-declarations check-docs check-typescript format lint write dist
+.PHONY: check check-static check-declarations check-docs check-typescript format lint write dist
 UV := uv
 RUN := $(UV) run --all-extras --group docs
 
 # Every check CI runs. It needs no provider account or secret; uv fetches packages.
-check: lint
+check: check-static
 	$(RUN) pytest
-	$(RUN) sandbox-provider-spec check-catalog
-	$(RUN) python scripts/bundle_openapi.py --check
-	$(MAKE) check-declarations
-	$(RUN) sandbox-provider-spec check-rules
-	$(RUN) sandbox-provider-spec provider-assets
-	$(MAKE) check-docs
 	build=$$(mktemp -d); trap 'rm -rf "$$build"' EXIT HUP INT TERM; \
 		$(UV) build --quiet --out-dir "$$build" && \
 		mkdir "$$build/dist" && \
@@ -24,6 +18,15 @@ check: lint
 			"$$build/dist"/sandbox_provider_spec-*.whl && \
 		$(RUN) python scripts/check_docs.py --examples \
 			--cli "$$build/venv/bin/sandbox-provider-spec"
+
+# Every check of `check` except the full test suite and the build.
+check-static: lint
+	$(RUN) sandbox-provider-spec check-catalog
+	$(RUN) python scripts/bundle_openapi.py --check
+	$(MAKE) check-declarations
+	$(RUN) sandbox-provider-spec check-rules
+	$(RUN) sandbox-provider-spec provider-assets
+	$(MAKE) check-docs
 
 lint:
 	$(RUN) ruff format --check .
