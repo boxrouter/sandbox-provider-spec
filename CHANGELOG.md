@@ -3,6 +3,23 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.2 — 2026-11-29
+
+- Sandbox isolation from neighbours. A new baseline rule, `baseline/loopback-private`, says that a
+server listening only on a loopback address in a sandbox never accepts a connection from another
+sandbox, except through a section the request named (such as a preview with `loopback: true`). A new
+resource fact, `inbound_from_sandboxes`, says which other sandboxes can reach a server listening on
+any other address: `none`, `same_account` or `any_account` (which includes a sandbox reachable from
+the internet). A request lists the values it accepts, a fact left out is unknown and fits no such
+request, and a declaration states it from a dated documentation quote (rule
+`facts/inbound-from-sandboxes`). Two conformance tests check them with a new step,
+`fixture.sandbox_reach`: `baseline.loopback_private`, and `facts.inbound_from_sandboxes`, which runs
+only on a class that states `none`. Each creates two sandboxes in one account, listens in one on the
+loopback, wildcard and interface addresses it finds, and tries every listener from the other at every
+address it can discover in either sandbox; an answer proves a path, and no answer proves nothing, so
+`none` also needs the documentation quote. A reader of an earlier version leaves the fact out
+(`provider-api/unknown-words-left-out`).
+
 ## 0.7.1 — 2026-11-29
 
 - `make check-static` runs every check of `make check` except the full test suite and the build: ruff, mypy, pyright, pylint, the catalog, the OpenAPI bundle, the declarations, the rule accounting, the provider assets and the docs.
