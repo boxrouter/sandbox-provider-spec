@@ -44,6 +44,7 @@ from sandbox_provider_spec.v1.types import (
     PreviewLink,
     Process,
     ProcessStartRequest,
+    ReferenceSource,
     RunRequest,
     RunResult,
     Sandbox,
@@ -142,6 +143,35 @@ def _router_fields_refused(cls: type[Provider]) -> None:
     cls.create = checked  # type: ignore[method-assign]
 
 
+def _router_image_fields_refused(cls: type[Provider]) -> None:
+    """Give `cls.image_prepare` the router-image refusal (rules
+    `provider-api/routed-image-preferences` and `provider-api/routed-image-reference`): an
+    `image_prepare` that carries `preferences` or a `reference` source, on a provider with no
+    routed class, answers `unsupported` before the adapter's own `image_prepare` runs. An image
+    request names no class, so the refusal keys on the provider having a routed class, as the
+    `discard_unsaved` refusal does."""
+    prepare = cls.image_prepare
+    if getattr(prepare, "_refuses_router_image_fields", False):
+        return
+
+    async def checked(self: Provider, request: ImageRequest, **kwargs: Any) -> PreparedImage:
+        name = (
+            "preferences"
+            if request.preferences is not None
+            else ("reference" if isinstance(request.source, ReferenceSource) else None)
+        )
+        if name is not None and not await has_routed(self):
+            provider = getattr(type(self), "provider_id", type(self).__name__)
+            raise SpsError(
+                "unsupported",
+                f"{provider} does not take {name} on a class that is not routed",
+            )
+        return await prepare(self, request, **kwargs)
+
+    checked._refuses_router_image_fields = True  # type: ignore[attr-defined]  # pylint: disable=protected-access
+    cls.image_prepare = checked  # type: ignore[method-assign]
+
+
 async def _routed(provider: Provider, class_id: str | None) -> bool:
     """Whether the class `class_id` is a routed one (Provider API section 27). A `class_id`
     of None means the class a `create` that names none lands on: `default`, else the first."""
@@ -223,6 +253,7 @@ class Provider(ABC):  # pylint: disable=too-many-public-methods
     def __init_subclass__(cls, *, manifest: bool = True, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
         _router_fields_refused(cls)
+        _router_image_fields_refused(cls)
         _discard_unsaved_refused(cls)
         if not manifest:
             return
@@ -548,10 +579,24 @@ class Provider(ABC):  # pylint: disable=too-many-public-methods
         detaches it (a class that claims `terminal` with `reattach: true`); without, it ends."""
         raise self._unsupported("terminal.open")
 
-    async def terminal_reattach(self, sandbox_id: str, terminal_id: str) -> Terminal:
+    async def terminal_reattach(
+        self, sandbox_id: str, terminal_id: str, *, output_offset: int | None = None
+    ) -> Terminal:
         """Connect to the terminal that `terminal_open` started under this `id` and that is still
-        running; `not_found` when it is not. An earlier connection to it is closed."""
+        running; `not_found` when it is not. An earlier connection to it is closed.
+        `output_offset` is the output bytes the caller already holds (only a `replay` class is
+        asked for it): the terminal's `output()` then starts at that byte, or at the oldest byte
+        held with `gap` set, and `invalid_request` past the bytes produced. The returned
+        terminal's `input_bytes` states the input bytes accepted over its life."""
         raise self._unsupported("terminal.reattach")
+
+    # pylint: disable-next=unused-argument  # the default declines, so the ids go unused
+    def terminal_input_bytes(self, sandbox_id: str, terminal_id: str) -> int | None:
+        """The input bytes the terminal `terminal_id` has accepted over its life: the value a
+        `terminal.reattach` link states when the provider tracks it (a `replay` class does);
+        `None` says the link omits it. `not_found` when the terminal is not running. It is a
+        query, not an operation: the server calls it only when the adapter overrides it."""
+        raise self._unsupported("terminal.input_bytes")
 
     async def terminal_end(self, sandbox_id: str, terminal_id: str) -> None:
         """End the terminal that was opened under this `id`, as a closed connection ends a

@@ -30,6 +30,8 @@ from sandbox_provider_spec.v1.tester import (
     INBOUND_TEST,
     LIFETIME_NOT_CLAIMED,
     LIFETIME_TEST,
+    REPLAY_NOT_CLAIMED,
+    REPLAY_TESTS,
     TestOptions,
     _summary,
     not_claimed_tests,
@@ -228,18 +230,21 @@ def test_the_lifetime_claim_is_read_from_the_class_that_runs_the_test() -> None:
     # No class here states `inbound_from_sandboxes: none`, so its row is left out throughout.
     inbound = {INBOUND_TEST: INBOUND_NOT_STATED}
     unrouted = {test: NOT_ROUTED for test in ROUTED_ONLY_TESTS}
+    no_replay = {test: REPLAY_NOT_CLAIMED for test in REPLAY_TESTS}
     only_vm = _discovery(("vm", "router"))  # `--class vm` leaves one class, not named `default`
     assert not_claimed_tests(only_vm) == {
         LIFETIME_TEST: LIFETIME_NOT_CLAIMED,
         **inbound,
         **unrouted,
+        **no_replay,
     }
     both = _discovery(("default", "provider"), ("vm", "router"))
-    assert not_claimed_tests(both) == {**inbound, **unrouted}
+    assert not_claimed_tests(both) == {**inbound, **unrouted, **no_replay}
     assert not_claimed_tests(both, "vm") == {
         LIFETIME_TEST: LIFETIME_NOT_CLAIMED,
         **inbound,
         **unrouted,
+        **no_replay,
     }
 
 

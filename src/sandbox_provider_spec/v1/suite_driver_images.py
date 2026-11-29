@@ -234,7 +234,7 @@ class ImageSteps:
         if not isinstance(source, DockerfileSource) and "context" in inputs:
             raise ValueError("only a dockerfile takes a context")
         context = _tar(inputs["context"]) if "context" in inputs else None
-        if self.oci_layout and not isinstance(source, DockerfileSource):
+        if self.oci_layout and isinstance(source, (OciSource, PrivateOciSource)):
             context = self._layout(source)
         request = ImageRequest(
             source=source,

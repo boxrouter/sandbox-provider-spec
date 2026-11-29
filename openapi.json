@@ -2952,7 +2952,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EmptyObject"
+                "$ref": "#/components/schemas/TerminalReattachRequest"
               }
             }
           }
@@ -5867,7 +5867,7 @@
         "description": "The part `request` of `image_prepare`.",
         "properties": {
           "source": {
-            "description": "Exactly one of: a public OCI image, a private OCI image (the credentials are write-only: never returned, never logged), or a Dockerfile (its text; the build context is the part `context`).",
+            "description": "Exactly one of: a public OCI image, a private OCI image (the credentials are write-only: never returned, never logged), a Dockerfile (its text; the build context is the part `context`), or an OCI `reference` that a routed class's router resolves (routed classes only, `provider-api.md` section 27).",
             "oneOf": [
               {
                 "type": "object",
@@ -5957,6 +5957,25 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reference"
+                ],
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024,
+                    "description": "An OCI image reference by tag or digest, which the router resolves (routed classes only). A class that is not routed refuses this form with `unsupported`."
+                  },
+                  "credentials": {
+                    "$ref": "#/components/schemas/RegistryCredentials",
+                    "description": "The private-registry credential, as for `private_oci` (write-only)."
+                  }
+                }
               }
             ]
           },
@@ -5975,6 +5994,10 @@
           "labels": {
             "$ref": "#/components/schemas/Labels",
             "description": "The image's labels."
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences",
+            "description": "The routes a router prepares the image on (routed classes only, `provider-api.md` section 27); absent: every route of the class that can prepare the source. A class that is not routed refuses it with `unsupported` and prepares nothing."
           }
         }
       },
@@ -6082,6 +6105,69 @@
               }
             ],
             "description": "When a sandbox last started from the image, when the provider reports it; absent or null otherwise. A caller that retires images nobody uses reads it, and never reads a missing value as unused."
+          },
+          "routes": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "provider",
+                    "class",
+                    "region",
+                    "state",
+                    "error"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The route's provider id."
+                    },
+                    "class": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The class the route serves, or null."
+                    },
+                    "region": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The route's region, or null."
+                    },
+                    "state": {
+                      "enum": [
+                        "preparing",
+                        "ready",
+                        "failed"
+                      ],
+                      "description": "Whether the image can start a sandbox on this route."
+                    },
+                    "error": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Error"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Why the prepare on this route failed, when `state` is `failed`."
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "One entry per route a routed class prepares the image on (routed classes only; the image's own `state` follows `provider-api.md` section 27). Absent or null on a class that is not routed."
           }
         }
       },
@@ -6905,6 +6991,18 @@
           }
         }
       },
+      "TerminalReattachRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The optional body of `terminal_reattach` (`provider-api.md` section 16).",
+        "properties": {
+          "output_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The output bytes the caller has already received from the terminal. The connection carries output from that byte when the provider still holds it, and first sends a `gap` message then output from the oldest byte it holds otherwise. Only a class that claims `terminal` with `replay: true` accepts it; any other refuses it with `unsupported`."
+          }
+        }
+      },
       "TerminalLink": {
         "type": "object",
         "required": [
@@ -6928,6 +7026,11 @@
           "expires_at": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "30 to 600 seconds after the call. A second connection, or one after this time, is refused with an HTTP status from 400 to 499 before the upgrade."
+          },
+          "input_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "On a `replay` class's `terminal_reattach` link: the input bytes the terminal has accepted over its life, so a client settles input it sent before a disconnection and never sends it again. Absent on `terminal_open` and on classes without `replay`."
           }
         }
       },
@@ -7832,6 +7935,9 @@
             "$ref": "#/components/schemas/DeclarationBooleanOrUnknown"
           },
           "reattach": {
+            "$ref": "#/components/schemas/DeclarationBooleanOrUnknown"
+          },
+          "replay": {
             "$ref": "#/components/schemas/DeclarationBooleanOrUnknown"
           },
           "commands": {
@@ -9014,6 +9120,9 @@
             "additionalProperties": false,
             "properties": {
               "reattach": {
+                "type": "boolean"
+              },
+              "replay": {
                 "type": "boolean"
               }
             }

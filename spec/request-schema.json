@@ -168,7 +168,7 @@
             "reattach": {"type": "boolean"}
           }
         },
-        "terminal": {"type": "object", "additionalProperties": false, "properties": {"reattach": {"type": "boolean"}}},
+        "terminal": {"type": "object", "additionalProperties": false, "properties": {"reattach": {"type": "boolean"}, "replay": {"type": "boolean"}}},
         "docker": {
           "type": "object",
           "additionalProperties": false,

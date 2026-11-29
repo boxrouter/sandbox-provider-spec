@@ -541,6 +541,7 @@ keyboard uses one.
 | Knob | Values | Meaning |
 | --- | --- | --- |
 | `reattach` | yes/no | A program that lost its connection to the terminal can connect to it again. |
+| `replay` | yes/no | A reattached connection replays the terminal's output from a byte offset the caller names (needs `reattach: true`). |
 
 - The provider **MUST** give a program a shell on a pseudo-terminal in the sandbox: what the <!-- rule: terminal/interactive -->
   program types reaches the shell, the shell's output comes back, and programs run in it

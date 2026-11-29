@@ -150,7 +150,7 @@ def test_every_json_object_type_is_covered() -> None:
         "EmptyObject", "Error", "ErrorResponse", "SandboxSize", "LifetimeExtendRequest",
         "PreviewRequest", "ResumeRequest", "TcpLinkRequest", "LabelsUpdateRequest",
         "NetworkUpdateRequest",
-        "TerminalId",
+        "TerminalId", "TerminalReattachRequest",
         "MkdirRequest", "EntryType", "UserName", "ImageConfig", "ImageDigest", "ImageResources",
         "StartWindow", "Concurrency", "Prepaid", "StoredArtifacts",
         "Preferences",

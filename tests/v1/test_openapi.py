@@ -350,6 +350,7 @@ def test_request_schemas_are_found() -> None:
         "RunRequest",
         "SnapshotRequest",
         "TcpLinkRequest",
+        "TerminalReattachRequest",
         "TerminalRequest",
     ]
     bodies = {

@@ -6303,3 +6303,129 @@ tests:
   rules:
   - provider-api/routed-in-class
   proves: []
+- id: terminal.v1.replay_offset
+  title: A reattach replays the output from the byte `output_offset` names, and an offset past the bytes the terminal produced is `invalid_request`.
+  steps:
+  - op: create
+    as: box
+    in:
+      requirements:
+        terminal: {reattach: true, replay: true}
+  - op: terminal.open
+    target: box
+    in:
+      reattachable: true
+    as: tty
+  - op: terminal.replay_offset
+    target: tty
+    expect:
+      equals:
+        replayed: true
+  - op: terminal.end
+    target: tty
+  rules:
+  - provider-api/terminal-replay
+  proves:
+  - gate: terminal
+    value: true
+- id: terminal.v1.replay_gap
+  title: A reattach with an offset below the oldest held byte first sends `gap` then output from that byte; a provider holds at least the last 1 MiB of output.
+  steps:
+  - op: create
+    as: box
+    in:
+      requirements:
+        terminal: {reattach: true, replay: true}
+  - op: terminal.open
+    target: box
+    in:
+      reattachable: true
+    as: tty
+  - op: terminal.replay_gap
+    target: tty
+  - op: terminal.end
+    target: tty
+  rules:
+  - provider-api/terminal-replay
+  proves:
+  - gate: terminal
+    value: true
+- id: terminal.v1.input_bytes
+  title: A `replay` class's `terminal.reattach` link states the input bytes the terminal has accepted over its life.
+  steps:
+  - op: create
+    as: box
+    in:
+      requirements:
+        terminal: {reattach: true, replay: true}
+  - op: terminal.open
+    target: box
+    in:
+      reattachable: true
+    as: tty
+  - op: terminal.input_bytes
+    target: tty
+    expect:
+      equals:
+        input_bytes: 21
+  - op: terminal.end
+    target: tty
+  rules:
+  - provider-api/terminal-input-count
+  proves:
+  - gate: terminal
+    value: true
+- id: terminal.v1.displaced_close
+  title: A reattach while a connection is attached displaces it, and the displaced connection closes with code 4000.
+  steps:
+  - op: create
+    as: box
+    in:
+      requirements:
+        terminal: {reattach: true, replay: true}
+  - op: terminal.open
+    target: box
+    in:
+      reattachable: true
+    as: tty
+  - op: terminal.displaced_close
+    target: tty
+    expect:
+      equals:
+        close_code: 4000
+  - op: terminal.end
+    target: tty
+  rules:
+  - provider-api/terminal-close-codes
+  proves:
+  - gate: terminal
+    value: true
+- id: router.image_fields_refused_unrouted
+  title: An `image_prepare` that carries `preferences`, or whose source is `{reference}`, on a class that is not routed is refused and prepares nothing.
+  steps:
+  - op: router.image_fields_refused_unrouted
+    expect:
+      equals:
+        refused: true
+  rules:
+  - provider-api/routed-image-preferences
+  - provider-api/routed-image-reference
+  proves: []
+- id: router.image_reference_resolved
+  title: On a routed class, `image_prepare` resolves a `{reference}` source and the image becomes ready.
+  steps:
+  - op: router.image_reference_resolved
+    expect:
+      equals:
+        state: ready
+  rules:
+  - provider-api/routed-image-reference
+  proves: []
+- id: router.image_ready_any_route
+  title: A routed `image_prepare` reports `routes`, one entry per selected route, and a `ready` image has at least one `ready` route.
+  steps:
+  - op: router.image_ready_any_route
+  rules:
+  - provider-api/routed-image-preferences
+  - provider-api/routed-image-ready
+  proves: []

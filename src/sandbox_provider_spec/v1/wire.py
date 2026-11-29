@@ -46,6 +46,8 @@ from sandbox_provider_spec.v1.types import (
     ImagePage,
     ImageRequest,
     ImageResources,
+    ImageRoute,
+    ImageSource,
     Limits,
     MatchedRoute,
     MatchResult,
@@ -64,6 +66,7 @@ from sandbox_provider_spec.v1.types import (
     ProcessStartRequest,
     ProviderInfo,
     ProviderTime,
+    ReferenceSource,
     RegistryCredentials,
     RouteName,
     RouterVolume,
@@ -442,6 +445,10 @@ def _enc_image_request(value: ImageRequest) -> Json:
                 "password": source.credentials.password,
             },
         }
+    elif isinstance(source, ReferenceSource):
+        body = {"reference": source.reference}
+        if source.credentials is not None:
+            body["credentials"] = _enc_registry_credentials(source.credentials)
     else:
         body = {"dockerfile": source.dockerfile}
         if source.base is not None:
@@ -450,15 +457,28 @@ def _enc_image_request(value: ImageRequest) -> Json:
                 "digest": source.base.digest,
                 "config": _enc_image_config(source.base.config),
             }
-    return {
+    out: Json = {
         "source": body,
         "resources": _opt(value.resources, _enc_image_resources),
         "labels": dict(value.labels),
     }
+    if value.preferences is not None:
+        out["preferences"] = _enc_preferences(value.preferences)
+    return out
+
+
+def _enc_image_route(value: ImageRoute) -> Json:
+    return {
+        "provider": value.provider,
+        "class": value.sandbox_class,
+        "region": value.region,
+        "state": value.state,
+        "error": _opt(value.error, _enc_error_body),
+    }
 
 
 def _enc_prepared_image(value: PreparedImage) -> Json:
-    return {
+    out: Json = {
         "id": value.id,
         "state": value.state,
         "error": _opt(value.error, _enc_error_body),
@@ -468,6 +488,9 @@ def _enc_prepared_image(value: PreparedImage) -> Json:
         "created_at": _stamp(value.created_at),
         "last_used_at": _opt(value.last_used_at, _stamp),
     }
+    if value.routes is not None:
+        out["routes"] = [_enc_image_route(item) for item in value.routes]
+    return out
 
 
 def _enc_account_cost(value: AccountCost) -> Json:
@@ -859,7 +882,7 @@ def _dec_image_config(data: Json) -> ImageConfig:
 
 def _dec_image_request(data: Json) -> ImageRequest:
     raw = data["source"]
-    source: OciSource | PrivateOciSource | DockerfileSource
+    source: ImageSource
     if "oci" in raw:
         source = OciSource(raw["oci"], raw["digest"], _dec_image_config(raw["config"]))
     elif "private_oci" in raw:
@@ -868,6 +891,10 @@ def _dec_image_request(data: Json) -> ImageRequest:
         )
         source = PrivateOciSource(
             raw["private_oci"], raw["digest"], _dec_image_config(raw["config"]), credentials
+        )
+    elif "reference" in raw:
+        source = ReferenceSource(
+            raw["reference"], _opt(raw.get("credentials"), _dec_registry_credentials)
         )
     else:
         base = raw.get("base")
@@ -881,6 +908,17 @@ def _dec_image_request(data: Json) -> ImageRequest:
         source=source,
         resources=_opt(data.get("resources"), _dec_image_resources),
         labels=dict(data.get("labels", {})),
+        preferences=_opt(data.get("preferences"), _dec_preferences),
+    )
+
+
+def _dec_image_route(data: Json) -> ImageRoute:
+    return ImageRoute(
+        provider=data["provider"],
+        sandbox_class=data["class"],
+        region=data["region"],
+        state=data["state"],
+        error=_opt(data["error"], _dec_error_body),
     )
 
 
@@ -894,6 +932,7 @@ def _dec_prepared_image(data: Json) -> PreparedImage:
         labels=dict(data["labels"]),
         created_at=_time(data["created_at"]),
         last_used_at=_opt(data.get("last_used_at"), _time),
+        routes=_opt(data.get("routes"), lambda items: [_dec_image_route(i) for i in items]),
     )
 
 
@@ -1027,6 +1066,7 @@ _CODECS: dict[type, _Codec] = {
         lambda d: SnapshotDeleteResult(d["snapshot_id"], d["state"]),
     ),
     ImageRequest: _Codec("ImageRequest", _enc_image_request, _dec_image_request),
+    ImageRoute: _Codec("ImageRoute", _enc_image_route, _dec_image_route),
     PreparedImage: _Codec("PreparedImage", _enc_prepared_image, _dec_prepared_image),
     ImagePage: _Codec(
         "ImagePage",
@@ -1180,8 +1220,15 @@ _CODECS: dict[type, _Codec] = {
     ),
     TerminalLink: _Codec(
         "TerminalLink",
-        lambda v: {"url": v.url, "headers": dict(v.headers), "expires_at": _stamp(v.expires_at)},
-        lambda d: TerminalLink(d["url"], dict(d["headers"]), _time(d["expires_at"])),
+        lambda v: {
+            "url": v.url,
+            "headers": dict(v.headers),
+            "expires_at": _stamp(v.expires_at),
+            **({"input_bytes": v.input_bytes} if v.input_bytes is not None else {}),
+        },
+        lambda d: TerminalLink(
+            d["url"], dict(d["headers"]), _time(d["expires_at"]), d.get("input_bytes")
+        ),
     ),
     TerminalRequest: _Codec(
         "TerminalRequest",

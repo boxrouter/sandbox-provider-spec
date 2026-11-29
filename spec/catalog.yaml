@@ -336,6 +336,11 @@ gates:
         description: "Whether a lost connection can reattach to the same terminal and shell."
         kind: yes_no
         must_be_named: false
+      replay:
+        description: "Whether a reattached terminal replays its output from a byte offset the caller names. Needs reattach."
+        kind: yes_no
+        must_be_named: false
+        only_when: {knob: reattach, equals: true}
     settings: {}
     limits: []
   docker:

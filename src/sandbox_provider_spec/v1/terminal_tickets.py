@@ -22,6 +22,9 @@ class Ticket:
     sandbox_id: str
     request: TerminalRequest
     reattach: str | None = None  # the id of a terminal to connect to, in place of starting one
+    # For a reattach ticket, the output offset the caller asked for (a `replay` class); None on an
+    # `open` ticket and on a reattach without one.
+    output_offset: int | None = None
 
 
 class Tickets:
@@ -43,6 +46,7 @@ class Tickets:
         sandbox_id: str,
         request: TerminalRequest,
         reattach: str | None = None,
+        output_offset: int | None = None,
     ) -> str:
         self._sweep()
         if len(self._items) >= MAX_TERMINAL_TICKETS:
@@ -51,7 +55,12 @@ class Tickets:
             )
         name = secrets.token_urlsafe(24)
         self._items[name] = Ticket(
-            self._clock() + TERMINAL_TICKET_SECONDS, token, sandbox_id, request, reattach
+            self._clock() + TERMINAL_TICKET_SECONDS,
+            token,
+            sandbox_id,
+            request,
+            reattach,
+            output_offset,
         )
         return name
 

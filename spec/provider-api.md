@@ -613,11 +613,32 @@ key) and serves two more operations. A class without the claim refuses an `id` w
   same program, with what was set in its shell, and carries its output from then on (a provider
   may replay recent output first). A terminal that is not running is a `not_found` error, reported in an `error` message when the
   link is connected, as a missing `cwd` is. A connection
-  that is already attached is closed (code 1000), so one connection serves a terminal at a time.
+  that is already attached is closed (code 1000; a `replay` class closes it with 4000 instead,
+  below), so one connection serves a terminal at a time.
   The `exit` message reaches the connection that is attached when the program exits.
 - A provider **MUST** end a terminal on `terminal.end` (`DELETE .../terminals/{id}`) as a closed <!-- rule: provider-api/terminal-end -->
   connection ends one without an `id` (`provider-api/terminal-close-ends`). An id that is already
   gone succeeds.
+
+**Replay.** A class whose `terminal` variant states `replay: true` (which needs `reattach: true`)
+numbers each terminal's output bytes from 0 over the terminal's life.
+
+- A class that claims `replay` **MUST** keep at least the last 1 MiB of each terminal's output, <!-- rule: provider-api/terminal-replay -->
+  and `terminal.reattach` on it takes an optional body `TerminalReattachRequest` whose
+  `output_offset` is the count of output bytes the caller has already received: the connection
+  **MUST** carry output from that byte when the provider still holds it, and **MUST** otherwise
+  first send the text frame `{"type": "gap", "from": <the offset sent>, "to": <the oldest output
+  byte held>}` and then carry output from `to`. An `output_offset` past the bytes the terminal
+  has produced is an `invalid_request` error, reported as a missing terminal's `not_found` is.
+  A class without the claim **MUST** refuse an `output_offset` with `unsupported`.
+- On a `replay` class, `terminal.reattach`'s link **MUST** state `input_bytes`: the input bytes <!-- rule: provider-api/terminal-input-count -->
+  the terminal has accepted over its life. A client settles input it sent before a disconnection
+  against this count and **MUST NOT** send it again.
+- On a `replay` class, a connection that another attachment displaces **MUST** close with code <!-- rule: provider-api/terminal-close-codes -->
+  4000 (in place of 1000), and a connection the provider ends while the terminal keeps running —
+  a restart, a connection time limit, a move — **MUST** close with code 1012; the client then
+  reattaches. 1000 after `exit`, 1001 when the sandbox pauses, stops or ends, and 1011 after an
+  `error` message keep their meaning.
 
 ## 17. Snapshots
 
@@ -1111,3 +1132,16 @@ volume, `env_from_secrets` values of saved secrets, and `build_context_id` a sto
 - A `create` on a routed class that no route meets **MAY** carry `details.excluded` and <!-- rule: provider-api/routed-unmet-details -->
   `details.nearest`, and then **MUST** give them in `match`'s shapes (`ExcludedRoute` and
   `NearestChange`), so a consumer reads one shape for both.
+- On a routed class, `image_prepare` takes `preferences` with the meaning `create` gives it: the
+  routes the router prepares the image on. Without it the router prepares on every route of the
+  class that can prepare the source. A class that is not routed **MUST** refuse an <!-- rule: provider-api/routed-image-preferences -->
+  `image_prepare` that carries `preferences` with `unsupported` and prepare nothing.
+- On a routed class, an `ImageSource` `{reference, credentials?}` names an OCI image by tag or
+  digest without a caller-resolved `digest` and `config`: the router resolves them on the route
+  it picks, and `credentials` is the private-registry credential `private_oci` uses (write-only).
+  A class that is not routed **MUST** refuse the form with `unsupported` and prepare <!-- rule: provider-api/routed-image-reference -->
+  nothing.
+- On a routed class, a `PreparedImage`'s `routes` **MUST** list one entry per route the image <!-- rule: provider-api/routed-image-ready -->
+  prepares on, each with its `state`, and the image's own `state` **MUST** be `ready` when a
+  `create` naming it can start on at least one route, `failed` when every selected route failed,
+  and `preparing` otherwise.

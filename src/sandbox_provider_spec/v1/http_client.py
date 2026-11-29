@@ -205,6 +205,9 @@ class _WebSocketTerminal(Terminal):
         self._socket = socket
         self._strict = strict
         self.exit_code: int | None = None
+        self.close_code: int | None = None
+        self.gap: tuple[int, int] | None = None
+        self.input_bytes: int | None = None
 
     async def write(self, data: bytes) -> None:
         try:
@@ -229,14 +232,18 @@ class _WebSocketTerminal(Terminal):
                 kind, error = self._control(message)
                 if kind == "exit":
                     return
+                if kind == "gap":
+                    continue
                 if kind == "unknown" and not self._strict:
                     # A message type of a later minor (provider-api/unknown-words-left-out).
                     continue
                 assert error is not None
                 raise error
-        except websockets.exceptions.ConnectionClosedOK:
+        except websockets.exceptions.ConnectionClosedOK as ended:
+            self.close_code = _close_code(ended)
             return
-        except websockets.exceptions.ConnectionClosedError:
+        except websockets.exceptions.ConnectionClosedError as ended:
+            self.close_code = _close_code(ended)
             raise SpsError(
                 "provider_error", "The terminal connection failed", outcome="unknown"
             ) from None
@@ -260,6 +267,12 @@ class _WebSocketTerminal(Terminal):
                 return "exit", None
             if kind == "error":
                 return "error", error_from_json({"error": document["error"]})
+            if kind == "gap":
+                oldest = document["from"], document["to"]
+                if not all(isinstance(item, int) and not isinstance(item, bool) for item in oldest):
+                    raise ValueError
+                self.gap = oldest
+                return "gap", None
             if isinstance(kind, str) and kind:
                 return "unknown", unknown
         except (ValueError, KeyError, TypeError):
@@ -271,6 +284,12 @@ class _WebSocketTerminal(Terminal):
             await asyncio.wait_for(self._socket.close(), _TERMINAL_CLOSE_SECONDS)
         except (TimeoutError, websockets.exceptions.WebSocketException, OSError):
             pass
+
+
+def _close_code(error: websockets.exceptions.ConnectionClosed) -> int | None:
+    """The close code the connection ended with, from the close frame that arrived."""
+    frame = error.rcvd if error.rcvd is not None else error.sent
+    return frame.code if frame is not None else None
 
 
 def _transport_error(error: httpx.HTTPError, *, sent: bool) -> SpsError:
@@ -886,15 +905,27 @@ class HttpProvider(Provider, manifest=False):
             body=to_json(request),
         )
 
-    async def terminal_reattach_link(self, sandbox_id: str, terminal_id: str) -> TerminalLink:
-        """Call `terminal.reattach` and return the link, without connecting to it."""
+    async def terminal_reattach_link(
+        self, sandbox_id: str, terminal_id: str, *, output_offset: int | None = None
+    ) -> TerminalLink:
+        """Call `terminal.reattach` and return the link, without connecting to it. On a class
+        that claims `terminal` with `replay`, `output_offset` is the output bytes the caller
+        already holds and the connection carries output from that byte (or a `gap` message then
+        output from the oldest byte held); a class without the claim refuses it with
+        `unsupported`."""
         path = self._sandbox_path(sandbox_id, f"/terminals/{_id(terminal_id, 'terminal_id')}/link")
-        return await self._json(TerminalLink, "POST", path, body={})
+        body = {} if output_offset is None else {"output_offset": output_offset}
+        return await self._json(TerminalLink, "POST", path, body=body)
 
-    async def terminal_reattach(self, sandbox_id: str, terminal_id: str) -> Terminal:
-        return await self.terminal_connect(
-            await self.terminal_reattach_link(sandbox_id, terminal_id)
+    async def terminal_reattach(
+        self, sandbox_id: str, terminal_id: str, *, output_offset: int | None = None
+    ) -> Terminal:
+        link = await self.terminal_reattach_link(
+            sandbox_id, terminal_id, output_offset=output_offset
         )
+        terminal = await self.terminal_connect(link)
+        terminal.input_bytes = link.input_bytes
+        return terminal
 
     async def terminal_end(self, sandbox_id: str, terminal_id: str) -> None:
         path = self._sandbox_path(sandbox_id, f"/terminals/{_id(terminal_id, 'terminal_id')}")

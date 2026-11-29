@@ -393,7 +393,15 @@ class DockerfileSource:
     base: OciSource | None = None  # the caller's resolution of the Dockerfile's single FROM
 
 
-ImageSource = OciSource | PrivateOciSource | DockerfileSource
+@dataclass(frozen=True)
+class ReferenceSource:
+    """An OCI image by tag or digest that the router resolves (routed classes only)."""
+
+    reference: str
+    credentials: RegistryCredentials | None = field(default=None, repr=False)
+
+
+ImageSource = OciSource | PrivateOciSource | DockerfileSource | ReferenceSource
 
 
 @dataclass(frozen=True)
@@ -408,10 +416,24 @@ class ImageResources:
 
 
 @dataclass(frozen=True)
+class ImageRoute:
+    """The prepare state of an image on one route (routed classes only, section 27)."""
+
+    provider: str
+    sandbox_class: str | None
+    region: str | None
+    state: Literal["preparing", "ready", "failed"]
+    error: SpsError | None = None
+
+
+@dataclass(frozen=True)
 class ImageRequest:
     source: ImageSource
     resources: ImageResources | None = None  # the size a sandbox from the image must start with
     labels: Mapping[str, str] = field(default_factory=dict)
+    # The routes a router prepares the image on (routed classes only, section 27); a class that
+    # is not routed refuses it with `unsupported`.
+    preferences: Preferences | None = None
 
 
 @dataclass(frozen=True)
@@ -426,6 +448,7 @@ class PreparedImage:
     labels: Mapping[str, str]
     created_at: datetime
     last_used_at: datetime | None = None  # when a sandbox last started from it; None: not reported
+    routes: Sequence[ImageRoute] | None = None  # per-route state (routed classes only)
 
 
 @dataclass(frozen=True)
@@ -584,6 +607,9 @@ class TerminalLink:
     url: str  # sensitive: never log it
     headers: Mapping[str, str]
     expires_at: datetime
+    # On a `replay` class's `terminal_reattach` link: the input bytes the terminal has accepted
+    # over its life, so a client settles input sent before a drop and never resends it.
+    input_bytes: int | None = None
 
 
 class Terminal(ABC):
@@ -592,6 +618,12 @@ class Terminal(ABC):
     as SpsError. Closing a terminal opened with a `TerminalRequest.id` only detaches it."""
 
     exit_code: int | None  # set once output() has ended because the program exited
+    # `replay` claims (provider-api.md section 16); unset on classes without the claim:
+    input_bytes: int | None = None  # input bytes the terminal has accepted over its life
+    gap: tuple[int, int] | None = None  # (from, to): output bytes between them are not held
+    # the close code this terminal's end answers with (4000 displaced, 1012 provider-ended);
+    # None: the default
+    close_code: int | None = None
 
     @abstractmethod
     async def write(self, data: bytes) -> None: ...

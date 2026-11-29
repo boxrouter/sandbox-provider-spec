@@ -1092,7 +1092,7 @@ export type ImageConfig = {
  */
 export type ImageRequest = {
     /**
-     * Exactly one of: a public OCI image, a private OCI image (the credentials are write-only: never returned, never logged), or a Dockerfile (its text; the build context is the part `context`).
+     * Exactly one of: a public OCI image, a private OCI image (the credentials are write-only: never returned, never logged), a Dockerfile (its text; the build context is the part `context`), or an OCI `reference` that a routed class's router resolves (routed classes only, `provider-api.md` section 27).
      */
     source: {
         /**
@@ -1125,6 +1125,15 @@ export type ImageRequest = {
             digest: ImageDigest;
             config: ImageConfig;
         };
+    } | {
+        /**
+         * An OCI image reference by tag or digest, which the router resolves (routed classes only). A class that is not routed refuses this form with `unsupported`.
+         */
+        reference: string;
+        /**
+         * The private-registry credential, as for `private_oci` (write-only).
+         */
+        credentials?: RegistryCredentials;
     };
     /**
      * The size that a sandbox made from the image must start with; null means any size.
@@ -1134,6 +1143,10 @@ export type ImageRequest = {
      * The image's labels.
      */
     labels?: Labels;
+    /**
+     * The routes a router prepares the image on (routed classes only, `provider-api.md` section 27); absent: every route of the class that can prepare the source. A class that is not routed refuses it with `unsupported` and prepares nothing.
+     */
+    preferences?: Preferences;
 };
 
 /**
@@ -1182,6 +1195,31 @@ export type PreparedImage = {
      * When a sandbox last started from the image, when the provider reports it; absent or null otherwise. A caller that retires images nobody uses reads it, and never reads a missing value as unused.
      */
     last_used_at?: Timestamp | null;
+    /**
+     * One entry per route a routed class prepares the image on (routed classes only; the image's own `state` follows `provider-api.md` section 27). Absent or null on a class that is not routed.
+     */
+    routes?: Array<{
+        /**
+         * The route's provider id.
+         */
+        provider: string;
+        /**
+         * The class the route serves, or null.
+         */
+        class: string | null;
+        /**
+         * The route's region, or null.
+         */
+        region: string | null;
+        /**
+         * Whether the image can start a sandbox on this route.
+         */
+        state: 'preparing' | 'ready' | 'failed' | (string & {});
+        /**
+         * Why the prepare on this route failed, when `state` is `failed`.
+         */
+        error: Error | null;
+    }> | null;
 };
 
 export type ImagePage = {
@@ -1547,6 +1585,16 @@ export type TerminalRequest = {
     term?: string;
 };
 
+/**
+ * The optional body of `terminal_reattach` (`provider-api.md` section 16).
+ */
+export type TerminalReattachRequest = {
+    /**
+     * The output bytes the caller has already received from the terminal. The connection carries output from that byte when the provider still holds it, and first sends a `gap` message then output from the oldest byte it holds otherwise. Only a class that claims `terminal` with `replay: true` accepts it; any other refuses it with `unsupported`.
+     */
+    output_offset?: number;
+};
+
 export type TerminalLink = {
     /**
      * A provider-signed, single-use `wss://` URL (`ws://` where plain HTTP is allowed). It is sensitive: never log it.
@@ -1562,6 +1610,10 @@ export type TerminalLink = {
      * 30 to 600 seconds after the call. A second connection, or one after this time, is refused with an HTTP status from 400 to 499 before the upgrade.
      */
     expires_at: Timestamp;
+    /**
+     * On a `replay` class's `terminal_reattach` link: the input bytes the terminal has accepted over its life, so a client settles input it sent before a disconnection and never sends it again. Absent on `terminal_open` and on classes without `replay`.
+     */
+    input_bytes?: number;
 };
 
 export type DeclarationResources = {
@@ -4998,7 +5050,7 @@ export type TerminalOpenResponses = {
 export type TerminalOpenResponse = TerminalOpenResponses[keyof TerminalOpenResponses];
 
 export type TerminalReattachData = {
-    body?: EmptyObject;
+    body?: TerminalReattachRequest;
     headers?: {
         /**
          * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.

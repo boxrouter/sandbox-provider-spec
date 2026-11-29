@@ -42,6 +42,13 @@
   check what `match` and a refused `create` report (rules `provider-api/match-route-detail`,
   `provider-api/match-nearest-verified`, `provider-api/routed-in-class` and
   `provider-api/routed-unmet-details`).
+- `router.image_fields_refused_unrouted` runs `image_prepare` with `preferences` and with a
+  `{reference}` source on a class that is not routed: `unsupported`, or `invalid_request`
+  from a provider written before the fields existed, and nothing prepared (rules
+  `provider-api/routed-image-preferences` and `provider-api/routed-image-reference`).
+- `router.image_reference_resolved` and `router.image_ready_any_route` check that a routed
+  `image_prepare` resolves a `{reference}` source and reports per-route state (rules
+  `provider-api/routed-image-reference` and `provider-api/routed-image-ready`).
 - `router.pins_stay_linux` creates with a route pin and no `sandbox_class`: `uname -s`
   prints `Linux` (rule `provider-api/routed-in-class`).
 
@@ -51,6 +58,7 @@ them digest this module.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable, Mapping, Sequence
 from datetime import timedelta
 from functools import partial
@@ -73,12 +81,16 @@ from sandbox_provider_spec.v1.suite_driver import (
     _router_volume,
 )
 from sandbox_provider_spec.v1.suite_driver_consistent import ConsistentDriver
+from sandbox_provider_spec.v1.suite_driver_images import IMAGE_WAIT_SECONDS
 from sandbox_provider_spec.v1.types import (
     CreateRequest,
     ExcludedRoute,
     Image,
+    ImageRequest,
     NearestChange,
     Preferences,
+    PreparedImage,
+    ReferenceSource,
     RunRequest,
     SnapshotRequest,
     Supply,
@@ -145,6 +157,8 @@ ROUTED_ONLY_TESTS = (
     "router.match_nearest_verified",
     "router.unmet_details",
     "router.pins_stay_linux",
+    "router.image_reference_resolved",
+    "router.image_ready_any_route",
 )
 
 #: The grant sections the `router.grant_unnamed_refused` step probes, in probe order, and
@@ -753,3 +767,128 @@ class RouterDriver(ConsistentDriver):  # pylint: disable=too-many-public-methods
             )
             self._uname_linux(created.id)
         return {"pins": len(pins)}
+
+    def _image_prepare_refusal(self, request: ImageRequest, *codes: str) -> str:
+        """`image_prepare` with `request` is refused with one of `codes`; the code it got."""
+        try:
+            image = self.wait(self.api.image_prepare(request, idempotency_key=self._key({})))
+        except Unsupported:
+            if "unsupported" in codes:
+                return "unsupported"
+            raise NativeFailure("refused_with:unsupported") from None
+        except NativeFailure as error:
+            if error.code in codes:
+                return error.code
+            raise NativeFailure(f"refused_with:{error.code}") from None
+        self._own_image(image)
+        raise NativeFailure("router_field_served") from None
+
+    def _image_ids(self) -> set[str] | None:
+        """The ids of this run's images the provider lists; None when it has no `image.list`."""
+        ids: set[str] = set()
+        cursor: str | None = None
+        try:
+            while True:
+                page = self.wait(
+                    self.api.image_list(labels={"sps.test.run": self.run_id}, cursor=cursor)
+                )
+                ids.update(item.id for item in page.images)
+                cursor = page.next_cursor
+                if cursor is None:
+                    return ids
+        except (Unsupported, NativeFailure):
+            return None
+
+    def _ready_image(self, image_id: str) -> PreparedImage:
+        """The image once it is `ready` (or `failed`), before `IMAGE_WAIT_SECONDS`."""
+        deadline = time.monotonic() + IMAGE_WAIT_SECONDS
+        while True:
+            image = self.wait(self.api.image_get(image_id))
+            if image.state == "ready":
+                return image
+            if image.state == "failed":
+                raise NativeFailure("image_failed")
+            if time.monotonic() >= deadline:
+                raise NativeFailure("image_waited_out")
+            time.sleep(1)
+
+    def router_image_fields_refused_unrouted(self, target: object, inputs: Inputs) -> Observation:
+        """An `image_prepare` that carries `preferences`, and one whose source is
+        `{reference}`, is refused on a class that is not routed (`unsupported`, or
+        `invalid_request` from a provider written before the fields existed) and nothing is
+        prepared."""
+        del target, inputs
+        before = self._image_ids()
+        for name, request in (
+            (
+                "preferences",
+                ImageRequest(
+                    source=ReferenceSource("sps.invalid/x:1"),
+                    preferences=Preferences(only=("sps-no-such-provider",)),
+                    labels={"sps.test.run": self.run_id},
+                ),
+            ),
+            (
+                "reference",
+                ImageRequest(
+                    source=ReferenceSource("sps.invalid/x:1"),
+                    labels={"sps.test.run": self.run_id},
+                ),
+            ),
+        ):
+            try:
+                self._image_prepare_refusal(request, "unsupported", "invalid_request")
+            except NativeFailure as error:
+                raise NativeFailure(f"{name}:{error.code}") from None
+        after = self._image_ids()
+        if before is not None and after is not None:
+            made = after - before
+            if made:
+                raise NativeFailure(f"refused_prepare_prepared:{','.join(sorted(made))}")
+        return {"refused": True}
+
+    def router_image_reference_resolved(self, target: object, inputs: Inputs) -> Observation:
+        """A `reference` source prepares to `ready` on a routed class: the router resolves it."""
+        del target, inputs
+        created = self.wait(
+            self.api.image_prepare(
+                ImageRequest(
+                    source=ReferenceSource("sps.invalid/reference:1"),
+                    labels={"sps.test.run": self.run_id},
+                ),
+                idempotency_key=self._key({}),
+            )
+        )
+        self._own_image(created)
+        image = self._ready_image(created.id)
+        return {"state": image.state}
+
+    def router_image_ready_any_route(self, target: object, inputs: Inputs) -> Observation:
+        """A routed `image_prepare` reports `routes`, one entry per selected route, and a
+        `ready` image has at least one `ready` route."""
+        del target, inputs
+        matched = self.wait(self.api.match(CreateRequest()))
+        wanted = Preferences(
+            only=(matched.routes[0].provider,) if matched.routes else ("sps-no-such-provider",)
+        )
+        created = self.wait(
+            self.api.image_prepare(
+                ImageRequest(
+                    source=ReferenceSource("sps.invalid/ready:1"),
+                    preferences=wanted,
+                    labels={"sps.test.run": self.run_id},
+                ),
+                idempotency_key=self._key({}),
+            )
+        )
+        self._own_image(created)
+        image = self._ready_image(created.id)
+        routes = image.routes
+        if not routes:
+            raise NativeFailure("routes_absent")
+        for entry in routes:
+            if not entry.provider or entry.state not in ("preparing", "ready", "failed"):
+                raise NativeFailure(f"route_entry_invalid:{entry.provider!r}:{entry.state!r}")
+        if not any(entry.state == "ready" for entry in routes):
+            raise NativeFailure("no_ready_route")
+        return {"routes": len(routes)}

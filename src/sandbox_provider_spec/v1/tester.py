@@ -75,6 +75,16 @@ SNAPSHOT_COST_NOT_CLAIMED = "the class states snapshot_cost unavailable"
 INBOUND_TEST = "facts.inbound_from_sandboxes"
 INBOUND_NOT_STATED = "not_claimed: the class does not state inbound_from_sandboxes none"
 
+#: The terminal-replay rows (rules `provider-api/terminal-replay`, `-input-count` and
+#: `-close-codes`) need the class they run on to claim `terminal` with `replay: true`.
+REPLAY_NOT_CLAIMED = "not_claimed: the class does not claim terminal replay"
+REPLAY_TESTS = (
+    "terminal.v1.replay_offset",
+    "terminal.v1.replay_gap",
+    "terminal.v1.input_bytes",
+    "terminal.v1.displaced_close",
+)
+
 # A test that cannot apply to this form of the provider says so with one of these reasons, and
 # then counts for neither its section nor the run: the Python form has no link to reuse.
 DIRECT_OCI_NOT_CLAIMED = "direct_oci_uses_separate_check"
@@ -89,6 +99,7 @@ NOT_APPLICABLE = frozenset(
         # The provider does not claim, state or return what the test needs.
         SECTION_NOT_CLAIMED,
         SNAPSHOT_COST_NOT_CLAIMED,
+        REPLAY_NOT_CLAIMED,
         "discovery does not claim the directory operations",
         "the provider reports no stored_artifacts",
         "the provider does not state cost_final_within_seconds",
@@ -378,10 +389,18 @@ def not_claimed_tests(discovery: Discovery | None, class_name: str | None = None
         else:
             omitted["router.fields_refused_unrouted"] = IS_ROUTED
             omitted["router.batch2_fields_refused_unrouted"] = IS_ROUTED
+            omitted["router.image_fields_refused_unrouted"] = IS_ROUTED
             if not any(section in (chosen.gates or {}) for section in GRANT_SECTIONS):
                 omitted["router.grant_unnamed_refused"] = NO_GRANT_SECTION
             if chosen.id != "default":
                 omitted["router.default_linux"] = NOT_DEFAULT
+        # The terminal-replay rows need the class they run on to claim `terminal` with
+        # `replay: true` (a replay claim needs `reattach`, so `terminal.reattach` exists too).
+        if not any(
+            variant.get("replay") is True for variant in _variants(chosen.gates, "terminal")
+        ):
+            for test_id in REPLAY_TESTS:
+                omitted[test_id] = REPLAY_NOT_CLAIMED
         variants = _variants(chosen.gates, "custom_images")
 
         def offers_oci(variant: Mapping[str, object]) -> bool:
@@ -729,7 +748,7 @@ def class_for_test(
     first class that is not routed, `router.default_linux` on the baseline's class, and every
     other router row on the first routed class. When no class of that kind exists the row lands
     on the baseline's class, where `not_claimed` leaves it out."""
-    if test.id == "router.fields_refused_unrouted":
+    if test.id in ("router.fields_refused_unrouted", "router.image_fields_refused_unrouted"):
         unrouted = next((item.id for item in discovery.classes if not item.routed), None)
         return unrouted or default_class(discovery)
     if test.id.startswith("router.") and test.id != "router.default_linux":
@@ -889,6 +908,7 @@ def _shown(row: Mapping[str, Any]) -> str:
             SECTION_NOT_CLAIMED,
             SNAPSHOT_COST_NOT_CLAIMED,
             "discovery does not claim the directory operations",
+            REPLAY_NOT_CLAIMED,
             NOT_ROUTED,
             IS_ROUTED,
             NO_GRANT_SECTION,

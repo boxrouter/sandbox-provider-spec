@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: BoxRouter, Inc.
 # SPDX-License-Identifier: Apache-2.0
+# pylint: disable=too-many-lines
 """The reference server: any `Provider` class served over the 1.0 HTTP API.
 
 `create_app(provider_class)` returns a hand-written ASGI application. It builds the adapter's
@@ -19,7 +20,7 @@ import json
 import re
 import time
 import uuid
-from collections.abc import AsyncIterator, Awaitable, Callable, MutableMapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, MutableMapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -29,7 +30,7 @@ from sandbox_provider_spec.v1 import tokens
 from sandbox_provider_spec.v1._spec_files import validator
 from sandbox_provider_spec.v1.errors import SpsError
 from sandbox_provider_spec.v1.image_upload import prepare_image
-from sandbox_provider_spec.v1.provider import Provider, has_routed
+from sandbox_provider_spec.v1.provider import Provider, _takes, has_routed
 from sandbox_provider_spec.v1.terminal_tickets import (
     TERMINAL_TICKET_SECONDS,
     Ticket,
@@ -763,20 +764,43 @@ def _link_base(r: _Request) -> str:
     return f"{scheme}://{host}{scope.get('root_path', '')}"
 
 
+# pylint: disable-next=too-many-arguments,too-many-positional-arguments
 async def _terminal_link(
-    r: _Request, sandbox_id: str, request: TerminalRequest, reattach: str | None = None
+    r: _Request,
+    sandbox_id: str,
+    request: TerminalRequest,
+    reattach: str | None = None,
+    output_offset: int | None = None,
+    input_bytes: int | None = None,
 ) -> Reply:
     """The single-use link for a terminal that the next connection starts or reattaches to."""
     assert r.tickets is not None
-    ticket = r.tickets.issue(r.token, sandbox_id, request, reattach)
+    ticket = r.tickets.issue(r.token, sandbox_id, request, reattach, output_offset)
     expires = datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=TERMINAL_TICKET_SECONDS)
-    body = {
+    body: dict[str, Any] = {
         "url": f"{_link_base(r)}{TERMINAL_LINK_PATH}{ticket}",
         "headers": {},
         "expires_at": expires.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+    if input_bytes is not None:
+        body["input_bytes"] = input_bytes
     _check("TerminalLink", body, "The link")
     return 200, body
+
+
+async def _claims_replay(p: Provider, sandbox_class: str) -> bool:
+    """Whether the class `sandbox_class` claims `terminal` with `replay: true`."""
+    for item in (await p.discovery()).classes:
+        if item.id != sandbox_class:
+            continue
+        variants = (item.gates or {}).get("terminal")
+        if variants is None:
+            return False
+        for variant in variants if isinstance(variants, list) else [variants]:
+            if isinstance(variant, Mapping) and variant.get("replay") is True:
+                return True
+        return False
+    return False
 
 
 async def _terminal_open(p: Provider, r: _Request) -> Reply:
@@ -795,13 +819,24 @@ async def _terminal_open(p: Provider, r: _Request) -> Reply:
 async def _terminal_reattach(p: Provider, r: _Request) -> Reply:
     sandbox_id = _entity(r.path_params[0], "sandbox_id")
     terminal_id = _entity(r.path_params[1], "terminal_id")
-    await r.json_body("EmptyObject", empty_ok=True)
+    body = await r.json_body("TerminalReattachRequest", empty_ok=True)
+    offset = body.get("output_offset")
     if type(p).terminal_reattach is Provider.terminal_reattach:
         raise SpsError("unsupported", "The provider does not support terminal.reattach")
     sandbox = await p.get(sandbox_id)
     if sandbox.state != "running":
         raise SpsError("conflict", f"The sandbox is {sandbox.state}, not running")
-    return await _terminal_link(r, sandbox_id, TerminalRequest(), terminal_id)
+    if offset is not None:
+        if not _takes(type(p).terminal_reattach, "output_offset") or not await _claims_replay(
+            p, sandbox.sandbox_class
+        ):
+            raise SpsError("unsupported", "The class does not claim terminal replay")
+    input_bytes = (
+        p.terminal_input_bytes(sandbox_id, terminal_id)
+        if type(p).terminal_input_bytes is not Provider.terminal_input_bytes
+        else None
+    )
+    return await _terminal_link(r, sandbox_id, TerminalRequest(), terminal_id, offset, input_bytes)
 
 
 async def _terminal_end(p: Provider, r: _Request) -> Reply:
@@ -999,7 +1034,8 @@ async def _terminal_to_client(terminal: Terminal, send: Send) -> None:
                 {"type": "websocket.send", "bytes": chunk[start : start + TERMINAL_FRAME_BYTES]}
             )
     if terminal.exit_code is None:
-        await send({"type": "websocket.close", "code": 1001})  # the sandbox ended it
+        # the sandbox ended it; a `replay` class's terminal can answer 4000 (displaced) or 1012
+        await send({"type": "websocket.close", "code": terminal.close_code or 1001})
         return
     await _send_text(send, {"type": "exit", "exit_code": terminal.exit_code})
     await send({"type": "websocket.close", "code": 1000})
@@ -1011,7 +1047,12 @@ async def _serve_terminal(provider: Provider, ticket: Ticket, receive: Receive, 
     await send({"type": "websocket.accept"})
     try:
         if ticket.reattach is not None:
-            terminal = await provider.terminal_reattach(ticket.sandbox_id, ticket.reattach)
+            if ticket.output_offset is None:
+                terminal = await provider.terminal_reattach(ticket.sandbox_id, ticket.reattach)
+            else:
+                terminal = await provider.terminal_reattach(
+                    ticket.sandbox_id, ticket.reattach, output_offset=ticket.output_offset
+                )
         else:
             terminal = await provider.terminal_open(ticket.sandbox_id, ticket.request)
     except SpsError as error:
@@ -1020,6 +1061,8 @@ async def _serve_terminal(provider: Provider, ticket: Ticket, receive: Receive, 
     except Exception:  # pylint: disable=broad-exception-caught
         await _ws_error(send, SpsError("provider_error", "internal error", outcome="unknown"))
         return
+    if terminal.gap is not None:
+        await _send_text(send, {"type": "gap", "from": terminal.gap[0], "to": terminal.gap[1]})
     inbound = asyncio.create_task(_client_to_terminal(terminal, receive))
     outbound = asyncio.create_task(_terminal_to_client(terminal, send))
     try:

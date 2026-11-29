@@ -152,7 +152,10 @@ class ReattachProvider(TerminalProvider, manifest=False):
             type(self).named[request.id] = shell
         return shell
 
-    async def terminal_reattach(self, sandbox_id: str, terminal_id: str) -> Terminal:
+    async def terminal_reattach(
+        self, sandbox_id: str, terminal_id: str, *, output_offset: int | None = None
+    ) -> Terminal:
+        del output_offset
         if terminal_id not in type(self).named:
             raise SpsError("not_found", "No such terminal")
         return type(self).named[terminal_id]

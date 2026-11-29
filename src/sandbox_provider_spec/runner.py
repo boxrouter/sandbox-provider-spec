@@ -837,6 +837,8 @@ class Runner:
                 operation = step.get("op", "wait")
                 validate_runner_fixtures(step, self.fixtures)
             outcome["proves"] = proof_targets(test, self.fixtures)
+            if reason := getattr(self.driver, "not_claimed", {}).get(test.id):
+                raise NotRun(reason)
             for step in test.steps:
                 operation = step.get("op", "wait")
                 if operation in self.driver.unsupported and not step.get("expect", {}).get(
@@ -844,8 +846,6 @@ class Runner:
                 ):
                     raise Unsupported(self.driver.unsupported[operation])
             operation = "prepare"
-            if reason := getattr(self.driver, "not_claimed", {}).get(test.id):
-                raise NotRun(reason)
             idle_budget = self._idle_budget(test)
             for step in test.steps:
                 if (

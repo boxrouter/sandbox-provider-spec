@@ -164,7 +164,12 @@ GATES: Final[dict[str, Gate]] = {
         knobs={"commands": Knob(FLAG), "files_write": Knob(FLAG), "process_start": Knob(FLAG)}
     ),
     "processes": Gate(knobs={"input": Knob(FLAG), "cancel": Knob(FLAG), "reattach": Knob(FLAG)}),
-    "terminal": Gate(knobs={"reattach": Knob(FLAG)}),
+    "terminal": Gate(
+        knobs={
+            "reattach": Knob(FLAG),
+            "replay": Knob(FLAG, only_when=("reattach", True)),
+        }
+    ),
     "docker": Gate(knobs={"networking": Knob(PICK, ("host",))}),
     "tcp_ports": Gate(
         knobs={"tls": Knob(PICK, ("none",), must_be_named=True)},

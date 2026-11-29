@@ -28,13 +28,19 @@ from sandbox_provider_spec.v1 import (
     ExcludedRoute,
     FileInfo,
     FileStream,
+    ImageDeleteResult,
+    ImagePage,
+    ImageRequest,
+    ImageRoute,
     MatchedRoute,
     MatchResult,
     NearestChange,
     OutputPage,
+    PreparedImage,
     Process,
     ProcessStartRequest,
     Provider,
+    ReferenceSource,
     RouteName,
     RunRequest,
     RunResult,
@@ -80,6 +86,9 @@ ROUTED_ROWS = {
     "router.match_nearest_verified": "passed",
     "router.unmet_details": "passed",
     "router.pins_stay_linux": "passed",
+    "router.image_fields_refused_unrouted": "not_run",
+    "router.image_reference_resolved": "passed",
+    "router.image_ready_any_route": "passed",
 }
 
 
@@ -129,6 +138,7 @@ class RoutedProvider(Provider, manifest=False):
         self.named: dict[str, set[str]] = {}
         self.counter = itertools.count(1)
         self.replays: dict[str, RunResult] = {}
+        self.images: dict[str, PreparedImage] = {}
 
     async def discovery(self) -> Discovery:
         found = example(Discovery)
@@ -296,6 +306,70 @@ class RoutedProvider(Provider, manifest=False):
             )
         return MatchResult(routes=routes, excluded=excluded, nearest=nearest)
 
+    async def image_prepare(
+        self,
+        request: ImageRequest,
+        *,
+        context: AsyncIterable[bytes] | None = None,
+        context_size: int | None = None,
+        idempotency_key: str,
+    ) -> PreparedImage:
+        """The router resolves a `reference` itself and prepares on every selected route: the
+        `preferences` pins pick the routes as they do for `create`."""
+        del context, context_size, idempotency_key
+        if not isinstance(request.source, ReferenceSource):
+            raise SpsError("invalid_request", "the routed fake prepares only a reference source")
+        routes = self.ROUTES
+        prefs = request.preferences
+        if prefs is not None and prefs.only:
+            routes = tuple(route for route in routes if route.provider in prefs.only)
+            if not routes:
+                raise SpsError("unsupported", "no route meets the preferences")
+        image = PreparedImage(
+            id=f"img-{next(self.counter)}",
+            state="ready",
+            error=None,
+            resources=request.resources,
+            stored_bytes=1024,
+            labels=dict(request.labels),
+            created_at=example(Sandbox).created_at,
+            routes=tuple(
+                ImageRoute(
+                    provider=route.provider,
+                    sandbox_class=route.sandbox_class,
+                    region=route.region,
+                    state="ready",
+                )
+                for route in routes
+            ),
+        )
+        self.images[image.id] = image
+        return image
+
+    async def image_get(self, image_id: str) -> PreparedImage:
+        if image_id not in self.images:
+            raise SpsError("not_found", "no such image")
+        return self.images[image_id]
+
+    async def image_list(
+        self,
+        *,
+        labels: Mapping[str, str] | None = None,
+        cursor: str | None = None,
+        limit: int = 100,
+    ) -> ImagePage:
+        del cursor, limit
+        found = [
+            image
+            for image in self.images.values()
+            if all(image.labels.get(key) == value for key, value in (labels or {}).items())
+        ]
+        return ImagePage(images=found, next_cursor=None)
+
+    async def image_delete(self, image_id: str) -> ImageDeleteResult:
+        self.images.pop(image_id, None)
+        return ImageDeleteResult(id=image_id, state="deleted")
+
     async def run(
         self, sandbox_id: str, request: RunRequest, *, idempotency_key: str | None = None
     ) -> RunResult:
@@ -368,12 +442,15 @@ def test_a_routed_provider_passes_every_router_row() -> None:
 
 def test_an_unrouted_provider_is_refused_preferences_and_claims_no_routed_row() -> None:
     results = router_results(UnroutedProvider())
-    assert results["router.fields_refused_unrouted"] == "passed"
-    assert results["router.batch2_fields_refused_unrouted"] == "passed"
+    refused_rows = {
+        "router.fields_refused_unrouted",
+        "router.batch2_fields_refused_unrouted",
+        "router.image_fields_refused_unrouted",
+    }
+    for row_id in refused_rows:
+        assert results[row_id] == "passed", results
     assert all(
-        result == "not_run"
-        for row_id, result in results.items()
-        if row_id not in {"router.fields_refused_unrouted", "router.batch2_fields_refused_unrouted"}
+        result == "not_run" for row_id, result in results.items() if row_id not in refused_rows
     ), results
 
 
