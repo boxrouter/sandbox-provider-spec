@@ -1,0 +1,70 @@
+spec: sandbox-provider-spec/0.1
+provider: kubi
+# Every value is `unknown`, absent, a dated quote of Kubi's public pages or a committed report:
+# the `sps-provider-kubi` adapter's tester run (baseline, processes, pause and resume, the
+# lifetime timer) and the native driver's desktop run (desktop and live view). A sandbox is a
+# disposable Kubi screen.
+verified:
+  date: 2026-11-29
+  # The baseline report is the adapter's tester run; the adapter calls Kubi's HTTP API with httpx.
+  sdks: {"sandbox-provider-spec": "0.5.205"}
+resources:
+  kernel: dedicated
+  regions: ["kubi:eu-1"]
+  located_in: ["FR"]
+  max_lifetime_seconds: 2592000
+lifetime_timer:
+  enforced_by: provider
+  counts_paused_time: true
+  at_end: [destroyed]
+gates:
+  processes:
+  - input: false
+    cancel: true
+    reattach: true
+  pause_resume:
+  - keeps: files_only
+  desktop:
+  - live_view: true
+evidence:
+  resources.kernel:
+    source: https://docs.trykubi.com/concepts/screens
+    read: '2026-11-29'
+    quote: "A screen is a Linux desktop (Debian 13 in Ubuntu's look, with Chromium, Firefox and the usual tools) in its own virtual machine."
+  resources.regions:
+    source: https://trykubi.com/legal/subprocessors
+    read: '2026-11-29'
+    quote: "Ikoula Servers that run the screens France"
+  resources.located_in:
+    source: https://trykubi.com/legal/subprocessors
+    read: '2026-11-29'
+    quote: "Ikoula Servers that run the screens France"
+  resources.max_lifetime_seconds:
+    source: https://docs.trykubi.com/reference/limits
+    read: '2026-11-29'
+    quote: "End time of a disposable screen 60 seconds to 30 days"
+  lifetime_timer.enforced_by:
+    tests: [contract.lifetime_ends]
+    report: reports/tester-default-core.json
+  lifetime_timer.counts_paused_time:
+    source: https://docs.trykubi.com/concepts/screens
+    read: '2026-11-29'
+    quote: "Until its end time, or 7 days after it stops"
+  lifetime_timer.at_end:
+    tests: [contract.lifetime_ends]
+    report: reports/tester-default-core.json
+  gates.processes.0.input:
+    tests: [processes.input.false]
+    report: reports/tester-default-core.json
+  gates.processes.0.cancel:
+    tests: [processes.cancel.true]
+    report: reports/tester-default-core.json
+  gates.processes.0.reattach:
+    tests: [processes.reattach.true]
+    report: reports/tester-default-core.json
+  gates.pause_resume.0.keeps:
+    tests: [pause_resume.files_only]
+    report: reports/tester-default-core.json
+  gates.desktop.0.live_view:
+    tests: [coverage.desktop.live_view]
+    report: reports/native-desktop.json
