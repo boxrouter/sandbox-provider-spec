@@ -110,10 +110,10 @@ class TerminalProvider(Provider, manifest=False):
     async def list(self, **kwargs: Any) -> Any:
         raise NotImplementedError
 
-    async def destroy(self, sandbox_id: str) -> Any:
+    async def destroy(self, sandbox_id: str) -> Any:  # type: ignore[override]  # pylint: disable=arguments-differ
         raise NotImplementedError
 
-    async def run(self, sandbox_id: str, request: Any) -> Any:
+    async def run(self, sandbox_id: str, request: Any) -> Any:  # type: ignore[override]  # an older provider: no idempotency_key
         raise NotImplementedError
 
     async def files_read(self, sandbox_id: str, path: str) -> Any:

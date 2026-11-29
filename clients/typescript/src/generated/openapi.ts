@@ -87,6 +87,32 @@ export type Error = {
      * The request field at fault, for example `image`. On a `create` that answers `provider_error`, `image` means that the prepared image never booted.
      */
     field?: string;
+    /**
+     * A finer reason under `code`, such as `no_eligible_route`. It never changes what `code`, `outcome` or the HTTP status mean; a consumer that does not know it reads `code`.
+     */
+    detail_code?: string;
+    /**
+     * The provider's id for the request, as the `Request-Id` header carries it.
+     */
+    request_id?: string;
+    /**
+     * What the caller can change, for people; no credential and no response body of another system.
+     */
+    fix?: string;
+    /**
+     * A link to the document that explains the failure.
+     */
+    doc_url?: string;
+    /**
+     * The router's record of the operation, for reconciling an `unknown` outcome.
+     */
+    operation_id?: string;
+    /**
+     * Facts for programs about this failure, keyed as the provider documents them for its `detail_code`. They never change what `code`, `outcome` or the HTTP status mean; a consumer that does not know a key ignores it.
+     */
+    details?: {
+        [key: string]: unknown;
+    };
 };
 
 /**
@@ -286,6 +312,10 @@ export type SandboxClass = {
      */
     os?: string;
     /**
+     * True means a router serves this class: its facts are the union of the routes behind it, each claim holds on its own, and provider-api.md section 27 applies. False (the default) means one provider serves it.
+     */
+    routed?: boolean;
+    /**
      * False means do not create new sandboxes in this class now; existing sandboxes keep working.
      */
     ready: boolean;
@@ -431,6 +461,256 @@ export type CreateRequest = unknown & {
      * Credentials that the provider adds to the sandbox's outgoing requests without code in the sandbox being able to read them (needs the `hidden_secrets` section: `requirements` names it, or the request is `invalid_request`). Write-only: no response, log line or error body carries a `value`, and a provider **must not** return one. Code in the sandbox sees only each `placeholder`.
      */
     secrets?: Array<Secret>;
+    /**
+     * Routing preferences, only for a class with `routed: true` (provider-api.md section 27). A class that is not routed refuses them with `unsupported`. They never relax `resources`, `requirements` or `image`.
+     */
+    preferences?: Preferences;
+    /**
+     * Only for a routed class (section 27), on a route that the router charges to the caller's prepaid balance. `lifetime` (the default): the router holds the cost of all of `lifetime_seconds` at create. `renewed`: it holds the cost one step at a time and ends the sandbox in its `at_end` state when it cannot hold the next step; `ends_at` is then the end of the current step. `lifetime_seconds: null` on such a route needs `renewed`.
+     */
+    prepaid_hold?: 'lifetime' | 'renewed' | (string & {});
+    /**
+     * Only for a routed class, and only with an `image` `{private_oci}`, which then needs it: the login for that image's registry. Write-only: never returned or logged, kept only while the router makes the image available on the route it chooses, and not part of the body that `Idempotency-Key` compares.
+     */
+    registry_credentials?: RegistryCredentials;
+    /**
+     * Only for a routed class, and only with an `image` `{dockerfile}`: a build context (a tar archive) that the caller stored with the router beforehand, outside this API. `COPY` and `ADD` read its files.
+     */
+    build_context_id?: string;
+    /**
+     * Only for a routed class: environment variables whose values are secrets that the caller saved with the router, outside this API, by name. Each value is set as `env` sets one, counts toward the `Env` size limit, and is never returned or logged. A variable may not be named in both `env` and `env_from_secrets`.
+     */
+    env_from_secrets?: {
+        [key: string]: {
+            secret_name: string;
+        };
+    };
+    router_volume?: RouterVolume;
+};
+
+/**
+ * How a router chooses the routes of a `create` on a routed class. Every field is optional; an empty object asks for the router's default behaviour.
+ */
+export type Preferences = unknown & {
+    /**
+     * Providers to try first, in this order; providers not listed stay candidates after them.
+     */
+    order?: Array<string>;
+    /**
+     * The only providers that may serve the sandbox, in this order unless `order` reorders them.
+     */
+    only?: Array<string>;
+    /**
+     * Providers that never serve the sandbox, even when `only` or `order` names them.
+     */
+    ignore?: Array<string>;
+    /**
+     * How the router ranks routes within a provider: `price`, the lowest list price first; `time`, the shortest time by the router's own published measure first.
+     */
+    sort?: 'price' | 'time' | (string & {});
+    /**
+     * Whether the router may try the next route after a route refused before any sandbox existed. False stops after the first route it tries.
+     */
+    allow_fallbacks?: boolean;
+    /**
+     * `deny` admits only routes whose provider neither trains on nor retains the sandbox's data.
+     */
+    data_collection?: 'allow' | 'deny' | (string & {});
+    /**
+     * True admits only routes whose provider retains no sandbox data.
+     */
+    zdr?: boolean;
+    /**
+     * One route, by the id that `match` gives it (`MatchedRoute.route`): the router uses only that route, and fallback never moves to another.
+     */
+    route?: string;
+    /**
+     * One provider account that the caller connected to the router, by the router's id for it (`MatchedRoute.account`): the router uses only routes on that account. It implies `supply: own_account`.
+     */
+    account?: string;
+    /**
+     * Whose provider account serves the sandbox. `own_account`: an account that the caller connected to the router, and the provider bills the caller. `router_account`: the router's own account, and the router bills the caller (section 27, `provider-api/routed-cost`).
+     */
+    supply?: 'own_account' | 'router_account' | (string & {});
+    /**
+     * What the router itself keeps of the sandbox's content: environment values, labels, command output and file bytes. `ordinary`: what the router's published retention allows. `transient`: nothing beyond the request that carries it; a request that the router cannot serve that way is `unsupported`. It does not choose a provider's retention; `data_collection` and `zdr` do.
+     */
+    router_content_retention?: 'ordinary' | 'transient' | (string & {});
+};
+
+/**
+ * Registry credentials. Write-only. `ImageRequest`'s `private_oci` source takes this schema too (its `credentials` becomes `$ref: RegistryCredentials`, the same shape as before).
+ */
+export type RegistryCredentials = {
+    username: string;
+    password: string;
+};
+
+/**
+ * Only for a routed class: a volume that the router keeps (made with the router beforehand, outside this API), whose files are at `path` before `create` returns. It is not the `volumes` section, which names a provider's own volume and pins that provider.
+ */
+export type RouterVolume = {
+    /**
+     * The router's id for the volume.
+     */
+    id: string;
+    /**
+     * The absolute folder where the volume's files appear. A path that the router does not allow, such as `/` or a system folder, is `invalid_request`.
+     */
+    path?: string;
+    /**
+     * The saved checkpoint to start from. Absent means the latest one (the head).
+     */
+    checkpoint?: number;
+    /**
+     * `write`: the volume's one writer; its files are saved as the new head when the sandbox is destroyed, unless `destroy` carries `discard_unsaved`. `read`: the checkpoint's files, read-only; nothing is saved. `shared`: the head beside its writer; nothing is saved when the sandbox is destroyed. `branch`: the checkpoint's files, writable; writes never move the head, and only an explicit save outside this API keeps them.
+     */
+    access?: 'write' | 'read' | 'shared' | 'branch' | (string & {});
+};
+
+export type NearestChange = {
+    /**
+     * The request fields to change: each key is a dotted path in the request, such as `resources.memory_min_mib` or `preferences.supply`, and each value is its new value; null removes the field.
+     */
+    change: {
+        [key: string]: unknown;
+    };
+    /**
+     * The routes that `match` lists once the change is applied.
+     */
+    routes: Array<RouteName>;
+};
+
+export type RouteName = {
+    /**
+     * The `ProviderInfo.id` of the provider.
+     */
+    provider: string;
+    /**
+     * The class id on that provider.
+     */
+    class: string;
+};
+
+export type ExclusionCheck = {
+    /**
+     * The check that failed, in the router's own words.
+     */
+    reason: string;
+    /**
+     * The request fields at fault, as dotted paths such as `resources.memory_min_mib` or `requirements.previews.ports`; two or more for a conflict between fields.
+     */
+    fields?: Array<string>;
+    /**
+     * What the request asked, in the request's own form.
+     */
+    asked?: unknown;
+    /**
+     * What the route offers, in the request's form.
+     */
+    offered?: unknown;
+    /**
+     * The failure, for people.
+     */
+    explanation?: string;
+    /**
+     * What the caller can change for this route, for people; no credential.
+     */
+    fix?: string;
+};
+
+export type MatchedRoute = {
+    /**
+     * The `ProviderInfo.id` of the provider behind the route.
+     */
+    provider: string;
+    /**
+     * The class id on that provider.
+     */
+    class: string;
+    /**
+     * The region the route places the sandbox in, or null when the router does not say.
+     */
+    region: string | null;
+    /**
+     * The router's id for this route, which `preferences.route` takes.
+     */
+    route?: string;
+    /**
+     * The router's id for the caller's own provider account that the route uses, which `preferences.account` takes; null for a route on the router's own account.
+     */
+    account?: string | null;
+    /**
+     * As `preferences.supply`.
+     */
+    supply?: 'own_account' | 'router_account' | (string & {});
+    /**
+     * The size that the route would allocate for this request.
+     */
+    size?: SandboxSize;
+    /**
+     * The lifetime that `create` would arm on this route: with `prepaid_hold: renewed`, the first step. Null: no lifetime.
+     */
+    lifetime_seconds?: number | null;
+    /**
+     * The longest that a sandbox may run on this route for this caller; null when the route states no limit.
+     */
+    max_lifetime_seconds?: number | null;
+    /**
+     * Why the route has its place in `routes`, in the router's own words, such as `lowest_price` or `explicit_order`. A consumer that does not know the value reads `explanation`.
+     */
+    reason?: string;
+    /**
+     * `reason`, for people.
+     */
+    explanation?: string;
+    /**
+     * What one hour at `size` costs the caller: on a `router_account` route, the amount `cost` would state under `provider-api/routed-cost`; on an `own_account` route, the provider's list price, which the provider bills. Null when it is not known. A quote, not a bill.
+     */
+    hourly_price_usd?: Decimal | null;
+    /**
+     * What `hourly_price_usd` prices, or why it is null.
+     */
+    price_basis?: string;
+};
+
+export type ExcludedRoute = {
+    /**
+     * The `ProviderInfo.id` of the provider behind the route.
+     */
+    provider: string;
+    /**
+     * The class id on that provider.
+     */
+    class: string;
+    /**
+     * Why the request ruled the route out.
+     */
+    reasons: Array<string>;
+    /**
+     * As `MatchedRoute.route`.
+     */
+    route?: string;
+    /**
+     * As `MatchedRoute.account`.
+     */
+    account?: string | null;
+    /**
+     * The checks that the route failed, in the order the router made them; `reasons` lists their `reason` values.
+     */
+    checks?: Array<ExclusionCheck>;
+};
+
+/**
+ * What `create` with the same body would use, in the order it would try them, and why the other routes were ruled out. It creates, reserves and records nothing. A request that no route meets is a 200 with empty `routes`. A provider that is not a router answers `unsupported`.
+ */
+export type MatchResult = {
+    routes: Array<MatchedRoute>;
+    excluded: Array<ExcludedRoute>;
+    /**
+     * The smallest changes to the request that would admit a route, fewest changed fields first and then most routes gained. Absent or empty when the router proposes none.
+     */
+    nearest?: Array<NearestChange>;
 };
 
 /**
@@ -828,13 +1108,7 @@ export type ImageRequest = {
         private_oci: string;
         digest: ImageDigest;
         config: ImageConfig;
-        /**
-         * Registry credentials. Write-only.
-         */
-        credentials: {
-            username: string;
-            password: string;
-        };
+        credentials: RegistryCredentials;
     } | {
         /**
          * The Dockerfile text.
@@ -1771,6 +2045,16 @@ export type FilePathQuery = FilePath;
  */
 export type IdempotencyKey = string;
 
+/**
+ * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+ */
+export type IdempotencyKeyOptional = string;
+
+/**
+ * Only for a router (section 27): destroy without first saving the sandbox's `write` router volume, which loses what was written since its last save. Default false. A provider with no routed class refuses it.
+ */
+export type DiscardUnsaved = boolean;
+
 export type DiscoveryData = {
     body?: never;
     path?: never;
@@ -1815,6 +2099,63 @@ export type DiscoveryResponses = {
 };
 
 export type DiscoveryResponse = DiscoveryResponses[keyof DiscoveryResponses];
+
+export type MatchData = {
+    body: CreateRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/match';
+};
+
+export type MatchErrors = {
+    /**
+     * The request is malformed, has an unknown field, or has a value out of range.
+     */
+    400: ErrorResponse;
+    /**
+     * The token is missing, wrong or expired.
+     */
+    401: ErrorResponse;
+    /**
+     * The account reached its plan, spending or concurrency limit.
+     */
+    402: ErrorResponse;
+    /**
+     * The token is valid but may not do this.
+     */
+    403: ErrorResponse;
+    /**
+     * The request names a class, region, size, image, section or value that this provider does not offer.
+     */
+    422: ErrorResponse;
+    /**
+     * The account sent too many requests.
+     */
+    429: ErrorResponse;
+    /**
+     * Any other failure on the provider's side.
+     */
+    500: ErrorResponse;
+    /**
+     * The provider cannot serve a valid request now: no capacity, or maintenance.
+     */
+    503: ErrorResponse;
+    /**
+     * The provider did not finish the operation in time.
+     */
+    504: ErrorResponse;
+};
+
+export type MatchError = MatchErrors[keyof MatchErrors];
+
+export type MatchResponses = {
+    /**
+     * The routes `create` would try, then the routes it ruled out.
+     */
+    200: MatchResult;
+};
+
+export type MatchResponse = MatchResponses[keyof MatchResponses];
 
 export type ListData = {
     body?: never;
@@ -1947,13 +2288,24 @@ export type CreateResponse = CreateResponses[keyof CreateResponses];
 
 export type DestroyData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
          */
         sandbox_id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Only for a router (section 27): destroy without first saving the sandbox's `write` router volume, which loses what was written since its last save. Default false. A provider with no routed class refuses it.
+         */
+        discard_unsaved?: boolean;
+    };
     url: '/v1/sandboxes/{sandbox_id}';
 };
 
@@ -2055,6 +2407,12 @@ export type GetResponse = GetResponses[keyof GetResponses];
 
 export type LabelsUpdateData = {
     body: LabelsUpdateRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -2121,6 +2479,12 @@ export type LabelsUpdateResponse = LabelsUpdateResponses[keyof LabelsUpdateRespo
 
 export type NetworkUpdateData = {
     body: NetworkUpdateRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -2187,6 +2551,12 @@ export type NetworkUpdateResponse = NetworkUpdateResponses[keyof NetworkUpdateRe
 
 export type RunData = {
     body: RunRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -2249,6 +2619,12 @@ export type RunResponse = RunResponses[keyof RunResponses];
 
 export type FilesRemoveData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -2400,6 +2776,10 @@ export type FilesWriteData = {
          * The size of the body in bytes, at most `limits.file_bytes`.
          */
         'Content-Length': number;
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -2626,6 +3006,12 @@ export type FilesListResponse = FilesListResponses[keyof FilesListResponses];
 
 export type FilesMkdirData = {
     body: MkdirRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -2692,6 +3078,12 @@ export type FilesMkdirResponse = FilesMkdirResponses[keyof FilesMkdirResponses];
 
 export type ProcessStartData = {
     body: ProcessStartRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3017,6 +3409,12 @@ export type AccountCapacityResponse = AccountCapacityResponses[keyof AccountCapa
 
 export type FilesLinkData = {
     body: FileLinkRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3083,6 +3481,12 @@ export type FilesLinkResponse = FilesLinkResponses[keyof FilesLinkResponses];
 
 export type PauseData = {
     body: EmptyObject;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3149,6 +3553,12 @@ export type PauseResponse = PauseResponses[keyof PauseResponses];
 
 export type ResumeData = {
     body: ResumeRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3215,6 +3625,12 @@ export type ResumeResponse = ResumeResponses[keyof ResumeResponses];
 
 export type LifetimeExtendData = {
     body: LifetimeExtendRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3281,6 +3697,12 @@ export type LifetimeExtendResponse = LifetimeExtendResponses[keyof LifetimeExten
 
 export type ProcessCloseStdinData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3347,6 +3769,12 @@ export type ProcessCloseStdinResponse = ProcessCloseStdinResponses[keyof Process
 
 export type ProcessWriteStdinData = {
     body: Blob | File;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3421,6 +3849,12 @@ export type ProcessWriteStdinResponse = ProcessWriteStdinResponses[keyof Process
 
 export type ProcessCancelData = {
     body: EmptyObject;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3491,6 +3925,12 @@ export type ProcessCancelResponse = ProcessCancelResponses[keyof ProcessCancelRe
 
 export type PreviewLinkData = {
     body: PreviewRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3557,6 +3997,12 @@ export type PreviewLinkResponse = PreviewLinkResponses[keyof PreviewLinkResponse
 
 export type PreviewRevokeData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3627,6 +4073,12 @@ export type PreviewRevokeResponse = PreviewRevokeResponses[keyof PreviewRevokeRe
 
 export type TcpLinkData = {
     body: TcpLinkRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3835,6 +4287,12 @@ export type SnapshotListResponse = SnapshotListResponses[keyof SnapshotListRespo
 
 export type SnapshotDeleteData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The snapshot id that the provider chose.
@@ -4168,6 +4626,12 @@ export type ImagePrepareResponse = ImagePrepareResponses[keyof ImagePrepareRespo
 
 export type ImageDeleteData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The prepared image id that the provider chose.
@@ -4463,6 +4927,12 @@ export type ImageCostResponse = ImageCostResponses[keyof ImageCostResponses];
 
 export type TerminalOpenData = {
     body: TerminalRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -4529,6 +4999,12 @@ export type TerminalOpenResponse = TerminalOpenResponses[keyof TerminalOpenRespo
 
 export type TerminalReattachData = {
     body?: EmptyObject;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -4599,6 +5075,12 @@ export type TerminalReattachResponse = TerminalReattachResponses[keyof TerminalR
 
 export type TerminalEndData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.

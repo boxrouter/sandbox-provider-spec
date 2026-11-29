@@ -87,6 +87,7 @@ OPTIONAL = {
     "image_cost": ("image.cost", ("i",)),
     "cost_capture": ("cost.capture", ("s", {"idempotency_key": "idem-key-1"})),
     "account_capacity": ("account.capacity", ()),
+    "match": ("match", (v1_types.CreateRequest(),)),
     "terminal_open": ("terminal.open", ("s", v1_types.TerminalRequest())),
     "terminal_reattach": ("terminal.reattach", ("s", "terminal-id-1")),
     "terminal_end": ("terminal.end", ("s", "terminal-id-1")),
@@ -110,7 +111,7 @@ def test_operation_ids_equal_provider_methods() -> None:
         if method in {"get", "put", "post", "delete", "patch"}
     }
     assert ids == coroutine_methods(Provider)
-    assert len(ids) == 44
+    assert len(ids) == 45
 
 
 def test_error_table_is_the_openapi_table() -> None:
@@ -152,6 +153,7 @@ def test_every_json_object_type_is_covered() -> None:
         "TerminalId",
         "MkdirRequest", "EntryType", "UserName", "ImageConfig", "ImageDigest", "ImageResources",
         "StartWindow", "Concurrency", "Prepaid", "StoredArtifacts",
+        "Preferences",
     }  # fmt: skip
     every = {path.stem for path in EXAMPLES.glob("*.json")}
     assert set(example_names()) == every - plain
@@ -276,8 +278,8 @@ class Stub(Provider, manifest=False):
     async def create(self, request: Any, *, idempotency_key: str) -> Any: ...
     async def get(self, sandbox_id: str) -> Any: ...
     async def list(self, *, labels: Any = None, cursor: Any = None, limit: int = 100) -> Any: ...
-    async def destroy(self, sandbox_id: str) -> Any: ...
-    async def run(self, sandbox_id: str, request: Any) -> Any: ...
+    async def destroy(self, sandbox_id: str) -> Any: ...  # type: ignore[override]  # pylint: disable=arguments-differ
+    async def run(self, sandbox_id: str, request: Any) -> Any: ...  # type: ignore[override]  # an older provider: no idempotency_key
     async def files_read(self, sandbox_id: str, path: str) -> Any: ...
     async def files_write(
         self,

@@ -20,7 +20,15 @@ from sandbox_provider_spec.runner import now
 from sandbox_provider_spec.suite import Suite, Test, read_suite, suite_path
 from sandbox_provider_spec.v1.provider import Provider
 from sandbox_provider_spec.v1.suite_driver import NO_STATIC_DISCOVERY, ProviderDriver
-from sandbox_provider_spec.v1.suite_driver_consistent import ConsistentDriver
+from sandbox_provider_spec.v1.suite_driver_router import (
+    GRANT_SECTIONS,
+    IS_ROUTED,
+    NO_GRANT_SECTION,
+    NOT_DEFAULT,
+    NOT_ROUTED,
+    ROUTED_ONLY_TESTS,
+    RouterDriver,
+)
 from sandbox_provider_spec.v1.suite_driver_stated_facts import NO_STATED_FACT
 from sandbox_provider_spec.v1.suite_driver_stated_values import NO_STATED_VALUE
 from sandbox_provider_spec.v1.suite_driver_unclaimed import (
@@ -95,6 +103,11 @@ NOT_APPLICABLE = frozenset(
         ALL_SECTIONS_CLAIMED,
         ALL_OPS_CLAIMED,
         ALL_USER_KNOBS_CLAIMED,
+        # The class a router row ran on is not one the row applies to.
+        NOT_ROUTED,
+        IS_ROUTED,
+        NO_GRANT_SECTION,
+        NOT_DEFAULT,
         # The 1.0 driver cannot express the request to the provider.
         "SPS 1.0 has no user selection for file links",
         "a create input that SPS 1.0 does not define",
@@ -354,6 +367,21 @@ def not_claimed_tests(discovery: Discovery | None, class_name: str | None = None
             omitted[LIFETIME_TEST] = LIFETIME_NOT_CLAIMED
         if chosen.resources.get("inbound_from_sandboxes") != "none":
             omitted[INBOUND_TEST] = INBOUND_NOT_STATED
+        # The router rows (Provider API section 27) apply to a routed class; on one that is
+        # not routed every one of them but `router.fields_refused_unrouted` is left out,
+        # as that row is the refusal the unrouted class itself owes. On a routed class that
+        # refusal is the row left out, the grant row goes when no grant section is claimed,
+        # and the `default` rule needs the class under test to be `default`.
+        if not chosen.routed:
+            for test_id in ROUTED_ONLY_TESTS:
+                omitted[test_id] = NOT_ROUTED
+        else:
+            omitted["router.fields_refused_unrouted"] = IS_ROUTED
+            omitted["router.batch2_fields_refused_unrouted"] = IS_ROUTED
+            if not any(section in (chosen.gates or {}) for section in GRANT_SECTIONS):
+                omitted["router.grant_unnamed_refused"] = NO_GRANT_SECTION
+            if chosen.id != "default":
+                omitted["router.default_linux"] = NOT_DEFAULT
         variants = _variants(chosen.gates, "custom_images")
 
         def offers_oci(variant: Mapping[str, object]) -> bool:
@@ -695,7 +723,18 @@ def class_for_test(
     test: Test, discovery: Discovery, fixtures: Mapping[str, object] | None = None
 ) -> str:
     """The class that runs a test: the default class when the test claims nothing, else the first
-    class in discovery order that claims what it needs (the default class when none does alone)."""
+    class in discovery order that claims what it needs (the default class when none does alone).
+
+    A `router.` row runs on the class kind it checks: `router.fields_refused_unrouted` on the
+    first class that is not routed, `router.default_linux` on the baseline's class, and every
+    other router row on the first routed class. When no class of that kind exists the row lands
+    on the baseline's class, where `not_claimed` leaves it out."""
+    if test.id == "router.fields_refused_unrouted":
+        unrouted = next((item.id for item in discovery.classes if not item.routed), None)
+        return unrouted or default_class(discovery)
+    if test.id.startswith("router.") and test.id != "router.default_linux":
+        routed = next((item.id for item in discovery.classes if item.routed), None)
+        return routed or default_class(discovery)
     if _needs_a_claim(test, discovery):
         for item in discovery.classes:
             if _claims(discovery, item, test, fixtures):
@@ -757,7 +796,7 @@ def select_tests(suite: Suite, discovery: Discovery | None, options: TestOptions
         elif test.id in OPERATION_CLAIMS:
             # A test named for an operation that a claim turns on runs only when it is claimed.
             wanted = discovery is not None and test.id not in unsupported
-        elif head in {"baseline", "contract"}:
+        elif head in {"baseline", "contract", "router"}:
             wanted = True
         else:
             # A direct OCI variant needs its own check even though custom_images also has
@@ -845,6 +884,10 @@ def _shown(row: Mapping[str, Any]) -> str:
             SECTION_NOT_CLAIMED,
             SNAPSHOT_COST_NOT_CLAIMED,
             "discovery does not claim the directory operations",
+            NOT_ROUTED,
+            IS_ROUTED,
+            NO_GRANT_SECTION,
+            NOT_DEFAULT,
         }
         else str(row["result"])
     )
@@ -934,7 +977,7 @@ def _class_line(name: str, results: Sequence[Mapping[str, Any]]) -> str:
 
 
 def _run_by_class(
-    driver: ConsistentDriver,
+    driver: RouterDriver,
     suite: Suite,
     discovery: Discovery | None,
     fixtures: dict[str, object],
@@ -957,6 +1000,7 @@ def _run_by_class(
         driver.class_resources = item.resources
         driver.class_gates = item.gates or {}
         driver.class_prices = item.prices
+        driver.class_images = item.images
         keeps = snapshot_keeps(item)
         own = {**fixtures, "snapshot_keeps": keeps} if keeps else fixtures
         for row in run_suite(driver, Suite(suite.digest, tuple(tests), suite.baseline_ids), own):
@@ -976,7 +1020,7 @@ def run_tests(provider: Provider, options: TestOptions | None = None) -> Report:
         provider = two_instances(provider, options.new_client())
     # The run id the report records and every cleanup sweep lists by (`SPS_RUN_ID` when set): a
     # driver left to pick its own labelled each sandbox with a random id no sweep could find.
-    driver = ConsistentDriver(provider, new_client=options.new_client, run=run_id())
+    driver = RouterDriver(provider, new_client=options.new_client, run=run_id())
     started = now()
     try:
         discovery: Discovery | None

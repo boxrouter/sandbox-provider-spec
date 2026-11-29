@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: BoxRouter, Inc.
 # SPDX-License-Identifier: Apache-2.0
+# pylint: disable=too-many-lines
 """The JSON form of every 1.0 type: `to_json` and `from_json`.
 
 Money and quantities are decimal strings, times are RFC 3339 in UTC with a `Z` suffix, and both
@@ -34,6 +35,8 @@ from sandbox_provider_spec.v1.types import (
     DirectoryPage,
     Discovery,
     DockerfileSource,
+    ExcludedRoute,
+    ExclusionCheck,
     FileInfo,
     FileLink,
     FileLinkRequest,
@@ -44,10 +47,14 @@ from sandbox_provider_spec.v1.types import (
     ImageRequest,
     ImageResources,
     Limits,
+    MatchedRoute,
+    MatchResult,
+    NearestChange,
     OciSource,
     OutputChunk,
     OutputPage,
     PathInfo,
+    Preferences,
     Prepaid,
     PreparedImage,
     PreviewLink,
@@ -58,6 +65,8 @@ from sandbox_provider_spec.v1.types import (
     ProviderInfo,
     ProviderTime,
     RegistryCredentials,
+    RouteName,
+    RouterVolume,
     RunRequest,
     RunResult,
     Sandbox,
@@ -189,10 +198,10 @@ def _enc_sandbox(value: Sandbox) -> Json:
 
 def _enc_create_request(value: CreateRequest) -> Json:
     out: Json = {
-        "sandbox_class": value.sandbox_class,
         "resources": dict(value.resources),
         "requirements": dict(value.requirements),
     }
+    _put(out, "sandbox_class", value.sandbox_class)
     if value.image is not None:
         out["image"] = value.image if isinstance(value.image, str) else dict(value.image)
     out["lifetime_seconds"] = value.lifetime_seconds
@@ -203,6 +212,120 @@ def _enc_create_request(value: CreateRequest) -> Json:
     _put(out, "snapshot", value.snapshot)
     if value.secrets:
         out["secrets"] = [_enc_secret(item) for item in value.secrets]
+    if value.preferences is not None:
+        out["preferences"] = _enc_preferences(value.preferences)
+    _put(out, "prepaid_hold", value.prepaid_hold)
+    if value.registry_credentials is not None:
+        out["registry_credentials"] = _enc_registry_credentials(value.registry_credentials)
+    _put(out, "build_context_id", value.build_context_id)
+    if value.env_from_secrets:
+        out["env_from_secrets"] = {
+            name: {"secret_name": entry["secret_name"]}
+            for name, entry in value.env_from_secrets.items()
+        }
+    if value.router_volume is not None:
+        out["router_volume"] = _enc_router_volume(value.router_volume)
+    return out
+
+
+def _enc_preferences(value: Preferences) -> Json:
+    out: Json = {}
+    if value.order:
+        out["order"] = list(value.order)
+    if value.only:
+        out["only"] = list(value.only)
+    if value.ignore:
+        out["ignore"] = list(value.ignore)
+    _put(out, "sort", value.sort)
+    if value.allow_fallbacks is not True:
+        out["allow_fallbacks"] = value.allow_fallbacks
+    _put(out, "data_collection", value.data_collection)
+    if value.zdr is not None:
+        out["zdr"] = value.zdr
+    _put(out, "route", value.route)
+    _put(out, "account", value.account)
+    _put(out, "supply", value.supply)
+    _put(out, "router_content_retention", value.router_content_retention)
+    return out
+
+
+def _enc_registry_credentials(value: RegistryCredentials) -> Json:
+    return {"username": value.username, "password": value.password}
+
+
+def _enc_router_volume(value: RouterVolume) -> Json:
+    out: Json = {"id": value.id}
+    if value.path != "/workspace":
+        out["path"] = value.path
+    _put(out, "checkpoint", value.checkpoint)
+    if value.access != "write":
+        out["access"] = value.access
+    return out
+
+
+def _enc_matched_route(value: MatchedRoute) -> Json:
+    out: Json = {
+        "provider": value.provider,
+        "class": value.sandbox_class,
+        "region": value.region,
+    }
+    _put(out, "route", value.route)
+    _put(out, "account", value.account)
+    _put(out, "supply", value.supply)
+    if value.size is not None:
+        out["size"] = _enc_size(value.size)
+    _put(out, "lifetime_seconds", value.lifetime_seconds)
+    _put(out, "max_lifetime_seconds", value.max_lifetime_seconds)
+    _put(out, "reason", value.reason)
+    _put(out, "explanation", value.explanation)
+    if value.hourly_price_usd is not None:
+        out["hourly_price_usd"] = _dec(value.hourly_price_usd)
+    _put(out, "price_basis", value.price_basis)
+    return out
+
+
+def _enc_excluded_route(value: ExcludedRoute) -> Json:
+    out: Json = {
+        "provider": value.provider,
+        "class": value.sandbox_class,
+        "reasons": list(value.reasons),
+    }
+    _put(out, "route", value.route)
+    _put(out, "account", value.account)
+    if value.checks:
+        out["checks"] = [_enc_exclusion_check(item) for item in value.checks]
+    return out
+
+
+def _enc_exclusion_check(value: ExclusionCheck) -> Json:
+    out: Json = {"reason": value.reason}
+    if value.fields:
+        out["fields"] = list(value.fields)
+    _put(out, "asked", value.asked)
+    _put(out, "offered", value.offered)
+    _put(out, "explanation", value.explanation)
+    _put(out, "fix", value.fix)
+    return out
+
+
+def _enc_route_name(value: RouteName) -> Json:
+    return {"provider": value.provider, "class": value.sandbox_class}
+
+
+def _enc_nearest_change(value: NearestChange) -> Json:
+    return {
+        "change": dict(value.change),
+        "routes": [_enc_route_name(item) for item in value.routes],
+    }
+
+
+def _enc_match_result(value: MatchResult) -> Json:
+    out: Json = {
+        "routes": [_enc_matched_route(item) for item in value.routes],
+        "excluded": [_enc_excluded_route(item) for item in value.excluded],
+    }
+    if value.nearest:
+        out["nearest"] = [_enc_nearest_change(item) for item in value.nearest]
     return out
 
 
@@ -401,6 +524,8 @@ def _enc_class(value: SandboxClass) -> Json:
     _put(out, "gates", _opt(value.gates, dict))
     if value.lifetime_enforced_by != "provider":
         out["lifetime_enforced_by"] = value.lifetime_enforced_by
+    if value.routed:
+        out["routed"] = True
     if value.ordered_sessions:
         out["ordered_sessions"] = True
     if value.memory_totals_untrusted:
@@ -543,6 +668,103 @@ def _dec_create_request(data: Json) -> CreateRequest:
         labels=dict(data.get("labels", {})),
         snapshot=data.get("snapshot"),
         secrets=tuple(_dec_secret(item) for item in data.get("secrets", ())),
+        preferences=_opt(data.get("preferences"), _dec_preferences),
+        prepaid_hold=data.get("prepaid_hold"),
+        registry_credentials=_opt(data.get("registry_credentials"), _dec_registry_credentials),
+        build_context_id=data.get("build_context_id"),
+        env_from_secrets={
+            name: {"secret_name": entry["secret_name"]}
+            for name, entry in data.get("env_from_secrets", {}).items()
+        },
+        router_volume=_opt(data.get("router_volume"), _dec_router_volume),
+    )
+
+
+def _dec_preferences(data: Json) -> Preferences:
+    return Preferences(
+        order=tuple(data.get("order", ())),
+        only=tuple(data.get("only", ())),
+        ignore=tuple(data.get("ignore", ())),
+        sort=data.get("sort"),
+        allow_fallbacks=data.get("allow_fallbacks", True),
+        data_collection=data.get("data_collection"),
+        zdr=data.get("zdr"),
+        route=data.get("route"),
+        account=data.get("account"),
+        supply=data.get("supply"),
+        router_content_retention=data.get("router_content_retention"),
+    )
+
+
+def _dec_registry_credentials(data: Json) -> RegistryCredentials:
+    return RegistryCredentials(username=data["username"], password=data["password"])
+
+
+def _dec_router_volume(data: Json) -> RouterVolume:
+    return RouterVolume(
+        id=data["id"],
+        path=data.get("path", "/workspace"),
+        checkpoint=data.get("checkpoint"),
+        access=data.get("access", "write"),
+    )
+
+
+def _dec_matched_route(data: Json) -> MatchedRoute:
+    return MatchedRoute(
+        provider=data["provider"],
+        sandbox_class=data["class"],
+        region=data["region"],
+        route=data.get("route"),
+        account=data.get("account"),
+        supply=data.get("supply"),
+        size=_opt(data.get("size"), _dec_size),
+        lifetime_seconds=data.get("lifetime_seconds"),
+        max_lifetime_seconds=data.get("max_lifetime_seconds"),
+        reason=data.get("reason"),
+        explanation=data.get("explanation"),
+        hourly_price_usd=_opt(data.get("hourly_price_usd"), _decimal),
+        price_basis=data.get("price_basis"),
+    )
+
+
+def _dec_excluded_route(data: Json) -> ExcludedRoute:
+    return ExcludedRoute(
+        provider=data["provider"],
+        sandbox_class=data["class"],
+        reasons=tuple(data["reasons"]),
+        route=data.get("route"),
+        account=data.get("account"),
+        checks=tuple(_dec_exclusion_check(item) for item in data.get("checks", ())),
+    )
+
+
+def _dec_exclusion_check(data: Json) -> ExclusionCheck:
+    return ExclusionCheck(
+        reason=data["reason"],
+        fields=tuple(data.get("fields", ())),
+        asked=data.get("asked"),
+        offered=data.get("offered"),
+        explanation=data.get("explanation"),
+        fix=data.get("fix"),
+    )
+
+
+def _dec_route_name(data: Json) -> RouteName:
+    return RouteName(provider=data["provider"], sandbox_class=data["class"])
+
+
+def _dec_nearest_change(data: Json) -> NearestChange:
+    return NearestChange(
+        change=dict(data["change"]),
+        routes=tuple(_dec_route_name(item) for item in data["routes"]),
+    )
+
+
+def _dec_match_result(data: Json) -> MatchResult:
+    return MatchResult(
+        routes=tuple(_dec_matched_route(item) for item in data["routes"]),
+        excluded=tuple(_dec_excluded_route(item) for item in data["excluded"]),
+        nearest=tuple(_dec_nearest_change(item) for item in data.get("nearest", ())),
     )
 
 
@@ -716,6 +938,7 @@ def _dec_class(data: Json) -> SandboxClass:
         gates=_opt(data.get("gates"), dict),
         unavailable_regions=tuple(data.get("unavailable_regions", ())),
         lifetime_enforced_by=data.get("lifetime_enforced_by", "provider"),
+        routed=data.get("routed", False),
         ordered_sessions=data.get("ordered_sessions", False),
         memory_totals_untrusted=data.get("memory_totals_untrusted", False),
         operations=tuple(data.get("operations", ())),
@@ -990,16 +1213,30 @@ _CODECS: dict[type, _Codec] = {
     Image: _Codec("Image", _enc_image, lambda d: Image(d["id"], d["default"], d["description"])),
     SandboxClass: _Codec("SandboxClass", _enc_class, _dec_class),
     Discovery: _Codec("Discovery", _enc_discovery, _dec_discovery),
+    MatchResult: _Codec("MatchResult", _enc_match_result, _dec_match_result),
+    MatchedRoute: _Codec("MatchedRoute", _enc_matched_route, _dec_matched_route),
+    ExcludedRoute: _Codec("ExcludedRoute", _enc_excluded_route, _dec_excluded_route),
+    ExclusionCheck: _Codec("ExclusionCheck", _enc_exclusion_check, _dec_exclusion_check),
+    RouteName: _Codec("RouteName", _enc_route_name, _dec_route_name),
+    NearestChange: _Codec("NearestChange", _enc_nearest_change, _dec_nearest_change),
+    RegistryCredentials: _Codec(
+        "RegistryCredentials", _enc_registry_credentials, _dec_registry_credentials
+    ),
+    RouterVolume: _Codec("RouterVolume", _enc_router_volume, _dec_router_volume),
 }
 
 
 def _secret_values(data: Any) -> list[str]:
-    """The `secrets[].value` strings of a create body (or of one secret), for redaction."""
+    """The write-only strings of a create body (or of one secret), for redaction:
+    `secrets[].value` and `registry_credentials`'s username and password."""
     items = data.get("secrets") if isinstance(data, dict) else None
     if isinstance(items, list):
         found = [item.get("value") for item in items if isinstance(item, dict)]
     else:
         found = [data.get("value")] if isinstance(data, dict) else []
+    credentials = data.get("registry_credentials") if isinstance(data, dict) else None
+    if isinstance(credentials, dict):
+        found += [credentials.get("username"), credentials.get("password")]
     return [value for value in found if isinstance(value, str) and value]
 
 
@@ -1011,7 +1248,9 @@ def _error_text(schema: str, error: ValidationError, values: Sequence[str]) -> s
     message has every secret value cut out of it, in plain, `repr` and JSON spelling.
     """
     path = list(error.path)
-    if schema == "Secret" or (schema == "CreateRequest" and path[:1] == ["secrets"]):
+    if schema == "Secret" or (
+        schema == "CreateRequest" and path[:1] in (["secrets"], ["registry_credentials"])
+    ):
         return f"does not satisfy {error.validator}"
     text = error.message
     for value in values:
@@ -1066,6 +1305,12 @@ def _linux_only(cls: type, data: object) -> object:
     classes = data.get("classes")
     if not isinstance(classes, list) or all(_runs_linux(item) for item in classes):
         return data
+    for item in classes:
+        if not _runs_linux(item) and item.get("id") == "default":
+            raise WireError(
+                "not a valid Discovery: classes: `default` names an operating system other than "
+                "Linux, which this version does not define"
+            )
     kept = [item for item in classes if _runs_linux(item)]
     if not kept:
         raise WireError(
@@ -1139,6 +1384,12 @@ def _enc_error_body(error: SpsError) -> Json:
     }
     _put(body, "failed_step", error.failed_step)
     _put(body, "field", error.field)
+    _put(body, "detail_code", error.detail_code)
+    _put(body, "request_id", error.request_id)
+    _put(body, "fix", error.fix)
+    _put(body, "doc_url", error.doc_url)
+    _put(body, "operation_id", error.operation_id)
+    _put(body, "details", error.details)
     return body
 
 
@@ -1159,6 +1410,12 @@ def _dec_error_body(body: Mapping[str, Any]) -> SpsError:
         retry_after_seconds=body.get("retry_after_seconds"),
         failed_step=body.get("failed_step"),
         field=body.get("field"),
+        detail_code=body.get("detail_code"),
+        request_id=body.get("request_id"),
+        fix=body.get("fix"),
+        doc_url=body.get("doc_url"),
+        operation_id=body.get("operation_id"),
+        details=body.get("details"),
     )
 
 

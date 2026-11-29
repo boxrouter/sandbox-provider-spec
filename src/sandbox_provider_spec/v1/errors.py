@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import re
+from collections.abc import Mapping
 from typing import Literal, get_args
 
 ErrorCode = Literal[
@@ -46,7 +48,10 @@ PROVIDER_FAULT: frozenset[ErrorCode] = frozenset(
 assert set(ERROR_TABLE) == set(get_args(ErrorCode))
 
 
-class SpsError(Exception):
+_DETAIL_CODE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+
+
+class SpsError(Exception):  # pylint: disable=too-many-instance-attributes
     """An operation failed. `str()` is `<code>: <message>`.
 
     `outcome` says whether the operation had any effect: "failed" means none, "unknown" means
@@ -57,6 +62,15 @@ class SpsError(Exception):
     `failed_step` is the 1-based Dockerfile instruction whose own command failed (on
     `image_prepare` and in `PreparedImage.error`). `field` is the request field at fault; on a
     `create` `provider_error`, `image` means the prepared image never booted.
+
+    The five optional fields of the error body: `detail_code`, a finer reason under `code` that
+    never changes what `code`, `outcome` or the HTTP status mean; `request_id`, the provider's id
+    for the request; `fix`, what the caller can change (for people; no credential and no response
+    body of another system); `doc_url`, a link to the document that explains the failure; and
+    `operation_id`, the router's record of the operation, for reconciling an `unknown` outcome.
+
+    `details` holds facts for programs about the failure, keyed as the provider documents them
+    for its `detail_code`; it never changes what `code`, `outcome` or the HTTP status mean.
     """
 
     code: ErrorCode
@@ -65,6 +79,12 @@ class SpsError(Exception):
     retry_after_seconds: int | None
     failed_step: int | None
     field: str | None
+    detail_code: str | None
+    request_id: str | None
+    fix: str | None
+    doc_url: str | None
+    operation_id: str | None
+    details: Mapping[str, object] | None
 
     def __init__(  # pylint: disable=too-many-arguments
         self,
@@ -75,6 +95,12 @@ class SpsError(Exception):
         retry_after_seconds: int | None = None,
         failed_step: int | None = None,
         field: str | None = None,
+        detail_code: str | None = None,
+        request_id: str | None = None,
+        fix: str | None = None,
+        doc_url: str | None = None,
+        operation_id: str | None = None,
+        details: Mapping[str, object] | None = None,
     ) -> None:
         if code not in ERROR_TABLE:
             raise ValueError(f"unknown error code: {code!r}")
@@ -88,6 +114,13 @@ class SpsError(Exception):
             raise ValueError("failed_step is 1-based")
         if field is not None and not field:
             raise ValueError("field cannot be empty")
+        if detail_code is not None and not _DETAIL_CODE.fullmatch(detail_code):
+            raise ValueError("detail_code is not a valid detail code")
+        if fix is not None and len(fix) > 1024:
+            raise ValueError("fix is over 1024 characters")
+        for name, value in (("request_id", request_id), ("operation_id", operation_id)):
+            if value is not None and not 1 <= len(value) <= 128:
+                raise ValueError(f"{name} must be 1 to 128 characters")
         super().__init__(code, message)
         self.code = code
         self.message = message
@@ -95,6 +128,12 @@ class SpsError(Exception):
         self.retry_after_seconds = retry_after_seconds
         self.failed_step = failed_step
         self.field = field
+        self.detail_code = detail_code
+        self.request_id = request_id
+        self.fix = fix
+        self.doc_url = doc_url
+        self.operation_id = operation_id
+        self.details = details
 
     @property
     def http_status(self) -> int:

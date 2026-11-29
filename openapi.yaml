@@ -70,6 +70,49 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '504':
           $ref: '#/components/responses/Timeout'
+  /v1/match:
+    post:
+      operationId: match
+      tags:
+      - optional
+      summary: The routes a create would use
+      description: Answers what `create` with the same body would use, in the order it would try them, and why the other routes
+        were ruled out. It creates, reserves and records nothing. A request that no route meets is a 200 with empty `routes`.
+        A provider that is not a router answers `unsupported`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRequest'
+      responses:
+        '200':
+          description: The routes `create` would try, then the routes it ruled out.
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchResult'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '402':
+          $ref: '#/components/responses/QuotaExceeded'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unsupported'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ProviderError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '504':
+          $ref: '#/components/responses/Timeout'
   /v1/sandboxes:
     post:
       operationId: create
@@ -211,6 +254,9 @@ paths:
       description: 'Returns as soon as the provider has accepted the request: the sandbox will end without any further call.
         A repeated destroy of an ending or ended sandbox succeeds with state `destroyed`. A destroy of an id that the provider
         has no record of is `not_found`, which a consumer treats as done.'
+      parameters:
+      - $ref: '#/components/parameters/DiscardUnsaved'
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       responses:
         '200':
           description: The destroy was accepted.
@@ -243,6 +289,8 @@ paths:
       description: Listed as `labels.update` in `classes[].operations`. Each key in `labels` is set to its value, and an empty
         string removes the key; keys that are not named stay as they are. The result has at most 32 labels. A provider may
         refuse to change a label that is part of the sandbox's identity with `conflict`.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -290,6 +338,8 @@ paths:
         connections opened after the call follow it, and the sandbox keeps its processes and files. A policy that the sandbox''s
         variant does not offer (not in its `switches_to`, or entries that its policy may not change), and a sandbox created
         without `network_lockdown`, are refused with `unsupported`.'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -333,6 +383,8 @@ paths:
       summary: Run a command and return its exit code and output
       description: The call is held open until the command ends. A nonzero exit code and a timeout are results, not errors.
         For longer work, use `process.start`.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -436,6 +488,7 @@ paths:
           `files_write: true` answers `unsupported`.'
         schema:
           $ref: '#/components/schemas/UserName'
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -487,6 +540,7 @@ paths:
         schema:
           type: boolean
           default: false
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       responses:
         '200':
           description: The path is gone.
@@ -617,6 +671,8 @@ paths:
         with `parents` true it also creates every missing ancestor, as `mkdir -p` does. An existing directory at the path
         is success. A missing parent without `parents` is `not_found`. An entry that is not a directory, at the path or at
         an ancestor that `parents` would create, is `conflict`.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -659,6 +715,8 @@ paths:
       - required
       summary: Start a background process
       description: Returns at once. The process keeps running after the call returns and while nobody reads its output.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -873,6 +931,8 @@ paths:
       - optional
       summary: A provider-signed URL that moves file bytes directly
       description: Section `file_links`. The URL carries no credential of the consumer.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -915,6 +975,8 @@ paths:
       - optional
       summary: Pause a sandbox
       description: Section `pause_resume`. What survives is the claimed `keeps` value.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -959,6 +1021,8 @@ paths:
       description: Section `pause_resume`. With `lifetime_seconds`, a class that lists `resume.lifetime` in `classes[].operations`
         arms its lifetime timer to end the sandbox that many seconds after the resume, in the same call; a class that does
         not list it answers `unsupported` and changes nothing.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -1002,6 +1066,8 @@ paths:
       summary: Extend a sandbox's lifetime
       description: Resource fact `extendable_lifetime`. The sandbox may run at least `seconds` more from now. An extension
         never shortens a lifetime.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -1045,6 +1111,8 @@ paths:
       - optional
       summary: Write bytes to a process's stdin
       description: Section `processes` with `input`. At most 1 MiB per call. Never retried after an `unknown` outcome.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -1087,6 +1155,8 @@ paths:
       - optional
       summary: Close a process's stdin
       description: Section `processes` with `input`. Closing twice succeeds.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       responses:
         '200':
           description: Stdin is closed.
@@ -1122,6 +1192,8 @@ paths:
       - optional
       summary: End a process and its children
       description: Section `processes` with `cancel`.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -1166,6 +1238,8 @@ paths:
       description: 'Section `previews`. The knobs (`access`, `websocket`, and the others) are claimed in discovery and named
         at create. `access` and `lifetime_seconds` are optional: a link is `public` and has the provider''s own lifetime when
         they are absent. A class that does not claim the `access` value that is asked for answers `unsupported`.'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -1211,6 +1285,8 @@ paths:
       description: Section `previews` with the knob `revocable`. Returns once the provider has accepted it; afterwards the
         link no longer serves. An id that is already revoked, expired or gone succeeds. The `id` is the one that `preview_link`
         returned.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       responses:
         '200':
           description: The revoke was accepted.
@@ -1247,6 +1323,8 @@ paths:
       - optional
       summary: A host and port that reach a TCP port of the sandbox
       description: Section `tcp_ports`.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -1435,6 +1513,8 @@ paths:
       summary: Delete a snapshot
       description: Section `snapshots`. Returns once the provider has accepted it; afterwards a restore from the snapshot
         is `not_found`. A repeated delete succeeds with state `deleted`. A sandbox already restored from it is not affected.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       responses:
         '200':
           description: The delete was accepted.
@@ -1668,6 +1748,8 @@ paths:
       summary: Delete a prepared image
       description: Section `images`. Returns once the provider has accepted it; afterwards `image_get` and a create from the
         image are `not_found`. A repeated delete succeeds with state `deleted`. A sandbox already created from it is not affected.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       responses:
         '200':
           description: The delete was accepted.
@@ -1836,6 +1918,8 @@ paths:
       summary: A single-use WebSocket link to a terminal in the sandbox
       description: 'Section `terminal`. Checks the sandbox and the fields and starts nothing: the program starts when the
         returned link is connected. The WebSocket messages are in `provider-api.md` section 16.'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: true
         content:
@@ -1882,6 +1966,8 @@ paths:
         the running terminal that `terminal_open` started under this `id`, and any earlier connection to it is closed. The
         link rules and messages are those of `terminal_open` (`provider-api.md` section 16). A terminal that is not running
         (it exited, was ended, or never existed) is a `not_found` error message when the link is connected.'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       requestBody:
         required: false
         content:
@@ -1926,6 +2012,8 @@ paths:
       summary: End a terminal that was opened under an id
       description: Section `terminal` with the knob `reattach`. Ends the terminal as a closed connection ends one that has
         no id (`provider-api/terminal-close-ends`). An id that is already gone succeeds.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyOptional'
       responses:
         '200':
           description: The terminal is ended.
@@ -2071,6 +2159,23 @@ components:
       schema:
         type: string
         pattern: ^[a-z0-9][a-z0-9-]{7,62}$
+    IdempotencyKeyOptional:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: 'Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.'
+      schema:
+        type: string
+        pattern: ^[a-z0-9][a-z0-9-]{7,62}$
+    DiscardUnsaved:
+      name: discard_unsaved
+      in: query
+      required: false
+      description: 'Only for a router (section 27): destroy without first saving the sandbox''s `write` router volume, which
+        loses what was written since its last save. Default false. A provider with no routed class refuses it.'
+      schema:
+        type: boolean
+        default: false
   responses:
     InvalidRequest:
       description: The request is malformed, has an unknown field, or has a value out of range.
@@ -2294,6 +2399,34 @@ components:
           maxLength: 64
           description: The request field at fault, for example `image`. On a `create` that answers `provider_error`, `image`
             means that the prepared image never booted.
+        detail_code:
+          type: string
+          pattern: ^[a-z][a-z0-9_]{0,63}$
+          description: A finer reason under `code`, such as `no_eligible_route`. It never changes what `code`, `outcome` or
+            the HTTP status mean; a consumer that does not know it reads `code`.
+        request_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: The provider's id for the request, as the `Request-Id` header carries it.
+        fix:
+          type: string
+          maxLength: 1024
+          description: What the caller can change, for people; no credential and no response body of another system.
+        doc_url:
+          type: string
+          format: uri
+          description: A link to the document that explains the failure.
+        operation_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: The router's record of the operation, for reconciling an `unknown` outcome.
+        details:
+          type: object
+          description: Facts for programs about this failure, keyed as the provider documents them for its `detail_code`.
+            They never change what `code`, `outcome` or the HTTP status mean; a consumer that does not know a key ignores
+            it.
     ErrorResponse:
       type: object
       required:
@@ -2591,6 +2724,11 @@ components:
             a class that leaves the field out runs. A reader leaves out a class that names a value it does not define, before
             it checks or reads anything else in the class (rule `provider-api/other-systems-left-out`), so a later minor can
             add another system without changing what any consumer does with the classes it reads.
+        routed:
+          type: boolean
+          default: false
+          description: 'True means a router serves this class: its facts are the union of the routes behind it, each claim
+            holds on its own, and provider-api.md section 27 applies. False (the default) means one provider serves it.'
         ready:
           type: boolean
           description: False means do not create new sandboxes in this class now; existing sandboxes keep working.
@@ -2885,8 +3023,15 @@ components:
                     const: linux
             then:
               type: object
-              description: A class for an operating system that this version does not define. A reader leaves it out unread
-                (rule `provider-api/other-systems-left-out`), so nothing in it is checked here.
+              not:
+                required:
+                - id
+                properties:
+                  id:
+                    const: default
+              description: 'A class for an operating system that this version does not define. A reader leaves it out unread
+                (rule `provider-api/other-systems-left-out`), so nothing in it is checked here — except `id`: `default` names
+                a Linux class, so a class for another system may not carry it.'
             else:
               $ref: '#/components/schemas/SandboxClass'
           description: The sandbox classes that this account can use.
@@ -2971,6 +3116,48 @@ components:
             being able to read them (needs the `hidden_secrets` section: `requirements` names it, or the request is `invalid_request`).
             Write-only: no response, log line or error body carries a `value`, and a provider **must not** return one. Code
             in the sandbox sees only each `placeholder`.'
+        preferences:
+          $ref: '#/components/schemas/Preferences'
+          description: 'Routing preferences, only for a class with `routed: true` (provider-api.md section 27). A class that
+            is not routed refuses them with `unsupported`. They never relax `resources`, `requirements` or `image`.'
+        prepaid_hold:
+          enum:
+          - lifetime
+          - renewed
+          default: lifetime
+          description: 'Only for a routed class (section 27), on a route that the router charges to the caller''s prepaid
+            balance. `lifetime` (the default): the router holds the cost of all of `lifetime_seconds` at create. `renewed`:
+            it holds the cost one step at a time and ends the sandbox in its `at_end` state when it cannot hold the next step;
+            `ends_at` is then the end of the current step. `lifetime_seconds: null` on such a route needs `renewed`.'
+        registry_credentials:
+          $ref: '#/components/schemas/RegistryCredentials'
+          description: 'Only for a routed class, and only with an `image` `{private_oci}`, which then needs it: the login
+            for that image''s registry. Write-only: never returned or logged, kept only while the router makes the image available
+            on the route it chooses, and not part of the body that `Idempotency-Key` compares.'
+        build_context_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: 'Only for a routed class, and only with an `image` `{dockerfile}`: a build context (a tar archive)
+            that the caller stored with the router beforehand, outside this API. `COPY` and `ADD` read its files.'
+        env_from_secrets:
+          type: object
+          propertyNames:
+            pattern: ^[A-Za-z_][A-Za-z0-9_]*$
+          additionalProperties:
+            type: object
+            additionalProperties: false
+            required:
+            - secret_name
+            properties:
+              secret_name:
+                type: string
+                pattern: ^[A-Z][A-Z0-9_]{0,127}$
+          description: 'Only for a routed class: environment variables whose values are secrets that the caller saved with
+            the router, outside this API, by name. Each value is set as `env` sets one, counts toward the `Env` size limit,
+            and is never returned or logged. A variable may not be named in both `env` and `env_from_secrets`.'
+        router_volume:
+          $ref: '#/components/schemas/RouterVolume'
       allOf:
       - if:
           required:
@@ -2992,6 +3179,362 @@ components:
           not:
             required:
             - at_end
+      - if:
+          required:
+          - registry_credentials
+        then:
+          required:
+          - image
+          properties:
+            image:
+              type: object
+              required:
+              - private_oci
+      - if:
+          required:
+          - build_context_id
+        then:
+          required:
+          - image
+          properties:
+            image:
+              type: object
+              required:
+              - dockerfile
+    Preferences:
+      type: object
+      additionalProperties: false
+      description: How a router chooses the routes of a `create` on a routed class. Every field is optional; an empty object
+        asks for the router's default behaviour.
+      properties:
+        order:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            pattern: ^[a-z0-9-]{2,32}$
+          description: Providers to try first, in this order; providers not listed stay candidates after them.
+        only:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            pattern: ^[a-z0-9-]{2,32}$
+          description: The only providers that may serve the sandbox, in this order unless `order` reorders them.
+        ignore:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            pattern: ^[a-z0-9-]{2,32}$
+          description: Providers that never serve the sandbox, even when `only` or `order` names them.
+        sort:
+          enum:
+          - price
+          - time
+          description: 'How the router ranks routes within a provider: `price`, the lowest list price first; `time`, the shortest
+            time by the router''s own published measure first.'
+        allow_fallbacks:
+          type: boolean
+          default: true
+          description: Whether the router may try the next route after a route refused before any sandbox existed. False stops
+            after the first route it tries.
+        data_collection:
+          enum:
+          - allow
+          - deny
+          description: '`deny` admits only routes whose provider neither trains on nor retains the sandbox''s data.'
+        zdr:
+          type: boolean
+          description: True admits only routes whose provider retains no sandbox data.
+        route:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: 'One route, by the id that `match` gives it (`MatchedRoute.route`): the router uses only that route,
+            and fallback never moves to another.'
+        account:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: 'One provider account that the caller connected to the router, by the router''s id for it (`MatchedRoute.account`):
+            the router uses only routes on that account. It implies `supply: own_account`.'
+        supply:
+          enum:
+          - own_account
+          - router_account
+          description: 'Whose provider account serves the sandbox. `own_account`: an account that the caller connected to
+            the router, and the provider bills the caller. `router_account`: the router''s own account, and the router bills
+            the caller (section 27, `provider-api/routed-cost`).'
+        router_content_retention:
+          enum:
+          - ordinary
+          - transient
+          description: 'What the router itself keeps of the sandbox''s content: environment values, labels, command output
+            and file bytes. `ordinary`: what the router''s published retention allows. `transient`: nothing beyond the request
+            that carries it; a request that the router cannot serve that way is `unsupported`. It does not choose a provider''s
+            retention; `data_collection` and `zdr` do.'
+      allOf:
+      - if:
+          required:
+          - account
+        then:
+          not:
+            required:
+            - supply
+            properties:
+              supply:
+                const: router_account
+    RegistryCredentials:
+      type: object
+      additionalProperties: false
+      required:
+      - username
+      - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      description: 'Registry credentials. Write-only. `ImageRequest`''s `private_oci` source takes this schema too (its `credentials`
+        becomes `$ref: RegistryCredentials`, the same shape as before).'
+    RouterVolume:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      description: 'Only for a routed class: a volume that the router keeps (made with the router beforehand, outside this
+        API), whose files are at `path` before `create` returns. It is not the `volumes` section, which names a provider''s
+        own volume and pins that provider.'
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: The router's id for the volume.
+        path:
+          type: string
+          pattern: ^/[^\u0000]*$
+          default: /workspace
+          description: The absolute folder where the volume's files appear. A path that the router does not allow, such as
+            `/` or a system folder, is `invalid_request`.
+        checkpoint:
+          type: integer
+          minimum: 1
+          description: The saved checkpoint to start from. Absent means the latest one (the head).
+        access:
+          enum:
+          - write
+          - read
+          - shared
+          - branch
+          default: write
+          description: '`write`: the volume''s one writer; its files are saved as the new head when the sandbox is destroyed,
+            unless `destroy` carries `discard_unsaved`. `read`: the checkpoint''s files, read-only; nothing is saved. `shared`:
+            the head beside its writer; nothing is saved when the sandbox is destroyed. `branch`: the checkpoint''s files,
+            writable; writes never move the head, and only an explicit save outside this API keeps them.'
+    NearestChange:
+      type: object
+      required:
+      - change
+      - routes
+      properties:
+        change:
+          type: object
+          minProperties: 1
+          description: 'The request fields to change: each key is a dotted path in the request, such as `resources.memory_min_mib`
+            or `preferences.supply`, and each value is its new value; null removes the field.'
+        routes:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/RouteName'
+          description: The routes that `match` lists once the change is applied.
+    RouteName:
+      type: object
+      required:
+      - provider
+      - class
+      properties:
+        provider:
+          type: string
+          pattern: ^[a-z0-9-]{2,32}$
+          description: The `ProviderInfo.id` of the provider.
+        class:
+          type: string
+          minLength: 1
+          description: The class id on that provider.
+    ExclusionCheck:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          description: The check that failed, in the router's own words.
+        fields:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+          description: The request fields at fault, as dotted paths such as `resources.memory_min_mib` or `requirements.previews.ports`;
+            two or more for a conflict between fields.
+        asked:
+          description: What the request asked, in the request's own form.
+        offered:
+          description: What the route offers, in the request's form.
+        explanation:
+          type: string
+          maxLength: 1024
+          description: The failure, for people.
+        fix:
+          type: string
+          maxLength: 1024
+          description: What the caller can change for this route, for people; no credential.
+    MatchedRoute:
+      type: object
+      additionalProperties: false
+      required:
+      - provider
+      - class
+      - region
+      properties:
+        provider:
+          type: string
+          pattern: ^[a-z0-9-]{2,32}$
+          description: The `ProviderInfo.id` of the provider behind the route.
+        class:
+          type: string
+          minLength: 1
+          description: The class id on that provider.
+        region:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          description: The region the route places the sandbox in, or null when the router does not say.
+        route:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: The router's id for this route, which `preferences.route` takes.
+        account:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 128
+          description: The router's id for the caller's own provider account that the route uses, which `preferences.account`
+            takes; null for a route on the router's own account.
+        supply:
+          enum:
+          - own_account
+          - router_account
+          description: As `preferences.supply`.
+        size:
+          $ref: '#/components/schemas/SandboxSize'
+          description: The size that the route would allocate for this request.
+        lifetime_seconds:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          description: 'The lifetime that `create` would arm on this route: with `prepaid_hold: renewed`, the first step.
+            Null: no lifetime.'
+        max_lifetime_seconds:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          description: The longest that a sandbox may run on this route for this caller; null when the route states no limit.
+        reason:
+          type: string
+          pattern: ^[a-z][a-z0-9_]{0,63}$
+          description: Why the route has its place in `routes`, in the router's own words, such as `lowest_price` or `explicit_order`.
+            A consumer that does not know the value reads `explanation`.
+        explanation:
+          type: string
+          maxLength: 1024
+          description: '`reason`, for people.'
+        hourly_price_usd:
+          anyOf:
+          - $ref: '#/components/schemas/Decimal'
+          - type: 'null'
+          description: 'What one hour at `size` costs the caller: on a `router_account` route, the amount `cost` would state
+            under `provider-api/routed-cost`; on an `own_account` route, the provider''s list price, which the provider bills.
+            Null when it is not known. A quote, not a bill.'
+        price_basis:
+          type: string
+          maxLength: 1024
+          description: What `hourly_price_usd` prices, or why it is null.
+    ExcludedRoute:
+      type: object
+      additionalProperties: false
+      required:
+      - provider
+      - class
+      - reasons
+      properties:
+        provider:
+          type: string
+          pattern: ^[a-z0-9-]{2,32}$
+          description: The `ProviderInfo.id` of the provider behind the route.
+        class:
+          type: string
+          minLength: 1
+          description: The class id on that provider.
+        reasons:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+          description: Why the request ruled the route out.
+        route:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: As `MatchedRoute.route`.
+        account:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 128
+          description: As `MatchedRoute.account`.
+        checks:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ExclusionCheck'
+          description: The checks that the route failed, in the order the router made them; `reasons` lists their `reason`
+            values.
+    MatchResult:
+      type: object
+      required:
+      - routes
+      - excluded
+      properties:
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchedRoute'
+        excluded:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExcludedRoute'
+        nearest:
+          type: array
+          items:
+            $ref: '#/components/schemas/NearestChange'
+          description: The smallest changes to the request that would admit a route, fewest changed fields first and then
+            most routes gained. Absent or empty when the router proposes none.
+      description: What `create` with the same body would use, in the order it would try them, and why the other routes were
+        ruled out. It creates, reserves and records nothing. A request that no route meets is a 200 with empty `routes`. A
+        provider that is not a router answers `unsupported`.
     Secret:
       type: object
       additionalProperties: false
@@ -3637,17 +4180,7 @@ components:
               config:
                 $ref: '#/components/schemas/ImageConfig'
               credentials:
-                type: object
-                additionalProperties: false
-                required:
-                - username
-                - password
-                properties:
-                  username:
-                    type: string
-                  password:
-                    type: string
-                description: Registry credentials. Write-only.
+                $ref: '#/components/schemas/RegistryCredentials'
           - type: object
             additionalProperties: false
             required:

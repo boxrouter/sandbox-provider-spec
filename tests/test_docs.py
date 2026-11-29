@@ -15,7 +15,7 @@ from sandbox_provider_spec.v1.wire import error_from_json, from_json
 
 ROOT = Path(__file__).resolve().parents[1]
 FENCE = re.compile(r"```(yaml|yml|json)\s*\n(.*?)\n```", re.DOTALL | re.IGNORECASE)
-SKIP = {".git", ".venv", "build", "dist", ".pytest_cache"}
+SKIP = {".git", ".venv", "build", "dist", ".pytest_cache", "node_modules"}
 
 
 def _pages() -> list[Path]:

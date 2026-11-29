@@ -407,12 +407,25 @@ A response without a valid error body (a dropped connection, or an HTML page fro
 as `provider_error` with outcome `unknown`. In a Python adapter, any exception other than
 `SpsError` counts as `provider_error` with outcome `unknown`.
 
+An error body may carry five optional fields. `detail_code` is a finer reason under `code`, such
+as `no_eligible_route`; it never changes what `code`, `outcome` or the HTTP status mean, so a
+consumer that does not know it reads `code` alone. `request_id` is the provider's id for the
+request. `fix` says, for people, what the caller can change; like `message`, it holds no
+credential and no response body of another system. `doc_url` links to the document that explains
+the failure, and `operation_id` is the router's record of the operation, for reconciling an
+`unknown` outcome.
+
+An error body may also carry `details`, an object of facts for programs, keyed as the provider
+documents them for its `detail_code`. A consumer that does not know a key ignores it; `details`
+never changes what `code`, `outcome` or the HTTP status mean.
+
 ## 12. Retries
 
 `discovery`, `get`, `list`, `files.read`, `process.output` and `cost` change nothing and are safe
 to retry. `create` is safe to retry with the same `Idempotency-Key`, and `destroy` and
 `files.write` are safe to repeat. `run`, `process.start` and `process.write_stdin` are never
-retried after an `unknown` outcome, because they could run a command twice.
+retried after an `unknown` outcome, because they could run a command twice. `match` changes
+nothing and is safe to retry.
 
 ## 13. Versioning
 
@@ -453,6 +466,10 @@ value without breaking a consumer written before it, because such a consumer nev
   it checks or reads anything else in the class: it does not route a request to it, choose it for
   a request that names no class, test it, price it, or count its operations, sections or prices
   as the provider's.
+- A router **MUST** keep every route that a `preferences` pin, a ready-made image, a <!-- rule: provider-api/routed-in-class -->
+  `router_volume`, a `match` answer or a `nearest` change can reach behind the class the request
+  names, `default` when the request names none, so a request that names no operating system never
+  reaches another one.
 
 A class whose `os` is not `linux` is never `default`, so a `create` that names no class gets a Linux
 sandbox. A consumer that chooses among classes by their facts, as a router does, chooses only among
@@ -988,3 +1005,103 @@ listing `resume.lifetime` in `classes[].operations`; left out, `resume` does wha
 
 The answer follows the paragraph above: a sandbox or `None`. A consumer that reads `ends_at` from
 a returned sandbox can see the armed timer; a `None` says nothing more than the claim does.
+
+## 27. Routers
+
+A router is a provider that serves the Provider API in front of other providers. A consumer talks
+to it as to any provider; the difference is what a `routed` class means and what a consumer may ask
+of it. A class that states `routed: true` is a routed class: the router chooses the provider and
+the account behind each sandbox it makes. A create on a routed class may carry `preferences` (the
+`Preferences` schema of the OpenAPI file): which providers to try first, which may serve, which to
+skip, how to rank the routes of a provider, whether a refused route falls back to the next, and
+what data handling a route must meet. `preferences` also pins one route or one account, chooses
+whose provider account serves the sandbox, and bounds what the router itself retains, so every
+routing restriction lives in one object. Preferences only steer the router's choice; they never relax
+the `resources`, `requirements` or `image` of the request.
+
+A routed class lists the router's ready-made images in its discovery's `images`; a router
+conventionally names the provider's own default image `provider_default`. Three `create` fields
+name things the caller made with the router beforehand, outside this API: `router_volume` a kept
+volume, `env_from_secrets` values of saved secrets, and `build_context_id` a stored build context.
+
+- A router answers the Provider API itself and serves each sandbox on a route it chooses: a
+  provider and an account behind it. A class that states `routed: true` is a routed class. Its
+  discovery states the union of the facts of its routes; each claim holds on its own, not in every
+  combination. A `create` that names a combination that no route behind the class serves **MUST** <!-- rule: provider-api/routed-claims-alone -->
+  be refused with `unsupported`, and nothing is created.
+- On a sandbox of a routed class, an operation of a section that the sandbox's `create` did not <!-- rule: provider-api/routed-grant -->
+  name **MUST** answer `unsupported`, so that code never comes to depend on the route it happened
+  to get.
+- A routed class may state no prices. Its `cost` **MUST** state what the router charges its caller <!-- rule: provider-api/routed-cost -->
+  for the sandbox, at the router's list price before any plan, credit or discount of the caller's
+  account; for a sandbox on a provider account that the caller holds itself, it states the
+  provider's cost as the router read it, with that cost's `source`.
+- A router **MUST** state a `limits.cost_final_within_seconds` that covers its slowest route, and <!-- rule: provider-api/routed-cost-final -->
+  when the provider behind a sandbox has stated no figure by then, the router makes the cost
+  `final` with `source: usage`, from its own records of the sandbox.
+- A class that is not routed **MUST** refuse a `create` that carries `preferences`, and create <!-- rule: provider-api/router-fields-refused -->
+  nothing. It answers `unsupported`; a provider written before `preferences` existed answers
+  `invalid_request` (an unknown field, section 2), and a consumer reads both as the refusal.
+- `match` **MUST** create, reserve and record nothing, and **MUST** list in `routes` only routes <!-- rule: provider-api/match-creates-nothing -->
+  that a `create` with the same body could use, in the order that `create` would try them.
+- On a routed class, a mutation repeated with the same `Idempotency-Key` and the same body within <!-- rule: provider-api/routed-idempotent-mutations -->
+  24 hours **MUST NOT** repeat its effect and **MUST** return the first result; with another body
+  it is `conflict`.
+- Every route behind one routed class **MUST** run the class's `os`: a router never puts routes of <!-- rule: provider-api/routed-default-linux -->
+  two systems behind one class, and a routed class named `default` runs Linux, so a `create` that
+  names no class gets a Linux sandbox. A router that adds another system adds another routed class
+  for it.
+- A class that is not routed **MUST** refuse a `create` that carries `prepaid_hold`, <!-- rule: provider-api/router-create-fields-refused -->
+  `registry_credentials`, `build_context_id`, `env_from_secrets` or `router_volume`, and create
+  nothing; a provider with no routed class **MUST** refuse a `destroy` that carries
+  `discard_unsaved`, and change nothing. It answers `unsupported`; a provider written before these
+  fields existed answers `invalid_request` (section 2), and a consumer reads both as the refusal.
+- On a routed class, `preferences.route`, `preferences.account` and `preferences.supply` **MUST** <!-- rule: provider-api/routed-pins -->
+  only narrow the routes that the request's other fields admit: `create` uses no route that a
+  pin rules out, fallback never moves to such a route, and a pin that no route behind the class
+  meets is refused with `unsupported`, and nothing is created.
+- With `preferences.router_content_retention: transient`, a router **MUST NOT** keep the <!-- rule: provider-api/routed-content-retention -->
+  sandbox's environment values, labels, command output or file bytes beyond the request that
+  carries them, and **MUST** refuse with `unsupported`, changing nothing, a request that it
+  cannot serve without keeping them.
+- With `prepaid_hold: renewed`, a router that charges the caller's prepaid balance **MUST** hold <!-- rule: provider-api/routed-prepaid-hold -->
+  it one step at a time and, when it cannot hold the next step, end the sandbox in its `at_end`
+  state no later than the end of the current step, which `get`'s `ends_at` states. With
+  `lifetime`, the default, it **MUST** hold the cost of all of `lifetime_seconds` before `create`
+  returns.
+- On a routed class, an `image` string that equals the `id` of one of the class's `images` <!-- rule: provider-api/routed-ready-made-image -->
+  **MUST** start the sandbox from that ready-made image, and the sandbox's `image` **MUST** be that
+  id; any other string is a public OCI reference.
+- On a routed class, an `image` `{private_oci}` without `registry_credentials` **MUST** be refused <!-- rule: provider-api/routed-registry-credentials -->
+  with `invalid_request`. The router **MUST** use the credentials only to make that image
+  available on the route it chooses, and **MUST NOT** return, log or keep them after that, or
+  compare them for `Idempotency-Key`.
+- On a routed class, `build_context_id` names a build context that the caller stored with the <!-- rule: provider-api/routed-build-context -->
+  router; the router **MUST** build the Dockerfile with that context's files available to `COPY`
+  and `ADD` (as `custom_images/build-context` says), and an id that the caller does not own, or
+  that has expired, **MUST** be refused with `not_found`, and nothing is created.
+- On a routed class, the router **MUST** set each variable of `env_from_secrets` to the current <!-- rule: provider-api/routed-env-secrets -->
+  value of the caller's saved secret of that name, as `env` sets a variable, and **MUST NOT**
+  return or log the value; a name that the caller has no secret for **MUST** be refused with
+  `not_found`, and nothing is created. `match` judges the request with the values set, as
+  `create` would.
+- A `create` with `router_volume` **MUST** return only when the volume's files are at `path`; a <!-- rule: provider-api/routed-volume -->
+  `write` attachment while another sandbox holds the volume's writer slot **MUST** be refused with
+  `conflict`, a volume that the caller does not own with `not_found`, and nothing is created;
+  `read` and `shared` sandboxes **MUST NOT** change the volume.
+- A `destroy` of a sandbox that holds a `write` router volume **MUST** save the volume before it <!-- rule: provider-api/routed-discard-unsaved -->
+  accepts the destroy; when the save fails, it **MUST** answer `conflict` and leave the sandbox
+  running, unless `discard_unsaved` is true, which skips the save. On any other sandbox
+  `discard_unsaved` changes nothing.
+- The optional fields of a `MatchedRoute` **MUST** describe the route as a `create` with the same <!-- rule: provider-api/match-route-detail -->
+  body would use it: `route` and `account` are values that `preferences.route` and
+  `preferences.account` accept and that select this route, and `size`, `lifetime_seconds` and
+  `max_lifetime_seconds` are what it would grant.
+- Each `nearest` entry **MUST** be a change that, applied to the request, makes `match` list at <!-- rule: provider-api/match-nearest-verified -->
+  least the routes that the entry names, and an entry **MUST NOT** change `sandbox_class`.
+- Every route that `match` lists, that `create` uses, or that a pin, an image, a volume or a <!-- rule: provider-api/routed-in-class -->
+  `nearest` change selects **MUST** be behind the class that the request names, `default` when it
+  names none.
+- A `create` on a routed class that no route meets **MAY** carry `details.excluded` and <!-- rule: provider-api/routed-unmet-details -->
+  `details.nearest`, and then **MUST** give them in `match`'s shapes (`ExcludedRoute` and
+  `NearestChange`), so a consumer reads one shape for both.

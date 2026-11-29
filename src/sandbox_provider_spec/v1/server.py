@@ -29,7 +29,7 @@ from sandbox_provider_spec.v1 import tokens
 from sandbox_provider_spec.v1._spec_files import validator
 from sandbox_provider_spec.v1.errors import SpsError
 from sandbox_provider_spec.v1.image_upload import prepare_image
-from sandbox_provider_spec.v1.provider import Provider
+from sandbox_provider_spec.v1.provider import Provider, has_routed
 from sandbox_provider_spec.v1.terminal_tickets import (
     TERMINAL_TICKET_SECONDS,
     Ticket,
@@ -401,14 +401,39 @@ async def _get(p: Provider, r: _Request) -> Reply:
 
 
 async def _destroy(p: Provider, r: _Request) -> Reply:
+    # `discard_unsaved` (rule `provider-api/router-create-fields-refused`): only a router takes
+    # it, so a provider with no routed class refuses a destroy that carries it, before `destroy`
+    # is called.
+    discard = r.query_one("discard_unsaved")
     r.check_query_used()
-    return 200, to_json(await p.destroy(_entity(r.path_params[0], "sandbox_id")))
+    if discard is not None and discard not in ("true", "false"):
+        raise SpsError("invalid_request", "Query parameter 'discard_unsaved' must be a boolean")
+    if discard is not None and not await has_routed(p):
+        provider = getattr(type(p), "provider_id", type(p).__name__)
+        raise SpsError(
+            "unsupported", f"{provider} has no routed class, so it does not take discard_unsaved"
+        )
+    sandbox_id = _entity(r.path_params[0], "sandbox_id")
+    return 200, to_json(await p.destroy(sandbox_id, discard_unsaved=discard == "true"))
 
 
 async def _run(p: Provider, r: _Request) -> Reply:
     sandbox_id = _entity(r.path_params[0], "sandbox_id")
     request: RunRequest = await r.typed_body(RunRequest)
+    key = r.headers.get("idempotency-key")
+    if key is not None and not _IDEMPOTENCY_KEY.fullmatch(key):
+        raise SpsError("invalid_request", "Idempotency-Key must be 8 to 63 of a-z 0-9 -")
+    # An adapter written before the keyword keeps the shorter signature: it cannot deduplicate,
+    # so the key is passed only when the method takes it (a non-routed provider may ignore it).
+    if key is not None and "idempotency_key" in inspect.signature(p.run).parameters:
+        return 200, to_json(await p.run(sandbox_id, request, idempotency_key=key))
     return 200, to_json(await p.run(sandbox_id, request))
+
+
+async def _match(p: Provider, r: _Request) -> Reply:
+    request: CreateRequest = await r.typed_body(CreateRequest)
+    r.check_query_used()
+    return 200, to_json(await p.match(request))
 
 
 async def _process_start(p: Provider, r: _Request) -> Reply:
@@ -807,6 +832,7 @@ _ROUTES: list[tuple[str, re.Pattern[str], _Handler | None]] = [
     (m, re.compile(f"^{pattern}$"), handler)
     for m, pattern, handler in [
         ("GET", "/v1/discovery", _discovery),
+        ("POST", "/v1/match", _match),
         ("POST", "/v1/sandboxes", _create),
         ("GET", "/v1/sandboxes", _list),
         ("GET", _S, _get),

@@ -26,7 +26,7 @@ class Guest(LocalProvider, manifest=False):
         super().__init__()
         self.seen = {"cpu": cpu, "memory_mib": memory_mib}
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
         if "sps-environment-facts" in request.argv[-1]:
             return RunResult(exit_code=0, stdout=json.dumps(self.seen), stderr="")
         return await super().run(sandbox_id, request)

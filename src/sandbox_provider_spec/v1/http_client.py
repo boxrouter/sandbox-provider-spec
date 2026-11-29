@@ -41,6 +41,7 @@ from sandbox_provider_spec.v1.types import (
     ImageDeleteResult,
     ImagePage,
     ImageRequest,
+    MatchResult,
     OutputPage,
     PathInfo,
     PreparedImage,
@@ -453,6 +454,11 @@ class HttpProvider(Provider, manifest=False):
             self._scrub(parsed.message),
             outcome=parsed.outcome,
             retry_after_seconds=retry,
+            detail_code=parsed.detail_code,
+            request_id=parsed.request_id,
+            fix=parsed.fix,
+            doc_url=parsed.doc_url,
+            operation_id=parsed.operation_id,
         )
 
     async def _json(
@@ -537,17 +543,35 @@ class HttpProvider(Provider, manifest=False):
         params.append(("limit", str(limit)))
         return await self._json(SandboxPage, "GET", "/v1/sandboxes", params=params)
 
-    async def destroy(self, sandbox_id: str) -> DestroyResult:
-        return await self._json(DestroyResult, "DELETE", self._sandbox_path(sandbox_id))
+    async def destroy(self, sandbox_id: str, *, discard_unsaved: bool = False) -> DestroyResult:
+        params = [("discard_unsaved", "true")] if discard_unsaved else None
+        return await self._json(
+            DestroyResult, "DELETE", self._sandbox_path(sandbox_id), params=params
+        )
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(
+        self,
+        sandbox_id: str,
+        request: RunRequest,
+        *,
+        idempotency_key: str | None = None,
+    ) -> RunResult:
+        headers = None
+        if idempotency_key is not None:
+            if not _IDEMPOTENCY_KEY.fullmatch(idempotency_key):
+                raise SpsError("invalid_request", "idempotency_key is not a valid key")
+            headers = {"Idempotency-Key": idempotency_key}
         return await self._json(
             RunResult,
             "POST",
             self._sandbox_path(sandbox_id, "/run"),
             body=to_json(request),
+            headers=headers,
             read_seconds=request.timeout_ms / 1000 + _SLACK_SECONDS,
         )
+
+    async def match(self, request: CreateRequest) -> MatchResult:
+        return await self._json(MatchResult, "POST", "/v1/match", body=to_json(request))
 
     async def files_read(self, sandbox_id: str, path: str) -> FileStream:
         response = await self._send(

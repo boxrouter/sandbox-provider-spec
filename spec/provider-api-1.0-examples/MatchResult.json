@@ -1,0 +1,35 @@
+{
+  "routes": [
+    {
+      "provider": "example-a",
+      "class": "default",
+      "region": "example:us-east",
+      "route": "example-a:default",
+      "supply": "router_account",
+      "reason": "lowest_price"
+    }
+  ],
+  "excluded": [
+    {
+      "provider": "example-b",
+      "class": "default",
+      "reasons": [
+        "preferences.ignore"
+      ],
+      "route": "example-b:default"
+    }
+  ],
+  "nearest": [
+    {
+      "change": {
+        "preferences.ignore": null
+      },
+      "routes": [
+        {
+          "provider": "example-b",
+          "class": "default"
+        }
+      ]
+    }
+  ]
+}

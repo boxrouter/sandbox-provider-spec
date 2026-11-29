@@ -38,7 +38,10 @@ class Unsupported(Exception):
     """A native SDK has no operation or result needed by a test.
 
     The reason must be a fixed, public explanation, never an upstream error message.
+    `details` carries what the provider put in its error's `details`, when it carried any.
     """
+
+    details: Mapping[str, object] | None = None
 
 
 class Differs(Exception):

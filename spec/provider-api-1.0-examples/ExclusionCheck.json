@@ -1,0 +1,14 @@
+{
+  "reason": "requirements.network_lockdown",
+  "fields": [
+    "requirements.network_lockdown"
+  ],
+  "asked": {
+    "policy": "deny_all"
+  },
+  "offered": {
+    "policy": "deny_egress_except"
+  },
+  "explanation": "The route does not offer a deny-all network policy.",
+  "fix": "Drop requirements.network_lockdown or choose a route that offers it."
+}

@@ -449,6 +449,22 @@ Other sections are set at create, with no operation of their own: `custom_images
 `network_lockdown`, `idle_shutdown`, `hidden_secrets`, and resource asks such as `arch`, `cpu_min`,
 `memory_min_mib`, `region`, and `gpu_model`. Desktops and volumes wait for later releases.
 
+## Routed Classes
+
+A class that a router, not the provider, places states `routed: true` in discovery. On a routed
+class a `create` may carry `preferences` — which providers to try first (`order`), the only
+providers allowed (`only`), ones never to use (`ignore`), how the router ranks routes (`sort`),
+whether a refusal may try the next route (`allow_fallbacks`), and the data-retention asks
+(`data_collection`, `zdr`) — and a `create` that sends `preferences` to a class that is not routed
+is refused `unsupported`. A routed class answers `match` (`POST /v1/match`, the same body as
+`create`) with the routes a `create` would try and why the others were ruled out; it creates,
+reserves and records nothing, and a request no route meets is a 200 with empty `routes`. The grant
+rule is strict: on a sandbox of a routed class an operation serves only when the `create` named its
+section, so an unnamed `pause_resume` means `pause` answers `unsupported` there. Every mutation
+takes the optional `Idempotency-Key` header, and a repeat under one key repeats no effect. A routed
+class named `default` is a Linux class. The rules are provider-api.md section 27; the tester checks
+them with the `router.` rows.
+
 ## Versioning
 
 The URL path carries the major version (`/v1`), and `spec_version` in discovery and in the

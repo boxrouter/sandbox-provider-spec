@@ -29,12 +29,21 @@ from sandbox_provider_spec.v1 import (
     CostBatch,
     CreateRequest,
     Discovery,
+    ExcludedRoute,
+    ExclusionCheck,
     Limits,
+    MatchedRoute,
+    MatchResult,
+    NearestChange,
+    RegistryCredentials,
+    RouteName,
+    RouterVolume,
     Sandbox,
     SandboxPage,
     SpsError,
     WireError,
     as_this_version,
+    error_from_json,
     from_json,
 )
 from sandbox_provider_spec.v1.http_client import HttpProvider, _WebSocketTerminal
@@ -246,6 +255,109 @@ def test_result_fields_of_a_later_minor_are_left_out() -> None:
     )
     sandbox = changed("Sandbox", lambda d: d.__setitem__("new_field", 1))
     assert from_json(Sandbox, sandbox) == from_json(Sandbox, example("Sandbox"))
+
+
+#: The codecs the router profile added (sections 27 and 1.7): each reads a document that holds a
+#: field of a later minor by leaving the field out. The result-side schemas are open, as every
+#: result schema is, so even the strict read accepts an added field; the request-side pair is
+#: closed, so only their lenient read leaves it out.
+ROUTER_CODECS: dict[str, type[Any]] = {
+    "MatchResult": MatchResult,
+    "MatchedRoute": MatchedRoute,
+    "ExcludedRoute": ExcludedRoute,
+    "ExclusionCheck": ExclusionCheck,
+    "RouteName": RouteName,
+    "NearestChange": NearestChange,
+    "RegistryCredentials": RegistryCredentials,
+    "RouterVolume": RouterVolume,
+}
+CLOSED_ROUTER_CODECS = (
+    "RegistryCredentials",
+    "RouterVolume",
+    "MatchedRoute",
+    "ExcludedRoute",
+)
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+@pytest.mark.parametrize("name", list(ROUTER_CODECS))
+def test_a_router_field_of_a_later_minor_is_left_out(name: str) -> None:
+    cls = ROUTER_CODECS[name]
+    document = changed(name, lambda d: d.__setitem__("new_field", {"any": 1}))
+    assert from_json(cls, document) == from_json(cls, example(name))
+    if name in CLOSED_ROUTER_CODECS:
+        with pytest.raises(WireError):
+            from_json(cls, document, strict=True)
+    else:
+        assert from_json(cls, document, strict=True) == from_json(cls, example(name))
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+def test_match_result_fields_of_a_later_minor_are_left_out() -> None:
+    """A word inside a route item is left out on read and refuses the document strictly; a
+    top-level field of the open result is left out even strictly."""
+
+    def new_word(key: str) -> Callable[[Any], None]:
+        def put(document: Any) -> None:
+            document[key][0]["new_route_word"] = 1
+
+        return put
+
+    for key in ("routes", "excluded"):
+        result = changed("MatchResult", new_word(key))
+        assert from_json(MatchResult, result) == from_json(MatchResult, example("MatchResult"))
+        with pytest.raises(WireError):
+            from_json(MatchResult, result, strict=True)
+    top = changed("MatchResult", lambda d: d.__setitem__("new_result_field", {"any": 1}))
+    assert from_json(MatchResult, top) == from_json(MatchResult, example("MatchResult"))
+    from_json(MatchResult, top, strict=True)
+
+
+@pytest.mark.rule("provider-api/unknown-fields-refused")
+def test_a_preference_field_of_a_later_minor_is_refused() -> None:
+    """`preferences` is part of the strict create request: a word this version does not define
+    refuses the request at once, as a top-level one does."""
+    document = changed(
+        "CreateRequest", lambda d: d.__setitem__("preferences", {"new_pref_word": 1})
+    )
+    with pytest.raises(WireError):
+        from_json(CreateRequest, document)
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+def test_a_routed_class_and_an_error_field_of_a_later_minor_are_left_out() -> None:
+    """`routed` reads on a class beside a field left out (a reader leaves it out; a strict
+    reader refuses it, as a misspelled word); so is a field of a later minor on an error body."""
+    routed = second_class(id="routed-one", routed=True, new_class_field={"any": 1})
+    found = from_json(Discovery, routed)
+    assert [item.routed for item in found.classes] == [BASE.routed, True]
+    with pytest.raises(WireError):
+        from_json(Discovery, routed, strict=True)
+    error = changed("ErrorResponse", lambda d: d["error"].__setitem__("new_error_word", 1))
+    assert error_from_json(error).code == "not_found"
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+def test_capacity_units_of_a_later_minor_are_left_out() -> None:
+    """A field inside `concurrency` or `stored_artifacts` is left out on read."""
+    concurrency = changed(
+        "AccountCapacity", lambda d: d["concurrency"].__setitem__("new_unit_word", 1)
+    )
+    assert from_json(AccountCapacity, concurrency) == from_json(
+        AccountCapacity, example("AccountCapacity")
+    )
+    stored = changed(
+        "AccountCapacity",
+        lambda d: d.__setitem__("stored_artifacts", {"used": 1, "limit": 5, "new_unit_word": 1}),
+    )
+    whole = changed(
+        "AccountCapacity",
+        lambda d: d.__setitem__("stored_artifacts", {"used": 1, "limit": 5}),
+    )
+    assert from_json(AccountCapacity, stored) == from_json(AccountCapacity, whole)
+    for document in (concurrency, stored):
+        with pytest.raises(WireError):
+            from_json(AccountCapacity, document, strict=True)
 
 
 @pytest.mark.rule("provider-api/unknown-words-left-out")

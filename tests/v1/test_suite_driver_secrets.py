@@ -39,7 +39,7 @@ class Keeper(Provider, manifest=False):
         box = from_json(Sandbox, json.loads((EXAMPLES / "Sandbox.json").read_text("utf-8")))
         return dataclasses.replace(box, id=f"box-{len(self.requests)}")
 
-    async def destroy(self, sandbox_id: str) -> Any:
+    async def destroy(self, sandbox_id: str) -> Any:  # type: ignore[override]  # pylint: disable=arguments-differ
         return None
 
     discovery = get = list = run = files_read = files_write = process_start = process_output = cast(

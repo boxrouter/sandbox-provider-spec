@@ -49,6 +49,7 @@ OPERATION_IDS = [
     "labels_update",
     "lifetime_extend",
     "list",
+    "match",
     "network_update",
     "pause",
     "preview_link",
@@ -371,9 +372,13 @@ def test_request_schema_refuses_unknown_fields(name: str) -> None:
     assert validator(name).is_valid({**example, "no_such_field": 1}) is False
 
 
-def test_create_request_is_an_sps_request_plus_three_fields() -> None:
+def test_create_request_is_an_sps_request_plus_nine_fields() -> None:
     example = json.loads((EXAMPLES / "CreateRequest.json").read_text(encoding="utf-8"))
-    sps = {k: v for k, v in example.items() if k not in {"sandbox_class", "env", "labels"}}
+    sps = {
+        k: v
+        for k, v in example.items()
+        if k not in {"sandbox_class", "env", "labels", "preferences"}
+    }
     assert schema_errors(sps, "request-schema.json") == []
     assert set(SCHEMAS["CreateRequest"]["properties"]) == {
         "sandbox_class",
@@ -386,6 +391,12 @@ def test_create_request_is_an_sps_request_plus_three_fields() -> None:
         "labels",
         "snapshot",
         "secrets",
+        "preferences",
+        "prepaid_hold",
+        "registry_credentials",
+        "build_context_id",
+        "env_from_secrets",
+        "router_volume",
     }
 
 

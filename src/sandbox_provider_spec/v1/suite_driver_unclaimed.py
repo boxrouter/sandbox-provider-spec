@@ -20,7 +20,6 @@ digest this module.
 
 from __future__ import annotations
 
-import inspect
 from collections.abc import AsyncIterator, Callable, Mapping
 from typing import Any
 
@@ -31,6 +30,7 @@ from sandbox_provider_spec.driver import (
     Observation,
     Unsupported,
 )
+from sandbox_provider_spec.v1.provider import _takes
 from sandbox_provider_spec.v1.suite_driver_stated_values import StatedValuesDriver
 from sandbox_provider_spec.v1.types import (
     FileLinkRequest,
@@ -46,15 +46,6 @@ ALL_SECTIONS_CLAIMED = "the class claims every requirement section the step prob
 ALL_OPS_CLAIMED = "the class claims every operation the step probes"
 #: Why the user step does not run for a class that claims all three `user_selection` knobs.
 ALL_USER_KNOBS_CLAIMED = "the class claims the user_selection of every operation the step probes"
-
-
-def _takes(method: Callable[..., Any], name: str) -> bool:
-    """True when the bound method's signature can express a `name` argument."""
-    try:
-        params = inspect.signature(method).parameters.values()
-    except (TypeError, ValueError):
-        return True
-    return any(p.name == name or p.kind == p.VAR_KEYWORD for p in params)
 
 
 #: The smallest valid `requirements` body for each section the step probes.

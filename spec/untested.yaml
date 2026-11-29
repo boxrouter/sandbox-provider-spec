@@ -116,3 +116,10 @@ untested:
     A state outside the contract's own list exists only on a provider whose native API adds
     one; the shared tests cannot make a provider invent a state to translate. Which state a
     native name maps to is adapter code review.
+  provider-api/routed-cost: >-
+    What a router charges its caller, and how it reads the cost a route's provider stated,
+    are figures of the router's own records that no run can set to compare.
+  provider-api/routed-cost-final: >-
+    Whether a router makes a sandbox's cost `final` inside its stated bound, when the route's
+    provider states none, is a deadline measured against records a test cannot make the
+    provider withhold.
