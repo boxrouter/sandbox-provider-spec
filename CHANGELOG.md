@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.8 — 2026-11-29
+
+- The READMEs say that the TypeScript client is not on npm yet, and how to build it from a release tag. A release of the client can be packed only when its README gives the npm install command.
+
 ## 0.7.7 — 2026-11-29
 
 - The router profile gains its second batch of fields and rules. A `create` on a routed class
