@@ -6,9 +6,9 @@ provider: kubi
 # disposable Kubi screen.
 verified:
   date: 2026-11-29
-  # The baseline report is the adapter's tester run; the adapter calls Kubi's HTTP API with httpx.
+  # Kubi publishes no Python SDK: the adapter and the driver call its HTTP API with httpx (pinned
+  # in the `kubi` extra), so the only verified version is the runner's.
   sdks:
-    httpx: 0.28.1
     sandbox-provider-spec: 0.7.9
 resources:
   kernel: dedicated
@@ -46,15 +46,15 @@ evidence:
     read: '2026-11-29'
     quote: "End time of a disposable screen 60 seconds to 30 days"
   lifetime_timer.enforced_by:
-    tests: [contract.lifetime_ends]
-    report: reports/tester-default-core-20261129T1710Z.json
+    tests: [lifetime_timer.at_end.destroyed]
+    report: reports/native-lifetime-20261129.json
   lifetime_timer.counts_paused_time:
     source: https://docs.trykubi.com/concepts/screens
     read: '2026-11-29'
     quote: "Until its end time, or 7 days after it stops"
   lifetime_timer.at_end:
-    tests: [contract.lifetime_ends]
-    report: reports/tester-default-core-20261129T1710Z.json
+    tests: [lifetime_timer.at_end.destroyed]
+    report: reports/native-lifetime-20261129.json
   gates.processes.0.input:
     tests: [processes.input.false]
     report: reports/tester-default-core-20261129T1710Z.json
@@ -69,4 +69,4 @@ evidence:
     report: reports/tester-default-core-20261129T1710Z.json
   gates.desktop.0.live_view:
     tests: [coverage.desktop.live_view]
-    report: reports/native-desktop-20261129T1536Z.json
+    report: reports/native-desktop-20261129.json
