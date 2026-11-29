@@ -831,6 +831,74 @@ def test_the_tester_labels_its_sandboxes_with_the_run_id_a_sweep_lists_by(
     assert [box.id for box in left.sandboxes] == list(provider.boxes)
 
 
+class Unlisted(LocalProvider, manifest=False):
+    """Its `list` always fails: the sweep cannot learn what the run left behind."""
+
+    async def list(self, **_kwargs: object) -> SandboxPage:
+        raise SpsError("provider_error", "the listing failed", outcome="unknown")
+
+
+def test_a_sweep_listing_failure_is_a_cleanup_failure_not_a_crash(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A provider whose `list` fails at the end-of-run sweep used to crash `run_tests` before
+    the report existed: the listing failure is a cleanup failure of the run — the leftovers
+    are unknown — and the run fails, reported like every other cleanup failure."""
+    monkeypatch.setattr(suite_driver_cleanup_module, "LEFTOVER_LIST_SECONDS", 0)
+
+    report = run_tests(Unlisted(), TestOptions(tests=["baseline.create_env"]))
+
+    assert not report.all_passed
+    assert report["clean"] is False
+    assert {
+        "kind": "sandbox",
+        "result": "error",
+        "reason": "NativeFailure",
+        "code": "provider_error",
+        "outcome": "unknown",
+    } in report["tests"][-1]["cleanup"]
+
+
+def test_a_provider_whose_list_fails_still_writes_its_report(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The `test` command over such a provider exits non-zero and still writes the report."""
+    monkeypatch.setattr(suite_driver_cleanup_module, "LEFTOVER_LIST_SECONDS", 0)
+    monkeypatch.setattr(
+        "sandbox_provider_spec.cli._load_provider_class",
+        lambda _provider_id, _command: Unlisted,
+    )
+    monkeypatch.setenv("SPS_TEST_TOKEN", "test-token")
+    output = tmp_path / "report.json"
+
+    result = main(
+        [
+            "test",
+            "local",
+            "--credential",
+            "api_key=SPS_TEST_TOKEN",
+            "--test",
+            "baseline.create_env",
+            "--output",
+            str(output),
+        ]
+    )
+
+    assert result == 1
+    document = json.loads(output.read_text("utf-8"))
+    assert document["clean"] is False
+    assert {
+        "kind": "sandbox",
+        "result": "error",
+        "reason": "NativeFailure",
+        "code": "provider_error",
+        "outcome": "unknown",
+    } in document["tests"][-1]["cleanup"]
+    assert "cleanup failed: kind=sandbox id=unknown" in capsys.readouterr().err
+
+
 def test_a_named_key_stays_a_wire_key_for_any_run_id() -> None:
     """The run id is free text (`SPS_RUN_ID`, or `<lane>-<UTC time>-<hex>` with capitals), and a
     named idempotency key built from it must still be lowercase `[a-z0-9-]` for the wire."""

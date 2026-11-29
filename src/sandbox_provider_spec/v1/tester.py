@@ -985,6 +985,7 @@ def run_tests(provider: Provider, options: TestOptions | None = None) -> Report:
         document.all_passed = (
             discovery_status == "passed"
             and cost_status in ("passed", "unsupported", "not_run")
+            and document["clean"] is True
             and all(row["result"] == "passed" for row in results if _applies(row))
         )
         return document

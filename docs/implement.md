@@ -299,7 +299,7 @@ your discovery claims, and deletes every sandbox that it created. It prints one 
 one per required operation, one for `cost` and one per claimed section, such as
 `operation create passed`; a status is `passed`, `differs`, `unsupported`, `not_run`, or `error`.
 When discovery states no `cost_final_within_seconds`, `cost` is `differs`. It writes a JSON report (`sps-report.json`) and exits 0 only when
-every test that it ran passed, `cost` included.
+every test that it ran passed, `cost` included, and its cleanup is confirmed.
 A full run also waits for a final cost, up to your `cost_final_within_seconds` after it destroys a
 sandbox, and for a sandbox to end at the lifetime that it asked for (60 seconds, plus up to 30). `--quick`
 skips the 1 GiB round trip and those waits while you iterate, and prints `not_run` for what it did

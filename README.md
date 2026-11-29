@@ -64,7 +64,7 @@ cp -r sandbox-provider-spec/template my_adapter
 
 The guide's [Get Started](docs/implement.md#get-started) section has every command, from starting the template's stand-in cloud to running the tester.
 
-The tester runs the same conformance checks that any consumer runs. It prints one result line for each required operation and for each optional section that your discovery response claims, writes a JSON report, and exits 0 only when every test that it ran passes. A provider that serves the HTTP API runs the same command against its HTTPS base URL.
+The tester runs the same conformance checks that any consumer runs. It prints one result line for each required operation and for each optional section that your discovery response claims, writes a JSON report, and exits 0 only when every test that it ran passes and its cleanup is confirmed. A provider that serves the HTTP API runs the same command against its HTTPS base URL.
 
 ## Call Any SPS Server
 

@@ -321,7 +321,8 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
             for client in self._clients:
                 with contextlib.suppress(Exception):
                     self.wait(client.aclose())
-            self.wait(self.api.aclose())
+            with contextlib.suppress(Exception):
+                self.wait(self.api.aclose())
         finally:
             self._loop.call_soon_threadsafe(self._loop.stop)
             self._thread.join(timeout=10)
@@ -1237,7 +1238,7 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
         nothing is left behind.
         """
         started = time.monotonic()
-        deadline = started + 30
+        deadline = started + suite_driver_cleanup.LEFTOVER_LIST_SECONDS
         delay = 0.2
         while True:
             try:
@@ -1272,9 +1273,18 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
             return []
 
     def sweep_run(self) -> builtins.list[Observation]:
-        """Destroy every sandbox and delete every snapshot that still carries this run's label."""
+        """Destroy every sandbox and delete every snapshot that still carries this run's label.
+
+        A listing the provider cannot answer is a cleanup failure of that kind — what the run
+        left behind is then unknown — never the end of the run: the kinds it did answer are
+        still swept, and prepared images are swept last."""
         results: builtins.list[Observation] = []
-        for sandbox_id in self.leftovers():
+        try:
+            sandbox_ids = self.leftovers()
+        except Exception as error:  # pylint: disable=broad-exception-caught
+            sandbox_ids = []
+            results.append(suite_driver_cleanup.cleanup_failure("sandbox", error, "unknown"))
+        for sandbox_id in sandbox_ids:
             try:
                 results.append({"kind": "sandbox", **self._destroy(sandbox_id)})
             except Exception as error:  # pylint: disable=broad-exception-caught
@@ -1282,10 +1292,8 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
         try:
             snapshot_ids = self.snapshot_leftovers()
         except Exception as error:  # pylint: disable=broad-exception-caught
-            return [
-                *results,
-                {"kind": "snapshot", "result": "error", "reason": type(error).__name__},
-            ]
+            snapshot_ids = []
+            results.append(suite_driver_cleanup.cleanup_failure("snapshot", error, "unknown"))
         for snapshot_id in snapshot_ids:
             try:
                 results.append({"kind": "snapshot", **self._delete_snapshot(snapshot_id)})
