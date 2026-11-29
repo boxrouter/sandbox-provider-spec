@@ -5809,3 +5809,256 @@ tests:
       equals:
         count: 0
       eventually_ms: 10000
+- id: contract.idempotent_create_after_destroy
+  title: A repeated create after the first sandbox ended returns that sandbox and makes no second one.
+  steps:
+  - op: create
+    in:
+      idempotency_key: after-destroy
+      labels:
+        sps.test.case: idempotent-after-destroy
+    as: first
+  - op: destroy
+    target: first
+  - op: create
+    in:
+      idempotency_key: after-destroy
+      labels:
+        sps.test.case: idempotent-after-destroy
+    as: second
+  - op: bindings.compare
+    in:
+      left: $first.identity
+      right: $second.identity
+    expect:
+      equals:
+        equal: true
+  rules:
+  - provider-api/idempotent-create
+  proves: []
+- id: contract.create_meets_stated_values
+  title: A create that asks every non-boolean resource value its class states, as a router's create does, starts a running sandbox.
+  steps:
+  - op: create.stated_values
+    as: box
+  - op: get
+    target: box
+    expect:
+      equals:
+        state: active
+  rules:
+  - provider-api/create-meets-stated-facts
+  proves: []
+- id: contract.unclaimed_sections_refused
+  title: A create that names a requirement section the class does not claim is refused with unsupported, and an access its previews claim does not list the same way.
+  steps:
+  - op: create.unclaimed_sections
+  rules:
+  - provider-api/unmet-request-refused
+  proves: []
+- id: contract.unclaimed_operations_refused
+  title: An operation the class does not claim answers unsupported.
+  steps:
+  - op: create
+    as: box
+  - op: native.unclaimed_ops
+    target: box
+  rules:
+  - provider-api/unclaimed-operations
+  proves: []
+- id: contract.user_selection_unclaimed
+  title: A class that does not claim a user_selection knob answers unsupported to a request that names a user on that operation.
+  steps:
+  - op: create
+    as: box
+  - op: user.unclaimed
+    target: box
+  rules:
+  - provider-api/user-selection-unclaimed
+  proves: []
+- id: contract.destroy_consistent
+  title: A destroy that reports acceptance ends the sandbox, and a refused destroy leaves it serving.
+  steps:
+  - op: create
+    as: box
+  - op: process.start
+    target: box
+    in:
+      bash_script: sleep 600
+    as: asleep
+  - op: destroy.consistent
+    target: box
+  rules:
+  - provider-api/destroy-state-honest
+  - provider-api/destroy-on-acceptance
+  proves: []
+- id: contract.labels_max
+  title: A create with the full 32 labels is accepted, and get returns exactly those 32.
+  steps:
+  - op: create
+    in:
+      labels:
+        sps.l00: a0
+        sps.l01: a1
+        sps.l02: a2
+        sps.l03: a3
+        sps.l04: a4
+        sps.l05: a5
+        sps.l06: a6
+        sps.l07: a7
+        sps.l08: a8
+        sps.l09: a9
+        sps.l10: a10
+        sps.l11: a11
+        sps.l12: a12
+        sps.l13: a13
+        sps.l14: a14
+        sps.l15: a15
+        sps.l16: a16
+        sps.l17: a17
+        sps.l18: a18
+        sps.l19: a19
+        sps.l20: a20
+        sps.l21: a21
+        sps.l22: a22
+        sps.l23: a23
+        sps.l24: a24
+        sps.l25: a25
+        sps.l26: a26
+        sps.l27: a27
+        sps.l28: a28
+        sps.l29: a29
+        sps.l30: a30
+        sps.l31: a31
+    as: box
+  - op: get
+    target: box
+    expect:
+      equals:
+        labels:
+          sps.l00: a0
+          sps.l01: a1
+          sps.l02: a2
+          sps.l03: a3
+          sps.l04: a4
+          sps.l05: a5
+          sps.l06: a6
+          sps.l07: a7
+          sps.l08: a8
+          sps.l09: a9
+          sps.l10: a10
+          sps.l11: a11
+          sps.l12: a12
+          sps.l13: a13
+          sps.l14: a14
+          sps.l15: a15
+          sps.l16: a16
+          sps.l17: a17
+          sps.l18: a18
+          sps.l19: a19
+          sps.l20: a20
+          sps.l21: a21
+          sps.l22: a22
+          sps.l23: a23
+          sps.l24: a24
+          sps.l25: a25
+          sps.l26: a26
+          sps.l27: a27
+          sps.l28: a28
+          sps.l29: a29
+          sps.l30: a30
+          sps.l31: a31
+  rules:
+  - provider-api/labels-limit
+  - provider-api/list-labels-exact
+  proves: []
+- id: contract.argv_element_limit
+  title: An argv element of 32000 bytes reaches the program unchanged.
+  steps:
+  - op: create
+    as: box
+  - op: run.long_arg
+    target: box
+    expect:
+      equals:
+        matched: true
+  rules:
+  - provider-api/argv-element-limit
+  proves: []
+- id: contract.environment_limit
+  title: An environment of nearly 65536 bytes reaches the sandbox.
+  steps:
+  - op: create.large_environment
+    as: box
+    expect:
+      equals:
+        env_bytes: 65000
+  rules:
+  - provider-api/environment-limit
+  proves: []
+- id: contract.run_output_limit
+  title: Output beyond output_limit_bytes is a truncated result, never the caller's fault.
+  steps:
+  - op: create
+    as: box
+  - op: run.over_limit
+    target: box
+    expect:
+      equals:
+        truncated: true
+  rules:
+  - provider-api/output-over-limit
+  proves: []
+- id: contract.output_utf8
+  title: Run output and paged process output are the UTF-8 decoding of the bytes written, whole characters across pages.
+  steps:
+  - op: create
+    as: box
+  - op: run.utf8_output
+    target: box
+    expect:
+      equals:
+        matched: true
+  - op: process.start
+    target: box
+    in:
+      bash_script: printf '€%.0s' {1..21000}
+    as: proc
+  - op: process.output_utf8
+    target: proc
+    expect:
+      equals:
+        matched: true
+  rules:
+  - provider-api/run-text-utf8
+  - provider-api/process-output-utf8
+  proves: []
+- id: contract.files_write_directory
+  title: A files.write on a path that is a directory answers invalid_request.
+  steps:
+  - op: create
+    as: box
+  - op: files.write_directory
+    target: box
+    expect:
+      equals:
+        refused: true
+  rules:
+  - provider-api/files-directory-invalid
+  proves: []
+- id: contract.cost_priced_from_discovery
+  title: Every calculated cost line names an item and unit discovery prices, at that price.
+  steps:
+  - op: create
+    as: box
+  - op: run
+    target: box
+    in:
+      bash_script: printf done
+  - op: destroy
+    target: box
+  - op: cost.lines_priced
+    target: box
+  rules:
+  - provider-api/cost-priced-from-discovery
+  proves: []
