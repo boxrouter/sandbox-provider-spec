@@ -484,9 +484,10 @@ class ExampleCloud:
         source = None
         if image_id is not None:
             source = self._image_row(str(image_id))
-            if "cpu" not in spec:
+            # A built image has no size of its own (0): the machine takes the call's, or the default.
+            if "cpu" not in spec and source["cpu"]:
                 cpu = float(source["cpu"])
-            if "memory_mb" not in spec:
+            if "memory_mb" not in spec and source["memory_mb"]:
                 memory_mb = int(source["memory_mb"])
         if cpu <= 0:
             raise ApiError(400, "invalid_request", "cpu must be positive")
@@ -509,18 +510,25 @@ class ExampleCloud:
         command = ["sleep", str(int(ttl))] if ttl is not None else ["sleep", "infinity"]
         base_image = self.image_id
         environment = dict(env)
-        if source is not None:
-            # A machine made from an image starts from the image's files, not from its
+        entrypoint: list[str] | None = None
+        if source is not None and source["machine_id"]:
+            # A machine made from a saved machine starts from the image's files, not from its
             # configuration: the source machine's environment and labels came along in the
             # image, and Docker can only overwrite them, so they are blanked here.
             base_image = source["docker_id"]
             inherited = self._inherited(base_image)
             labels = {**{key: "" for key in inherited["labels"]}, **labels}
             environment = {**{name: "" for name in inherited["env"]}, **env}
+        elif source is not None:
+            # A built image keeps the settings it was built with (its environment, directory and
+            # user). Its own entrypoint never runs: the machine's process is always `sleep`.
+            base_image = source["docker_id"]
+            entrypoint = []
         try:
             native = self.client.containers.create(
                 base_image,
                 command,
+                entrypoint=entrypoint,
                 name=f"ec-{machine_id}",
                 environment=environment,
                 labels=labels,
@@ -576,16 +584,80 @@ class ExampleCloud:
 
     @staticmethod
     def _describe_image(row: sqlite3.Row) -> dict[str, Any]:
+        built = not row["machine_id"]  # a built image was made from a registry image, not a machine
         return {
             "image_id": row["image_id"],
-            "machine_id": row["machine_id"],
+            "machine_id": None if built else row["machine_id"],
             "status": "ready",
             "created": row["created"],
-            "cpu": row["cpu"],
-            "memory_mb": row["memory_mb"],
+            "cpu": None if built else row["cpu"],
+            "memory_mb": None if built else row["memory_mb"],
             "size_bytes": row["size_bytes"],
             "tags": json.loads(row["tags_json"]),
         }
+
+    def build_image(self, spec: dict[str, Any]) -> dict[str, Any]:
+        """Make an image from a registry image named by digest (`pull`), with the environment,
+        directory and user that the call gives: Example Cloud never reads them from the image. The
+        image is ready when this returns and fits a machine of any size."""
+        ref = spec.get("pull")
+        if not isinstance(ref, str) or "@sha256:" not in ref:
+            raise ApiError(400, "invalid_request", "pull must name a registry image by digest")
+        env = spec.get("env") or {}
+        if not isinstance(env, dict) or not all(
+            isinstance(k, str) and isinstance(v, str) for k, v in env.items()
+        ):
+            raise ApiError(400, "invalid_request", "env must map strings to strings")
+        directory, user = spec.get("dir"), spec.get("user")
+        if not all(value is None or isinstance(value, str) for value in (directory, user)):
+            raise ApiError(400, "invalid_request", "dir and user must be strings")
+        tags = spec.get("tags") or {}
+        image_id = "i-" + uuid.uuid4().hex[:16]
+        labels = {IMAGE_LABEL: "1", "example.owner": self.owner, "example.image_id": image_id}
+        try:
+            # An image already pulled is used as it is: its digest fixes what it holds.
+            try:
+                pulled = self.client.images.get(ref)
+            except ImageNotFound:
+                pulled = self.client.images.pull(ref)
+            # A container that never starts carries the settings into `docker commit`.
+            holder = self.client.containers.create(pulled.id, ["true"], labels=labels)
+            try:
+                holder.commit(
+                    repository=IMAGE_REPOSITORY,
+                    tag=image_id,
+                    conf={
+                        "Labels": labels,
+                        "Env": [f"{key}={value}" for key, value in env.items()],
+                        "WorkingDir": directory or "",
+                        "User": user or "",
+                    },
+                )
+            finally:
+                holder.remove(force=True)
+            image = self.client.images.get(f"{IMAGE_REPOSITORY}:{image_id}")
+        except (ImageNotFound, NotFound):
+            raise ApiError(400, "invalid_request", f"cannot pull {ref}") from None
+        except APIError as exc:
+            if exc.status_code is not None and 400 <= exc.status_code < 500:
+                raise ApiError(400, "invalid_request", f"cannot pull {ref}") from None
+            raise ApiError(502, "provider_error", f"could not build the image: {exc}") from exc
+        with self._connect() as con:
+            con.execute(
+                "INSERT INTO images VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0)",
+                (
+                    image_id,
+                    self.owner,
+                    "",
+                    image.id,
+                    0,
+                    0,
+                    int(image.attrs["Size"]),
+                    json.dumps(tags, sort_keys=True),
+                    _now(),
+                ),
+            )
+        return self._describe_image(self._image_row(image_id))
 
     def create_image(self, machine_id: str, spec: dict[str, Any]) -> dict[str, Any]:
         """Save a machine's filesystem as an image with `docker commit`. The image is ready when
@@ -703,7 +775,7 @@ class ExampleCloud:
         if row is None:
             raise ApiError(404, "not_found", f"unknown image {image_id}")
         return {
-            "machine_id": row["machine_id"],
+            "machine_id": row["machine_id"] or None,
             "records": [
                 {"size_bytes": row["size_bytes"], "from": row["created"], "until": row["deleted"]}
             ],
@@ -771,7 +843,7 @@ class ExampleCloud:
                 native.id,
                 ["python3", "-c", _SUPERVISOR, spec],
                 environment=env,
-                workdir=cwd or "/",
+                workdir=cwd,
                 stdin=False,
                 tty=False,
             )["Id"]
@@ -940,7 +1012,7 @@ class ExampleCloud:
                 native.id,
                 cmd,
                 environment=env,
-                workdir=cwd or "/",
+                workdir=cwd,
                 stdin=False,
                 tty=False,
             )["Id"]
@@ -1082,7 +1154,7 @@ class ExampleCloud:
                 native.id,
                 argv,
                 environment={**env, "TERM": term},
-                workdir=cwd or "/",
+                workdir=cwd,
                 stdin=True,
                 tty=True,
             )["Id"]

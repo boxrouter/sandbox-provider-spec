@@ -33,6 +33,12 @@ COST_FINAL_WITHIN_S = 60  # Example Cloud's usage record closes when the machine
 # Tags are readable only as list filters: enough to find a replayed key or filter by label.
 TAG_IDEM, TAG_BODY, TAG_LABEL = "sps.idem", "sps.body", "l."  # label "k" is tag "l.k"
 TAG_LABELS = "sps.labels"  # an image's labels as JSON: image tags cannot hold every label key
+# A prepared image (section 19) is an Example Cloud image built from a registry image; this tag
+# tells it apart from a snapshot, which is an Example Cloud image saved from a machine.
+TAG_KIND, KIND_PREPARED = "sps.kind", "prepared"
+IMAGE_OPERATIONS = ("image.prepare", "image.get", "image.list", "image.delete")
+# Prepared images come from a public OCI image at a digest, and a sandbox boots the result.
+CUSTOM_IMAGES = {"source": "oci", "prepared": True}
 SNAPSHOTS = {"keeps": "files_only", "original_after": "continues", "deletable": True}
 LIMITS = Limits(
     file_bytes=5368709120,
@@ -43,6 +49,9 @@ LIMITS = Limits(
     process_retention_seconds=600,
     list_limit=LIST_LIMIT,
     cost_final_within_seconds=COST_FINAL_WITHIN_S,
+    # Example Cloud takes no build context (it builds no Dockerfile), but every class that
+    # prepares images states the bound, at least 512 MiB.
+    image_context_bytes=512 * 1024 * 1024,
 )
 
 
@@ -69,7 +78,7 @@ def build_discovery(provider_id: str, provider_name: str) -> Discovery:
             "at_end": ["destroyed"],
             "counts_paused_time": False,
         },
-        operations=("files.list", "files.mkdir", "files.remove", "files.exists"),
+        operations=("files.list", "files.mkdir", "files.remove", "files.exists", *IMAGE_OPERATIONS),
         images=(Image(IMAGE, True, "Debian slim with bash and python3"),),
         prices=(
             # Published list prices, as data. The adapter never multiplies them: `cost` reports
@@ -80,10 +89,14 @@ def build_discovery(provider_id: str, provider_name: str) -> Discovery:
         ),
         # A snapshot is `docker commit` of the machine's container without pausing it, so the
         # machine keeps running (`continues`); Example Cloud can delete its images.
-        gates={"snapshots": [SNAPSHOTS], "terminal": [{"reattach": False}]},
+        gates={
+            "snapshots": [SNAPSHOTS],
+            "terminal": [{"reattach": False}],
+            "custom_images": [CUSTOM_IMAGES],
+        },
     )
     return Discovery(
-        spec_version="1.1",
+        spec_version="1.2",
         provider=ProviderInfo(provider_id, provider_name, "https://docs.example.test"),
         limits=LIMITS,
         classes=(klass,),

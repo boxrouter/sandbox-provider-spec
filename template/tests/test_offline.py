@@ -25,7 +25,13 @@ import pytest
 import websockets.exceptions
 from sandbox_provider_spec.v1 import (
     CreateRequest,
+    DockerfileSource,
+    ImageConfig,
+    ImageRequest,
+    OciSource,
+    PrivateOciSource,
     ProcessStartRequest,
+    RegistryCredentials,
     RunRequest,
     SnapshotRequest,
     SpsError,
@@ -68,6 +74,7 @@ class FakeCloud:
         self.resizes: list[tuple[str, dict[str, Any]]] = []
         self.posts = 0
         self.image_posts: list[dict[str, Any]] = []
+        self.builds: list[dict[str, Any]] = []
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         if not request.headers.get("x-api-key"):
@@ -141,7 +148,26 @@ class FakeCloud:
         self.images[image["image_id"]] = image
         return self._json(201, self._image(image))
 
+    def _build(self, request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        self.builds.append(body)
+        image = {
+            "image_id": "i-" + uuid.uuid4().hex[:8],
+            "machine_id": None,
+            "status": "ready",
+            "created": self._now(),
+            "cpu": None,
+            "memory_mb": None,
+            "size_bytes": 3 << 20,
+            "tags": dict(body.get("tags") or {}),
+            "deleted": None,
+        }
+        self.images[image["image_id"]] = image
+        return self._json(201, self._image(image))
+
     def _images(self, request: httpx.Request, segments: list[str]) -> httpx.Response:
+        if len(segments) == 1 and request.method == "POST":
+            return self._build(request)
         if len(segments) == 1:
             wanted = [tag.split(":", 1) for tag in request.url.params.get_list("tag")]
             machine = request.url.params.get("machine")
@@ -437,7 +463,7 @@ def call(provider: ExampleProvider, method: str, *args: Any, **kwargs: Any) -> A
 def test_manifest_loaded() -> None:
     provider = make_provider(FakeCloud())
     assert provider.provider_id == "example"
-    assert provider.spec_version == "1.1"
+    assert provider.spec_version == "1.2"
     assert provider.api_domains == ("api.example.test",)
     assert [f.name for f in provider.credential_fields] == ["api_key", "endpoint"]
 
@@ -803,18 +829,9 @@ def _write(provider: ExampleProvider, box_id: str, path: str, data: bytes) -> No
 
 def test_discovery_claims_all_four_directory_operations() -> None:
     doc = call(make_provider(FakeCloud()), "discovery")
-    assert tuple(doc.classes[0].operations) == (
-        "files.list",
-        "files.mkdir",
-        "files.remove",
-        "files.exists",
-    )
-    assert to_json(doc)["classes"][0]["operations"] == [
-        "files.list",
-        "files.mkdir",
-        "files.remove",
-        "files.exists",
-    ]
+    directory = ("files.list", "files.mkdir", "files.remove", "files.exists")
+    assert tuple(doc.classes[0].operations)[:4] == directory
+    assert to_json(doc)["classes"][0]["operations"][:4] == list(directory)
 
 
 def test_files_list_types_sizes_and_order() -> None:
@@ -1120,3 +1137,120 @@ def test_terminal_open_of_an_unknown_machine_is_not_found() -> None:
     with pytest.raises(SpsError) as error:
         call(provider, "terminal_open", "m-none", TerminalRequest())
     assert error.value.code == "not_found"
+
+
+# -- prepared images (section 19, required on every Linux class from SPS 1.2) ----------------------
+
+DIGEST = "sha256:" + "a" * 64
+OCI = OciSource(
+    f"registry.example.test/team/tool:3@{DIGEST}",
+    DIGEST,
+    ImageConfig(env={"PATH": "/usr/bin:/bin", "MODE": "x"}, workdir="/srv", user="1000"),
+)
+
+
+def prepare(provider: ExampleProvider, key: str = "image-0001", **labels: str) -> Any:
+    return call(provider, "image_prepare", ImageRequest(OCI, labels=labels), idempotency_key=key)
+
+
+def test_discovery_offers_prepared_images_on_its_linux_class() -> None:
+    data = to_json(call(make_provider(FakeCloud()), "discovery"))
+    assert data["spec_version"] == "1.2"
+    klass = data["classes"][0]
+    assert {"image.prepare", "image.get", "image.list", "image.delete"} <= set(klass["operations"])
+    assert klass["gates"]["custom_images"] == [{"source": "oci", "prepared": True}]
+    assert data["limits"]["image_context_bytes"] >= 512 * 1024 * 1024
+    assert "image.cost" not in klass["operations"]  # Example Cloud does not charge for images
+
+
+def test_image_prepare_pulls_at_the_digest_with_the_callers_settings() -> None:
+    cloud = FakeCloud()
+    provider = make_provider(cloud)
+    image = prepare(provider, team="x", **{"k/slash": "v"})
+    sent = cloud.builds[0]
+    # The tag in the reference names nothing once the digest does; the settings are the caller's.
+    assert sent["pull"] == f"registry.example.test/team/tool@{DIGEST}"
+    assert (sent["env"], sent["dir"], sent["user"]) == (
+        {"PATH": "/usr/bin:/bin", "MODE": "x"},
+        "/srv",
+        "1000",
+    )
+    assert (image.state, image.resources, image.stored_bytes) == ("ready", None, 3 << 20)
+    assert image.labels == {"team": "x", "k/slash": "v"}
+    assert call(provider, "image_get", image.id) == image
+
+
+def test_image_prepare_is_idempotent_and_refuses_another_request_with_the_key() -> None:
+    cloud = FakeCloud()
+    provider = make_provider(cloud)
+    first = prepare(provider, a="1")
+    assert prepare(provider, a="1") == first and len(cloud.builds) == 1
+    with pytest.raises(SpsError) as error:
+        prepare(provider, a="2")
+    assert error.value.code == "conflict"
+
+
+def test_images_and_snapshots_stay_apart() -> None:
+    provider = make_provider(FakeCloud())
+    box = call(provider, "create", CreateRequest(), idempotency_key="key-0040")
+    snap = snapshot_of(provider, box.id, key="snap-0040", team="x")
+    image = prepare(provider, key="image-0040", team="x")
+    assert [i.id for i in call(provider, "image_list", labels={"team": "x"}).images] == [image.id]
+    assert [s.id for s in call(provider, "snapshot_list", labels={"team": "x"}).snapshots] == [
+        snap.id
+    ]
+    for method, other in (("image_get", snap.id), ("snapshot_get", image.id)):
+        with pytest.raises(SpsError) as error:
+            call(provider, method, other)
+        assert error.value.code == "not_found"
+
+
+def test_a_create_starts_from_a_prepared_image_until_it_is_deleted() -> None:
+    cloud = FakeCloud()
+    provider = make_provider(cloud)
+    image = prepare(provider)
+    artifact = {"provider_artifact": image.id, "provider": "example"}
+    box = call(
+        provider,
+        "create",
+        CreateRequest(
+            image=artifact, requirements={"custom_images": {"source": "oci", "prepared": True}}
+        ),
+        idempotency_key="key-0041",
+    )
+    assert cloud.created_from[-1] == image.id and box.image == image.id
+    assert call(provider, "image_delete", image.id).state == "deleted"
+    assert call(provider, "image_delete", image.id).state == "deleted"  # a repeat succeeds
+    for method, args in (("image_get", (image.id,)), ("image_delete", ("i-none",))):
+        with pytest.raises(SpsError) as error:
+            call(provider, method, *args)
+        assert error.value.code == "not_found"
+    with pytest.raises(SpsError) as error:
+        call(provider, "create", CreateRequest(image=artifact), idempotency_key="key-0042")
+    assert error.value.code == "not_found"
+
+
+def test_image_prepare_refuses_what_example_cloud_cannot_build() -> None:
+    provider = make_provider(FakeCloud())
+    private = PrivateOciSource(OCI.oci, DIGEST, OCI.config, RegistryCredentials("u", "p"))
+
+    async def context() -> Any:
+        yield b"tar"
+
+    cases = [
+        (ImageRequest(DockerfileSource("FROM scratch")), None, "unsupported"),
+        (ImageRequest(private), None, "unsupported"),
+        (ImageRequest(OCI), context(), "invalid_request"),  # a context goes only with a Dockerfile
+    ]
+    for request, stream, code in cases:
+        with pytest.raises(SpsError) as error:
+            call(provider, "image_prepare", request, context=stream, idempotency_key="image-0050")
+        assert error.value.code == code, request
+    with pytest.raises(SpsError) as error:
+        call(
+            provider,
+            "create",
+            CreateRequest(requirements={"custom_images": {"prepared": False}}),
+            idempotency_key="key-0051",
+        )
+    assert error.value.code == "unsupported"
