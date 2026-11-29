@@ -8,6 +8,8 @@ export default {
   output: {
     path: process.env.OUTPUT_DIR ?? "src/generated",
     clean: false,
+    // Every string word list is generated open, because the client passes a later minor's words through.
+    postProcess: [{ command: "node", args: ["scripts/open-unions.mjs", "{{path}}"] }],
     indexFile: false,
     fileName: { name: "openapi", suffix: null },
     // The package's own files carry an SPDX header in their first lines.

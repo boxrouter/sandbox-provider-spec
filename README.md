@@ -102,7 +102,13 @@ asyncio.run(main())
 
 To try it without a provider account, serve the template over its stand-in cloud as the guide's [Get Started](docs/implement.md#get-started) shows, set `SPS_BASE_URL` to the served URL and `SPS_TOKEN` to the template's `sps1.` token, and run the file.
 
-From TypeScript, use [`clients/typescript/`](clients/typescript/): `SpsClient` takes the same base URL and token, has no runtime dependency, and its types are generated from `openapi.yaml`.
+From TypeScript, install [`@boxrouter/sandbox-provider-spec-client`](https://www.npmjs.com/package/@boxrouter/sandbox-provider-spec-client) (alpha):
+
+```sh
+npm install @boxrouter/sandbox-provider-spec-client
+```
+
+Its `SpsClient` takes the same base URL and token, has no runtime dependency, and its types are generated from `openapi.yaml`. It passes a later minor's words through, with every word list typed open; [its README](clients/typescript/README.md#words-from-a-later-minor) says what your code leaves out. The source is [`clients/typescript/`](clients/typescript/).
 
 ## What is in this repository
 

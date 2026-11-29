@@ -48,12 +48,12 @@ export type Port = number;
 /**
  * What is charged: CPU, memory, disk, GPUs, a whole fixed-size machine, each sandbox created, traffic out of the sandbox, stored snapshots, persistent volumes, each start or resume, API requests, or a recurring fee for an enabled feature.
  */
-export type PriceItem = 'cpu' | 'memory' | 'disk' | 'gpu' | 'machine' | 'create' | 'egress' | 'snapshot' | 'volume' | 'start' | 'request' | 'feature';
+export type PriceItem = 'cpu' | 'memory' | 'disk' | 'gpu' | 'machine' | 'create' | 'egress' | 'snapshot' | 'volume' | 'start' | 'request' | 'feature' | (string & {});
 
 /**
  * The unit as the provider states it. A month is 730 hours. `each` is one item, once; `month` is one item per month (a recurring fee, for example the `feature` item). GiB is 2^30 bytes and GB is 10^9 bytes; a provider that says "GB" but bills binary gigabytes writes `gib`. A `core` is a physical core.
  */
-export type PriceUnit = 'vcpu_second' | 'vcpu_hour' | 'vcpu_month' | 'core_second' | 'core_hour' | 'gib_second' | 'gib_hour' | 'gib_month' | 'gb_second' | 'gb_hour' | 'gb_month' | 'gpu_second' | 'gpu_hour' | 'machine_second' | 'machine_hour' | 'gib' | 'gb' | 'each' | 'month';
+export type PriceUnit = 'vcpu_second' | 'vcpu_hour' | 'vcpu_month' | 'core_second' | 'core_hour' | 'gib_second' | 'gib_hour' | 'gib_month' | 'gb_second' | 'gb_hour' | 'gb_month' | 'gpu_second' | 'gpu_hour' | 'machine_second' | 'machine_hour' | 'gib' | 'gb' | 'each' | 'month' | (string & {});
 
 /**
  * The body `{}`.
@@ -66,7 +66,7 @@ export type Error = {
     /**
      * Authoritative; the HTTP status only mirrors it. `x-sps-errors` under `components` gives each code's status and fault.
      */
-    code: 'invalid_request' | 'unauthenticated' | 'forbidden' | 'not_found' | 'conflict' | 'too_large' | 'unsupported' | 'quota_exceeded' | 'rate_limited' | 'unavailable' | 'timeout' | 'provider_error';
+    code: 'invalid_request' | 'unauthenticated' | 'forbidden' | 'not_found' | 'conflict' | 'too_large' | 'unsupported' | 'quota_exceeded' | 'rate_limited' | 'unavailable' | 'timeout' | 'provider_error' | (string & {});
     /**
      * For people. It holds no credential and no response body from another system.
      */
@@ -74,7 +74,7 @@ export type Error = {
     /**
      * `failed`: the operation had no effect. `unknown`: it may have taken effect. Caller-fault codes have outcome `failed`, except `invalid_request` for a streamed file upload whose body size differs from its declared size; some or all bytes may have been written.
      */
-    outcome: 'failed' | 'unknown';
+    outcome: 'failed' | 'unknown' | (string & {});
     /**
      * Set when retrying later can work; the same value goes in a `Retry-After` header.
      */
@@ -123,7 +123,7 @@ export type Price = unknown & {
     /**
      * What is measured: the reserved capacity, the actual use, the larger of the two, a fixed machine size, or a count of events.
      */
-    basis: 'allocated' | 'used' | 'max_allocated_used' | 'fixed' | 'count';
+    basis: 'allocated' | 'used' | 'max_allocated_used' | 'fixed' | 'count' | (string & {});
     /**
      * The item is included in the price of something else, or free. Requires `price_usd` `"0"`.
      */
@@ -131,7 +131,7 @@ export type Price = unknown & {
     /**
      * The sandbox states in which a time-based item accrues. When absent, the item accrues while running and other states are unknown.
      */
-    states?: Array<'running' | 'paused' | 'stopped'>;
+    states?: Array<'running' | 'paused' | 'stopped' | (string & {})>;
     /**
      * Time is billed in whole increments of this many seconds, rounded up.
      */
@@ -149,8 +149,8 @@ export type Price = unknown & {
      */
     allowance?: {
         quantity: Decimal;
-        period: 'month' | 'sandbox';
-        scope: 'account' | 'sandbox';
+        period: 'month' | 'sandbox' | (string & {});
+        scope: 'account' | 'sandbox' | (string & {});
     };
     /**
      * Only for this size (item `machine`).
@@ -168,11 +168,11 @@ export type Price = unknown & {
      * Only for this named variant of the class, such as `preemptible`.
      */
     variant?: string;
-    [key: string]: unknown | PriceItem | Decimal | PriceUnit | 'allocated' | 'used' | 'max_allocated_used' | 'fixed' | 'count' | boolean | Array<'running' | 'paused' | 'stopped'> | number | {
+    [key: string]: unknown | PriceItem | Decimal | PriceUnit | 'allocated' | 'used' | 'max_allocated_used' | 'fixed' | 'count' | boolean | Array<'running' | 'paused' | 'stopped' | (string & {})> | number | {
         quantity: Decimal;
-        period: 'month' | 'sandbox';
-        scope: 'account' | 'sandbox';
-    } | Size | string | undefined;
+        period: 'month' | 'sandbox' | (string & {});
+        scope: 'account' | 'sandbox' | (string & {});
+    } | Size | string | undefined | (string & {});
 };
 
 /**
@@ -298,7 +298,7 @@ export type SandboxClass = {
     /**
      * Who ends a sandbox in this class when its lifetime runs out. `provider` (the default) means the provider does, and the rule `provider-api/lifetime-enforced` applies. `router` means the caller, the router, ends it through its lease and sweeper; the provider still honours `destroy`, and the tester does not check the lifetime timer.
      */
-    lifetime_enforced_by?: 'provider' | 'router';
+    lifetime_enforced_by?: 'provider' | 'router' | (string & {});
     /**
      * True means that a command (`run`, `process.start`) and a session transition (`pause`, `resume`, `stop`) on one sandbox of this class must not overlap: the caller records a command's outcome before it sends the next transition, and a transition's before the next command. False (the default) means the provider serves them concurrently. The provider is not asked to refuse an overlap.
      */
@@ -326,23 +326,23 @@ export type SandboxClass = {
     /**
      * What a prepared image of this class is tied to: a size (`cpu_min`, `memory_min_mib`, `disk_min_mib`), a `region` or a `kernel`. Present only when `operations` lists `image.prepare`; absent or empty means that the image fits any size. A `PreparedImage.resources` object holds exactly these fields and no other.
      */
-    image_binds?: Array<'cpu_min' | 'memory_min_mib' | 'disk_min_mib' | 'region' | 'kernel'>;
+    image_binds?: Array<'cpu_min' | 'memory_min_mib' | 'disk_min_mib' | 'region' | 'kernel' | (string & {})>;
     /**
      * Who keeps the labels of a prepared image. `provider` (the default) means the provider does, and the rules `provider-api/image-prepare` and `provider-api/image-list` apply. `router` means the provider has nowhere to store them: it accepts `labels` on `image.prepare`, returns `{}` from `image.get` and `image.list`, ignores a `label` filter, and the caller, the router, keeps the labels itself. It means something only when `operations` lists `image.prepare`.
      */
-    image_labels_kept_by?: 'provider' | 'router';
+    image_labels_kept_by?: 'provider' | 'router' | (string & {});
     /**
      * Who keeps the labels of a snapshot, as `image_labels_kept_by` does for images. With `router` the provider also answers `snapshot.list` only for a given `sandbox_id`. It means something only when the class claims `snapshots`.
      */
-    snapshot_labels_kept_by?: 'provider' | 'router';
+    snapshot_labels_kept_by?: 'provider' | 'router' | (string & {});
     /**
      * Whether the class's provider reports what a snapshot costs. `offered` (the default) means `snapshot.cost` answers and the rule `provider-api/snapshot-cost` applies. `unavailable` means the provider has no record from which to state a snapshot's cost, answers `snapshot.cost` with `unsupported`, and still offers `cost` for sandboxes. It means something only when the class claims `snapshots`.
      */
-    snapshot_cost?: 'offered' | 'unavailable';
+    snapshot_cost?: 'offered' | 'unavailable' | (string & {});
     /**
      * Whether `image.delete` is accepted while a sandbox made from the image exists. `accepted` (the default) applies the rule `provider-api/image-delete`. `conflict` means the provider cannot remove an image that a sandbox still runs from: it answers `conflict` until those sandboxes have ended, and the delete is then accepted. It means something only when `operations` lists `image.prepare`.
      */
-    image_delete_in_use?: 'accepted' | 'conflict';
+    image_delete_in_use?: 'accepted' | 'conflict' | (string & {});
 };
 
 /**
@@ -406,7 +406,7 @@ export type CreateRequest = unknown & {
     /**
      * The state the lifetime ends in. `paused` needs the `pause_resume` section.
      */
-    at_end?: 'destroyed' | 'paused';
+    at_end?: 'destroyed' | 'paused' | (string & {});
     /**
      * Environment variables for every command and process in the sandbox.
      */
@@ -467,7 +467,7 @@ export type ProviderTime = {
     /**
      * What the time is.
      */
-    kind: 'created' | 'started' | 'ready' | 'paused' | 'resumed' | 'stopped' | 'ended' | 'deadline' | 'billed_start' | 'billed_end' | 'requested' | 'stop_requested' | 'updated' | 'checkpointed';
+    kind: 'created' | 'started' | 'ready' | 'paused' | 'resumed' | 'stopped' | 'ended' | 'deadline' | 'billed_start' | 'billed_end' | 'requested' | 'stop_requested' | 'updated' | 'checkpointed' | (string & {});
     at: Timestamp;
     /**
      * The provider's own name for the field that held the time.
@@ -490,7 +490,7 @@ export type Sandbox = {
     /**
      * The SPS sandbox states.
      */
-    state: 'running' | 'paused' | 'stopped' | 'destroyed';
+    state: 'running' | 'paused' | 'stopped' | 'destroyed' | (string & {});
     size: SandboxSize;
     /**
      * The region it runs in, when the provider knows it.
@@ -509,7 +509,7 @@ export type Sandbox = {
     /**
      * The state the timer ends it in; null with no lifetime.
      */
-    at_end: 'destroyed' | 'paused';
+    at_end: 'destroyed' | 'paused' | (string & {});
     /**
      * Times that the provider's own records state for the sandbox, each under the provider's own field name. A cost read places the provider's bill against them. `get` returns them when the provider keeps any; `list` may omit them. Absent means that the provider reports none.
      */
@@ -532,7 +532,7 @@ export type Cost = unknown & {
     /**
      * `final` means that the figures will not change: a `final` cost has no open line, and has a `total_usd` unless its `source` is `usage`.
      */
-    status: 'accruing' | 'final';
+    status: 'accruing' | 'final' | (string & {});
     /**
      * The sum of the line amounts, in US dollars at the provider's published list price when the usage happened, before any plan, free tier, trial, credit or discount. Null only while the status is `accruing` and nothing is metered yet; `"0"` is a true zero. Always null when `source` is `usage`: the provider states no amount.
      */
@@ -540,7 +540,7 @@ export type Cost = unknown & {
     /**
      * `reported`: the provider's own records state the amounts, at list price. `calculated`: each quantity comes from the provider's own usage records and is multiplied by the provider's published price. A source that states net amounts is turned into list amounts from its quantities and is then `calculated`. `usage`: each line states a quantity and a unit from the provider's own usage records and no amount (`amount_usd` null, `total_usd` null); the consumer prices the quantities. `calculated` stays valid.
      */
-    source: 'reported' | 'calculated' | 'usage';
+    source: 'reported' | 'calculated' | 'usage' | (string & {});
     /**
      * Empty while the status is `accruing` and nothing is metered yet.
      */
@@ -678,7 +678,7 @@ export type AccountCost = {
     /**
      * `final` means that the figures will not change. A window that reaches into the provider's open billing period is `accruing`.
      */
-    status: 'accruing' | 'final';
+    status: 'accruing' | 'final' | (string & {});
     /**
      * The sum of the line amounts, in US dollars at the provider's published list price, before any plan, free tier, trial, credit or discount. Null while the status is `accruing` and nothing is metered yet, and always null when the `source` is `usage`.
      */
@@ -686,7 +686,7 @@ export type AccountCost = {
     /**
      * As for `Cost`.
      */
-    source: 'reported' | 'calculated' | 'usage';
+    source: 'reported' | 'calculated' | 'usage' | (string & {});
     lines: Array<CostLine>;
     /**
      * The time up to which these figures count usage. It may be earlier than the time of the read.
@@ -706,14 +706,14 @@ export type CostBatch = {
 
 export type DestroyResult = {
     sandbox_id: string;
-    state: 'destroying' | 'destroyed';
+    state: 'destroying' | 'destroyed' | (string & {});
 };
 
 export type SnapshotRequest = {
     /**
      * What to capture. Null means the `keeps` of the variant the sandbox was created with; a value that no claimed variant offers is `unsupported`.
      */
-    keeps?: 'files_only' | 'files_and_memory';
+    keeps?: 'files_only' | 'files_and_memory' | (string & {});
     /**
      * The snapshot's labels.
      */
@@ -739,11 +739,11 @@ export type Snapshot = {
     /**
      * `ready`: restorable. `saving`: not yet. `failed`: never will be.
      */
-    state: 'saving' | 'ready' | 'failed';
+    state: 'saving' | 'ready' | 'failed' | (string & {});
     /**
      * What it captured.
      */
-    keeps: 'files_only' | 'files_and_memory';
+    keeps: 'files_only' | 'files_and_memory' | (string & {});
     size: SandboxSize;
     /**
      * The bytes the provider stores for it, when the provider knows.
@@ -770,7 +770,7 @@ export type SnapshotPage = {
 
 export type SnapshotDeleteResult = {
     snapshot_id: string;
-    state: 'deleting' | 'deleted';
+    state: 'deleting' | 'deleted' | (string & {});
 };
 
 /**
@@ -881,7 +881,7 @@ export type PreparedImage = {
     /**
      * `ready`: a sandbox can start from it. `preparing`: not yet. `failed`: never will be.
      */
-    state: 'preparing' | 'ready' | 'failed';
+    state: 'preparing' | 'ready' | 'failed' | (string & {});
     /**
      * Why it failed, when the state is `failed`; null otherwise.
      */
@@ -912,7 +912,7 @@ export type ImagePage = {
 
 export type ImageDeleteResult = {
     id: string;
-    state: 'deleting' | 'deleted';
+    state: 'deleting' | 'deleted' | (string & {});
 };
 
 export type RunRequest = {
@@ -943,7 +943,7 @@ export type RunRequest = {
     /**
      * `text` returns `stdout` and `stderr` as UTF-8 text. `base64` returns the exact bytes of each stream as `stdout_base64` and `stderr_base64`, and leaves `stdout` and `stderr` empty. A class that does not list `run.base64` in `operations` answers `unsupported` to `base64`.
      */
-    output?: 'text' | 'base64';
+    output?: 'text' | 'base64' | (string & {});
 };
 
 export type RunResult = {
@@ -984,7 +984,7 @@ export type RunResult = {
 /**
  * What an entry is: a regular file, a directory, a symbolic link (never followed), or `other` (a FIFO, a socket or a device).
  */
-export type EntryType = 'file' | 'directory' | 'symlink' | 'other';
+export type EntryType = 'file' | 'directory' | 'symlink' | 'other' | (string & {});
 
 export type DirectoryEntry = {
     /**
@@ -1066,7 +1066,7 @@ export type Process = {
 };
 
 export type OutputChunk = {
-    stream: 'stdout' | 'stderr';
+    stream: 'stdout' | 'stderr' | (string & {});
     data: string;
 };
 
@@ -1094,7 +1094,7 @@ export type OutputPage = unknown & {
     /**
      * Whether the process has exited.
      */
-    state: 'running' | 'exited';
+    state: 'running' | 'exited' | (string & {});
     /**
      * Set exactly when `state` is `exited`; 128 + N for signal N.
      */
@@ -1103,7 +1103,7 @@ export type OutputPage = unknown & {
 
 export type FileLinkRequest = {
     path: FilePath;
-    operation: 'read' | 'write';
+    operation: 'read' | 'write' | (string & {});
     /**
      * How long the link works.
      */
@@ -1159,7 +1159,7 @@ export type PreviewRequest = {
     /**
      * `public`: anyone with the URL reaches the port. `private`: the request must carry the link's credential.
      */
-    access?: 'public' | 'private';
+    access?: 'public' | 'private' | (string & {});
     /**
      * The link stops working this many seconds after it is made. Null or absent: the provider's own lifetime.
      */
@@ -1188,11 +1188,11 @@ export type PreviewLink = {
     /**
      * What the link is. Absent means `public`.
      */
-    access?: 'public' | 'private';
+    access?: 'public' | 'private' | (string & {});
     /**
      * Where a private link's credential travels: `link` inside the URL, `header` in `headers`. Null for a public link and when absent.
      */
-    credential?: 'link' | 'header';
+    credential?: 'link' | 'header' | (string & {});
 };
 
 export type LabelsUpdateRequest = {
@@ -1219,7 +1219,7 @@ export type TcpLink = {
 export type TerminalId = string;
 
 export type NetworkUpdateRequest = {
-    policy: 'deny_all' | 'allowlist' | 'denylist' | 'open';
+    policy: 'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {});
     /**
      * The entries of an `allowlist`: host names, IPv4 addresses and ranges (`vocabulary.md`, `network_lockdown`). Required and nonempty for an `allowlist`.
      */
@@ -1284,12 +1284,12 @@ export type TerminalLink = {
 
 export type DeclarationResources = {
     kernel?: DeclarationKernel;
-    kernel_features?: 'unknown' | Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter'>;
-    outbound_traffic?: 'unknown' | Array<'http' | 'any_tcp' | 'udp'>;
-    outbound_ip_families?: 'unknown' | Array<'ipv4' | 'ipv6'>;
-    ipv4_destination_reach?: 'native' | 'nat64' | 'none' | 'unknown';
-    guest_reserved_tcp_ports?: 'unknown' | Array<number>;
-    files_write_executable_effect?: 'preserved' | 'may_clear' | 'unverified';
+    kernel_features?: 'unknown' | Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter' | (string & {})> | (string & {});
+    outbound_traffic?: 'unknown' | Array<'http' | 'any_tcp' | 'udp' | (string & {})> | (string & {});
+    outbound_ip_families?: 'unknown' | Array<'ipv4' | 'ipv6' | (string & {})> | (string & {});
+    ipv4_destination_reach?: 'native' | 'nat64' | 'none' | 'unknown' | (string & {});
+    guest_reserved_tcp_ports?: 'unknown' | Array<number> | (string & {});
+    files_write_executable_effect?: 'preserved' | 'may_clear' | 'unverified' | (string & {});
     file_stream_max_bytes?: {
         read?: DeclarationBytesOrUnknown;
         write?: DeclarationBytesOrUnknown;
@@ -1297,8 +1297,8 @@ export type DeclarationResources = {
     long_running?: DeclarationBooleanOrUnknown;
     size_is_ceiling?: DeclarationBooleanOrUnknown;
     burstable?: DeclarationBooleanOrUnknown;
-    max_lifetime_seconds?: DeclarationPositiveNumber | DeclarationAtLeast | 'unlimited' | 'unknown';
-    sizes?: 'unknown' | Array<DeclarationSize>;
+    max_lifetime_seconds?: DeclarationPositiveNumber | DeclarationAtLeast | 'unlimited' | 'unknown' | (string & {});
+    sizes?: 'unknown' | Array<DeclarationSize> | (string & {});
     default_size?: DeclarationDefaultSize;
     disk_mib?: DeclarationNumberOrUnknown;
     regions?: DeclarationStringListOrUnknown;
@@ -1310,28 +1310,28 @@ export type DeclarationResources = {
     default_user?: string;
     default_cwd?: string;
     paused_retention_seconds?: DeclarationNumberOrUnknown;
-    root?: 'unknown' | Array<'by_default' | 'sudo' | 'per_command'>;
-    arch?: 'unknown' | Array<'amd64' | 'arm64'>;
-    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | 'unknown';
-    libc?: 'glibc' | 'musl' | 'unknown';
-    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | 'unknown';
+    root?: 'unknown' | Array<'by_default' | 'sudo' | 'per_command' | (string & {})> | (string & {});
+    arch?: 'unknown' | Array<'amd64' | 'arm64' | (string & {})> | (string & {});
+    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | 'unknown' | (string & {});
+    libc?: 'glibc' | 'musl' | 'unknown' | (string & {});
+    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | 'unknown' | (string & {});
     max_run_seconds?: DeclarationNumberOrUnknown;
     max_process_seconds?: DeclarationNumberOrUnknown;
     disk_in_memory?: DeclarationBooleanOrUnknown;
-    egress_ips?: 'unknown' | Array<'published_ranges' | 'dedicated'>;
-    data_retention?: 'none' | 'safety' | 'retained' | 'unknown';
-    compliance?: 'unknown' | Array<'soc2' | 'soc2_type2' | 'iso27001'>;
+    egress_ips?: 'unknown' | Array<'published_ranges' | 'dedicated' | (string & {})> | (string & {});
+    data_retention?: 'none' | 'safety' | 'retained' | 'unknown' | (string & {});
+    compliance?: 'unknown' | Array<'soc2' | 'soc2_type2' | 'iso27001' | (string & {})> | (string & {});
     needs?: DeclarationNeeds;
     unmet_limits?: DeclarationUnmetLimits;
 };
 
-export type DeclarationKernel = 'shared' | 'filtered' | 'dedicated' | 'unknown';
+export type DeclarationKernel = 'shared' | 'filtered' | 'dedicated' | 'unknown' | (string & {});
 
 export type DeclarationBytesOrUnknown = number | {
     at_least: number;
-} | 'unknown';
+} | 'unknown' | (string & {});
 
-export type DeclarationBooleanOrUnknown = boolean | 'unknown';
+export type DeclarationBooleanOrUnknown = boolean | 'unknown' | (string & {});
 
 export type DeclarationPositiveNumber = number;
 
@@ -1354,11 +1354,11 @@ export type DeclarationDefaultSize = 'unknown' | {
     cpu: DeclarationPositiveNumber;
     memory_mib: number;
     disk_mib?: number;
-};
+} | (string & {});
 
-export type DeclarationNumberOrUnknown = DeclarationPositiveNumber | DeclarationAtLeast | 'unlimited' | 'unknown';
+export type DeclarationNumberOrUnknown = DeclarationPositiveNumber | DeclarationAtLeast | 'unlimited' | 'unknown' | (string & {});
 
-export type DeclarationStringListOrUnknown = 'unknown' | Array<string>;
+export type DeclarationStringListOrUnknown = 'unknown' | Array<string> | (string & {});
 
 export type DeclarationNeeds = {
     [key: string]: Array<string>;
@@ -1366,12 +1366,12 @@ export type DeclarationNeeds = {
 
 export type DeclarationUnmetLimits = {
     sizes?: {
-        [key: string]: DeclarationSizeCeiling | 'unknown';
+        [key: string]: DeclarationSizeCeiling | 'unknown' | (string & {});
     };
     [key: string]: {
-        [key: string]: number | 'unknown';
+        [key: string]: number | 'unknown' | (string & {});
     } | {
-        [key: string]: DeclarationSizeCeiling | 'unknown';
+        [key: string]: DeclarationSizeCeiling | 'unknown' | (string & {});
     } | undefined;
 };
 
@@ -1381,15 +1381,15 @@ export type DeclarationSizeCeiling = {
 };
 
 export type DeclarationLifetimeTimer = {
-    enforced_by: 'provider' | 'router';
+    enforced_by: 'provider' | 'router' | (string & {});
     counts_paused_time: DeclarationBooleanOrUnknown;
-    at_end: 'paused' | 'stopped' | 'destroyed' | 'unknown' | Array<'paused' | 'stopped' | 'destroyed'>;
+    at_end: 'paused' | 'stopped' | 'destroyed' | 'unknown' | Array<'paused' | 'stopped' | 'destroyed' | (string & {})> | (string & {});
     adjustable?: DeclarationBooleanOrUnknown;
     clearable?: DeclarationBooleanOrUnknown;
-    step_seconds?: number | 'unknown';
-    counts_from?: 'create' | 'ready' | 'unknown';
-    min_seconds?: number | 'unknown';
-    after_resume?: 'same' | 'pauses' | 'unknown';
+    step_seconds?: number | 'unknown' | (string & {});
+    counts_from?: 'create' | 'ready' | 'unknown' | (string & {});
+    min_seconds?: number | 'unknown' | (string & {});
+    after_resume?: 'same' | 'pauses' | 'unknown' | (string & {});
 };
 
 export type DeclarationGates = {
@@ -1411,7 +1411,7 @@ export type DeclarationGates = {
     file_links?: DeclarationGate;
 };
 
-export type DeclarationGate = 'unsupported' | Array<DeclarationVariant>;
+export type DeclarationGate = 'unsupported' | Array<DeclarationVariant> | (string & {});
 
 export type DeclarationVariant = unknown & {
     on_idle?: DeclarationKnobValue;
@@ -1458,7 +1458,7 @@ export type DeclarationVariant = unknown & {
     max_deny?: DeclarationNumberOrUnknown;
     allow_wildcards?: DeclarationBooleanOrUnknown;
     inject_wildcards?: DeclarationBooleanOrUnknown;
-    entry_kinds?: 'unknown' | Array<'names' | 'addresses'>;
+    entry_kinds?: 'unknown' | Array<'names' | 'addresses' | (string & {})> | (string & {});
     max_mounts?: DeclarationNumberOrUnknown;
     max_tcp_ports?: DeclarationNumberOrUnknown;
     max_inject_into?: DeclarationNumberOrUnknown;
@@ -1486,7 +1486,7 @@ export type DeclarationVariant = unknown & {
 
 export type DeclarationKnobValue = string | boolean | number | Array<string | boolean | number> | DeclarationAtLeast;
 
-export type DeclarationPolicyValue = 'deny_all' | 'allowlist' | 'denylist' | 'open' | 'unknown' | Array<'deny_all' | 'allowlist' | 'denylist' | 'open'>;
+export type DeclarationPolicyValue = 'deny_all' | 'allowlist' | 'denylist' | 'open' | 'unknown' | Array<'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {})> | (string & {});
 
 export type DeclarationLimit = DeclarationNumberOrUnknown;
 
@@ -1498,24 +1498,24 @@ export type RequestResources = {
     region?: string;
     gpu_count?: number;
     gpu_model?: string | Array<string>;
-    kernel?: 'shared' | 'filtered' | 'dedicated' | Array<'shared' | 'filtered' | 'dedicated'>;
-    kernel_features?: Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter'>;
-    outbound_traffic?: Array<'http' | 'any_tcp' | 'udp'>;
-    outbound_ip_families?: Array<'ipv4' | 'ipv6'>;
+    kernel?: 'shared' | 'filtered' | 'dedicated' | Array<'shared' | 'filtered' | 'dedicated' | (string & {})> | (string & {});
+    kernel_features?: Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter' | (string & {})>;
+    outbound_traffic?: Array<'http' | 'any_tcp' | 'udp' | (string & {})>;
+    outbound_ip_families?: Array<'ipv4' | 'ipv6' | (string & {})>;
     long_running?: boolean;
     size_is_ceiling?: boolean;
     burstable?: boolean;
     paused_retention_seconds?: number;
-    root?: 'by_default' | 'sudo' | 'per_command' | Array<'by_default' | 'sudo' | 'per_command'>;
-    arch?: 'amd64' | 'arm64' | Array<'amd64' | 'arm64'>;
-    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | Array<'apt' | 'apk' | 'dnf' | 'pacman' | 'none'>;
-    libc?: 'glibc' | 'musl' | Array<'glibc' | 'musl'>;
-    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | Array<'process_killed' | 'sandbox_ended'>;
+    root?: 'by_default' | 'sudo' | 'per_command' | Array<'by_default' | 'sudo' | 'per_command' | (string & {})> | (string & {});
+    arch?: 'amd64' | 'arm64' | Array<'amd64' | 'arm64' | (string & {})> | (string & {});
+    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | Array<'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | (string & {})> | (string & {});
+    libc?: 'glibc' | 'musl' | Array<'glibc' | 'musl' | (string & {})> | (string & {});
+    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | Array<'process_killed' | 'sandbox_ended' | (string & {})> | (string & {});
     run_seconds?: number;
     process_seconds?: number;
-    egress_ips?: 'published_ranges' | 'dedicated' | Array<'published_ranges' | 'dedicated'>;
-    data_retention?: 'none' | 'safety' | 'retained' | Array<'none' | 'safety' | 'retained'>;
-    compliance?: Array<'soc2' | 'soc2_type2' | 'iso27001'>;
+    egress_ips?: 'published_ranges' | 'dedicated' | Array<'published_ranges' | 'dedicated' | (string & {})> | (string & {});
+    data_retention?: 'none' | 'safety' | 'retained' | Array<'none' | 'safety' | 'retained' | (string & {})> | (string & {});
+    compliance?: Array<'soc2' | 'soc2_type2' | 'iso27001' | (string & {})>;
     file_stream_bytes?: {
         read?: number;
         write?: number;
@@ -1527,17 +1527,17 @@ export type RequestRequirements = {
         [key: string]: never;
     };
     idle_shutdown?: unknown & {
-        on_idle?: 'paused' | 'stopped' | 'destroyed' | Array<'paused' | 'stopped' | 'destroyed'>;
+        on_idle?: 'paused' | 'stopped' | 'destroyed' | Array<'paused' | 'stopped' | 'destroyed' | (string & {})> | (string & {});
         custom_idle_time?: boolean;
         auto_wake?: boolean;
         idle_seconds?: number;
     };
     pause_resume?: {
-        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory'>;
+        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory' | (string & {})> | (string & {});
     };
     previews?: {
-        access: 'any' | 'public' | 'private' | Array<'public' | 'private'>;
-        credential?: 'link' | 'header' | Array<'link' | 'header'>;
+        access: 'any' | 'public' | 'private' | Array<'public' | 'private' | (string & {})> | (string & {});
+        credential?: 'link' | 'header' | Array<'link' | 'header' | (string & {})> | (string & {});
         revocable?: boolean;
         link_lifetime_seconds?: number;
         websocket?: boolean;
@@ -1547,10 +1547,10 @@ export type RequestRequirements = {
         ports: Array<number>;
     };
     network_lockdown?: unknown & {
-        policy: 'deny_all' | 'allowlist' | 'denylist' | 'open';
+        policy: 'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {});
         changeable?: boolean;
         switchable?: boolean;
-        switches_to?: Array<'deny_all' | 'allowlist' | 'denylist' | 'open'>;
+        switches_to?: Array<'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {})>;
         allow?: Array<string>;
         deny?: Array<string>;
     };
@@ -1558,8 +1558,8 @@ export type RequestRequirements = {
         rotates?: boolean;
         scrubs_responses?: boolean;
         transparent?: boolean;
-        injection?: 'sets_header' | Array<'sets_header'>;
-        intercepts?: 'injected_hosts' | 'all_https' | Array<'injected_hosts' | 'all_https'>;
+        injection?: 'sets_header' | Array<'sets_header'> | (string & {});
+        intercepts?: 'injected_hosts' | 'all_https' | Array<'injected_hosts' | 'all_https' | (string & {})> | (string & {});
         header_templates?: boolean;
         headers?: Array<{
             name: string;
@@ -1569,15 +1569,15 @@ export type RequestRequirements = {
         inject_into: Array<RequestHostname>;
     };
     snapshots?: {
-        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory'>;
-        original_after: 'any' | 'continues' | 'briefly_paused' | 'terminated' | Array<'continues' | 'briefly_paused' | 'terminated'>;
+        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory' | (string & {})> | (string & {});
+        original_after: 'any' | 'continues' | 'briefly_paused' | 'terminated' | Array<'continues' | 'briefly_paused' | 'terminated' | (string & {})> | (string & {});
         deletable?: boolean;
         retention_seconds?: number;
     };
     volumes?: {
-        sharing?: 'one_sandbox' | 'many_writers' | Array<'one_sandbox' | 'many_writers'>;
+        sharing?: 'one_sandbox' | 'many_writers' | Array<'one_sandbox' | 'many_writers' | (string & {})> | (string & {});
         read_only_mounts?: boolean;
-        kind: 'any' | 'filesystem' | 'object_store' | Array<'filesystem' | 'object_store'>;
+        kind: 'any' | 'filesystem' | 'object_store' | Array<'filesystem' | 'object_store' | (string & {})> | (string & {});
         mounts: Array<{
             provider: RequestProviderName;
             volume: string;
@@ -1589,7 +1589,7 @@ export type RequestRequirements = {
         prepared?: boolean;
         runs_entrypoint?: boolean;
         image_defaults?: boolean;
-        image_config?: Array<'env' | 'workdir' | 'user'>;
+        image_config?: Array<'env' | 'workdir' | 'user' | (string & {})>;
         build_context?: boolean;
     };
     user_selection?: {
@@ -1606,17 +1606,17 @@ export type RequestRequirements = {
         reattach?: boolean;
     };
     docker?: {
-        networking?: 'host' | Array<'host'>;
+        networking?: 'host' | Array<'host'> | (string & {});
     };
     tcp_ports?: {
-        tls: 'any' | 'none' | Array<'none'>;
+        tls: 'any' | 'none' | Array<'none'> | (string & {});
         ports: Array<number>;
     };
     desktop?: {
         live_view?: boolean;
     };
     file_links?: {
-        operations?: Array<'read' | 'write'>;
+        operations?: Array<'read' | 'write' | (string & {})>;
         user_selection?: boolean;
         link_lifetime_seconds?: number;
         revocable?: boolean;
@@ -1626,15 +1626,15 @@ export type RequestRequirements = {
     } | {
         [key: string]: never;
     } | (unknown & {
-        on_idle?: 'paused' | 'stopped' | 'destroyed' | Array<'paused' | 'stopped' | 'destroyed'>;
+        on_idle?: 'paused' | 'stopped' | 'destroyed' | Array<'paused' | 'stopped' | 'destroyed' | (string & {})> | (string & {});
         custom_idle_time?: boolean;
         auto_wake?: boolean;
         idle_seconds?: number;
     }) | {
-        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory'>;
+        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory' | (string & {})> | (string & {});
     } | {
-        access: 'any' | 'public' | 'private' | Array<'public' | 'private'>;
-        credential?: 'link' | 'header' | Array<'link' | 'header'>;
+        access: 'any' | 'public' | 'private' | Array<'public' | 'private' | (string & {})> | (string & {});
+        credential?: 'link' | 'header' | Array<'link' | 'header' | (string & {})> | (string & {});
         revocable?: boolean;
         link_lifetime_seconds?: number;
         websocket?: boolean;
@@ -1643,18 +1643,18 @@ export type RequestRequirements = {
         survives_pause?: boolean;
         ports: Array<number>;
     } | (unknown & {
-        policy: 'deny_all' | 'allowlist' | 'denylist' | 'open';
+        policy: 'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {});
         changeable?: boolean;
         switchable?: boolean;
-        switches_to?: Array<'deny_all' | 'allowlist' | 'denylist' | 'open'>;
+        switches_to?: Array<'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {})>;
         allow?: Array<string>;
         deny?: Array<string>;
     }) | {
         rotates?: boolean;
         scrubs_responses?: boolean;
         transparent?: boolean;
-        injection?: 'sets_header' | Array<'sets_header'>;
-        intercepts?: 'injected_hosts' | 'all_https' | Array<'injected_hosts' | 'all_https'>;
+        injection?: 'sets_header' | Array<'sets_header'> | (string & {});
+        intercepts?: 'injected_hosts' | 'all_https' | Array<'injected_hosts' | 'all_https' | (string & {})> | (string & {});
         header_templates?: boolean;
         headers?: Array<{
             name: string;
@@ -1663,14 +1663,14 @@ export type RequestRequirements = {
         }>;
         inject_into: Array<RequestHostname>;
     } | {
-        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory'>;
-        original_after: 'any' | 'continues' | 'briefly_paused' | 'terminated' | Array<'continues' | 'briefly_paused' | 'terminated'>;
+        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory' | (string & {})> | (string & {});
+        original_after: 'any' | 'continues' | 'briefly_paused' | 'terminated' | Array<'continues' | 'briefly_paused' | 'terminated' | (string & {})> | (string & {});
         deletable?: boolean;
         retention_seconds?: number;
     } | {
-        sharing?: 'one_sandbox' | 'many_writers' | Array<'one_sandbox' | 'many_writers'>;
+        sharing?: 'one_sandbox' | 'many_writers' | Array<'one_sandbox' | 'many_writers' | (string & {})> | (string & {});
         read_only_mounts?: boolean;
-        kind: 'any' | 'filesystem' | 'object_store' | Array<'filesystem' | 'object_store'>;
+        kind: 'any' | 'filesystem' | 'object_store' | Array<'filesystem' | 'object_store' | (string & {})> | (string & {});
         mounts: Array<{
             provider: RequestProviderName;
             volume: string;
@@ -1681,7 +1681,7 @@ export type RequestRequirements = {
         prepared?: boolean;
         runs_entrypoint?: boolean;
         image_defaults?: boolean;
-        image_config?: Array<'env' | 'workdir' | 'user'>;
+        image_config?: Array<'env' | 'workdir' | 'user' | (string & {})>;
         build_context?: boolean;
     } | {
         commands?: boolean;
@@ -1694,14 +1694,14 @@ export type RequestRequirements = {
     } | {
         reattach?: boolean;
     } | {
-        networking?: 'host' | Array<'host'>;
+        networking?: 'host' | Array<'host'> | (string & {});
     } | {
-        tls: 'any' | 'none' | Array<'none'>;
+        tls: 'any' | 'none' | Array<'none'> | (string & {});
         ports: Array<number>;
     } | {
         live_view?: boolean;
     } | {
-        operations?: Array<'read' | 'write'>;
+        operations?: Array<'read' | 'write' | (string & {})>;
         user_selection?: boolean;
         link_lifetime_seconds?: number;
         revocable?: boolean;

@@ -3,10 +3,11 @@
 
 // A round trip through `SpsClient` against a running SPS server: discovery, create, run `echo hello`,
 // write then read a small file, destroy. It reads SPS_BASE_URL and SPS_TOKEN from the environment
-// (the token never goes on a command line) and exits 0 on success. Build first: `npm run build`.
+// (the token never goes on a command line) and exits 0 on success. It imports the package by name: in
+// the checkout that is `dist/` (build first), and in another directory the installed package.
 import assert from "node:assert/strict";
 
-import { SpsClient } from "../dist/index.js";
+import { SpsClient } from "@boxrouter/sandbox-provider-spec-client";
 
 const baseUrl = process.env.SPS_BASE_URL;
 const token = process.env.SPS_TOKEN;

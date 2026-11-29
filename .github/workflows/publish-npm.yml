@@ -1,0 +1,116 @@
+# Exported with this package to its public repository.
+# Publishes the TypeScript client of one specification release to npm, with npm trusted publishing
+# and provenance. It runs only when a maintainer dispatches it on a release tag; no push, merge or
+# tag starts it:
+#   gh workflow run publish-npm.yml -R boxrouter/sandbox-provider-spec --ref vX.Y.Z
+# The package version is the tag's. Trusted publishing needs a GitHub-hosted runner.
+name: Publish TypeScript client to npm
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    defaults:
+      run:
+        working-directory: clients/typescript
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: The run is on the release tag of the specification's version
+        id: tag
+        run: |
+          declared=$(python3 -c 'import tomllib; print(tomllib.load(open("../../pyproject.toml", "rb"))["project"]["version"])')
+          test "$GITHUB_REF" = "refs/tags/v$declared" || {
+            echo "Run this workflow on the release tag v$declared (--ref), not on $GITHUB_REF" >&2
+            exit 1
+          }
+          echo "version=$declared" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          version: '0.13.4'
+          python-version: '3.11'
+      - name: 'Layer 1: build, tests, files, version and alpha label'
+        run: |
+          npm ci
+          npm run check-generated
+          npm test
+          npm run pack-release -- "$RUNNER_TEMP/release"
+      - name: 'Layer 2: install the tarball into a clean directory'
+        run: bash scripts/in-clean-directory.sh "$RUNNER_TEMP"/release/*.tgz scripts/install-check.mjs
+      - name: 'Layer 3: round trip against the served template, with the tarball'
+        run: npm run served-template -- "$RUNNER_TEMP"/release/*.tgz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: npm-tarball
+          path: ${{ runner.temp }}/release/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@boxrouter/sandbox-provider-spec-client
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: npm-tarball
+          path: ${{ runner.temp }}/release
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      # This job holds the publishing identity, so it runs no code of the repository.
+      - name: Publish the tarball with trusted publishing
+        run: |
+          npm install --global npm@11.21.0
+          tarball=$(ls "$RUNNER_TEMP"/release/*.tgz)
+          npm publish "$tarball"
+
+  check:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: clients/typescript
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          version: '0.13.4'
+          python-version: '3.11'
+      - name: 'Layer 4: install from npm into a clean directory and run the round trip'
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          release="@boxrouter/sandbox-provider-spec-client@$VERSION"
+          for attempt in $(seq 1 60); do
+            npm view "$release" version >/dev/null 2>&1 && break
+            sleep 15
+          done
+          bash scripts/in-clean-directory.sh "$release" scripts/install-check.mjs
+          npm run served-template -- "$release"

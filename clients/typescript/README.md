@@ -3,26 +3,32 @@
 
 # TypeScript client for SPS servers
 
-`SpsClient` calls any server that implements the [Sandbox Provider API](../../docs/implement.md)
+> **Alpha.** This package is at version `0.x`: any release may change what it exports.
+
+`SpsClient` calls any server that implements the
+[Sandbox Provider API](https://github.com/boxrouter/sandbox-provider-spec/blob/main/docs/implement.md)
 from TypeScript. It has no runtime dependency: it uses the global `fetch` (Node 22 or later).
-Its types are generated from the package's single-file OpenAPI document, `openapi.yaml`.
+Its types are generated from the specification's single-file OpenAPI document,
+[`openapi.yaml`](https://github.com/boxrouter/sandbox-provider-spec/blob/main/openapi.yaml).
 
-This client is not published to a package registry.
-
-## Install from a checkout
+## Install
 
 ```console
-cd clients/typescript
-npm ci && npm run build
+npm install @boxrouter/sandbox-provider-spec-client
 ```
 
-`dist/` then holds the compiled client. Import it by path, or link it into your project with
+A version of this package is the specification release it was built from (`0.6.9` comes from the tag
+`v0.6.9`). Not every release is published.
+
+To use a checkout of the
+[specification repository](https://github.com/boxrouter/sandbox-provider-spec) instead, run
+`npm ci && npm run build` in `clients/typescript`, and link the folder into your project with
 `npm link`.
 
 ## Example
 
 ```ts
-import { SpsClient, SpsError } from "./dist/index.js";
+import { SpsClient, SpsError } from "@boxrouter/sandbox-provider-spec-client";
 
 const client = new SpsClient({ baseUrl: "https://api.example.com/sps", token: process.env.SPS_TOKEN! });
 const sandbox = await client.create({ lifetime_seconds: 120 });
@@ -54,15 +60,44 @@ package also exports.
 - It checks what it sends, not what it receives: a response is typed from the generated file, not
   validated against the schema.
 
+## Words from a later minor
+
+A provider of a later 1.x minor may answer with a field, a fact, a section or a word that this version
+does not define
+([Compatibility](https://github.com/boxrouter/sandbox-provider-spec#compatibility)).
+
+- The client passes them through unchanged. The one exception: `discovery()` leaves out a class for
+  an operating system other than Linux.
+- Every word list in the generated types is open (`'a' | 'b' | (string & {})`), so a `switch` over
+  one needs a `default` branch. `ErrorCode` and `Outcome` stay closed: 1.x never adds to them, and an
+  `SpsError` holds only those words.
+- Your code does what the specification asks of a consumer (rule
+  `provider-api/unknown-words-left-out`): leave out what holds the unknown word, such as that one fact,
+  section, operation or price. Never let it satisfy a requirement, and never price it.
+
 ## Develop
 
 | Command | What it does |
 | --- | --- |
-| `npm run generate` | Rewrites `src/generated/openapi.ts` from the OpenAPI file. |
+| `npm run generate` | Rewrites `src/generated/openapi.ts` from the OpenAPI file, then opens its word lists. |
 | `npm run check-generated` | Fails when that file differs from a fresh generation. |
 | `npm run build` | Compiles `src` to `dist`. |
 | `npm test` | Compiles the tests and runs them with `node --test`. |
-| `npm run served-template` | Serves the template adapter and runs a round trip against it. It needs Docker and `uv`. |
+| `npm run served-template` | Serves the template adapter and runs a round trip against it. It needs Docker and `uv`. Add `-- <tarball or name@version>` to run an installed release. |
+| `npm run pack-release -- <dir>` | Builds the release tarball into `<dir>` and checks its version, alpha label and files. |
 
 `make check-typescript` in the package folder runs the first four after `npm ci`. It is not part of
 `make check`, because it needs the npm registry.
+
+## Release
+
+The workflow `publish-npm.yml` publishes the client of one release tag, with npm trusted publishing
+and provenance, when a maintainer runs it on that tag:
+
+```console
+gh workflow run publish-npm.yml -R boxrouter/sandbox-provider-spec --ref v0.6.9
+```
+
+Before the publish it runs the tests, packs the tarball, installs it into a clean directory and runs
+the round trip with it. Afterwards it installs the published version from npm and runs the round trip
+again.
