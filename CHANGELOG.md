@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.3 — 2026-11-29
+
+- The adapter template states `spec_version` `1.2` and offers prepared images on its Linux class: `image.prepare`, `image.get`, `image.list` and `image.delete` from a public OCI image at a digest, with the caller's environment, directory and user applied, `custom_images` `{source: oci, prepared: true}` and `limits.image_context_bytes`. A `create` that names `{"provider_artifact": "<id>"}` starts from a ready image. Example Cloud gains `POST /images`, which builds an image from a registry image, and its exec, jobs and terminals use the machine's own working directory when a call names none.
+
 ## 0.7.2 — 2026-11-29
 
 - Sandbox isolation from neighbours. A new baseline rule, `baseline/loopback-private`, says that a
