@@ -162,7 +162,26 @@ class KubiDriver(Driver):
             )
         return ex
 
+    def _find(self, name: str) -> str | None:
+        """The id of the screen with this native name, for a create whose reply never came."""
+        after: str | None = None
+        while True:
+            params = {"kind": "disposable", "limit": 100, **({"after": after} if after else {})}
+            page = _body(self._ok(self._call("GET", "/screens", params=params)))
+            for row in cast(list[Mapping[str, object]], page.get("data") or []):
+                if row.get("name") == name and isinstance(row.get("id"), str):
+                    return str(row["id"])
+            nxt = page.get("next")
+            if not isinstance(nxt, str) or not nxt:
+                return None
+            after = nxt
+
     def _delete(self, s: KubiScreen) -> Observation:
+        if not s.screen_id:
+            found = self._find(s.name)
+            if found is None:
+                return {"result": "already_released"}
+            s.screen_id = found
         r = self._call("DELETE", f"/screens/{s.screen_id}")
         if r.status_code == 404:
             return {"result": "already_released"}
@@ -208,11 +227,13 @@ class KubiDriver(Driver):
         body = self._create_body(inputs)
         name = native_name(16)
         body["name"] = name
+        # Owned by its unique name before the create call, so a reply that never comes strands nothing.
+        native = KubiScreen("", name)
+        owned = self.own("sandbox", native, lambda: self._delete(native))
         made = _body(self._ok(self._call("POST", "/screens", json=body)))
         if not isinstance(made.get("screen_id"), str):
             raise NativeFailure("create_named_no_screen")
-        native = KubiScreen(str(made["screen_id"]), name)
-        owned = self.own("sandbox", native, lambda: self._delete(native))
+        native.screen_id = str(made["screen_id"])
         deadline = time.monotonic() + 300
         while True:
             row = _body(self._ok(self._call("GET", f"/screens/{native.screen_id}")))

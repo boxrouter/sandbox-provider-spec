@@ -281,3 +281,29 @@ def test_a_lost_command_is_a_native_failure(monkeypatch: pytest.MonkeyPatch) -> 
     driver = _driver(monkeypatch, lambda _r: httpx.Response(200, json=reply))
     with pytest.raises(NativeFailure, match="lost"):
         driver.run(_target(), {"bash_script": "sleep 5"})
+
+
+def test_a_create_whose_reply_never_came_is_cleaned_up_by_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    deleted: list[str] = []
+    name: dict[str, str] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            name["n"] = json.loads(request.content)["name"]
+            raise httpx.ConnectError("dropped")
+        if request.method == "DELETE":
+            deleted.append(request.url.path)
+            return httpx.Response(202, json={"id": "op_2"})
+        if request.url.path.endswith("/screens"):
+            row = {"id": "scr_9", "name": name["n"], "state": "provisioning"}
+            return httpx.Response(200, json={"data": [row], "next": None})
+        return httpx.Response(404)
+
+    driver = _driver(monkeypatch, handler)
+    with pytest.raises(NativeFailure):
+        driver.create(None, {})
+    assert len(driver.resources) == 1
+    driver.release(driver.resources[0])
+    assert deleted == ["/v1/screens/scr_9"]
