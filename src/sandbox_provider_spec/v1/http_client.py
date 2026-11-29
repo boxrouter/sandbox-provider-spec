@@ -308,7 +308,10 @@ def _refusal(status: int, body: bytes | bytearray | None) -> SpsError:
     )
 
 
-class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-public-methods
+# `static_discovery` is optional (it raises NotImplementedError by design), and a server
+# reached over HTTP states none, so pylint's abstract-method does not apply.
+# pylint: disable-next=too-many-public-methods,abstract-method
+class HttpProvider(Provider, manifest=False):
     """A native provider, reached at `base_url` with the account's bearer `token`.
 
     `transport` lets the caller supply its own `httpx` async transport (for example one that
