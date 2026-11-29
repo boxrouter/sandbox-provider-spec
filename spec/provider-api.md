@@ -47,7 +47,9 @@ by leaving out what it does not define, in the narrowest unit that keeps the res
   leave out the narrowest of these units that holds a word its version does not define: one
   resource fact, one section, one variant of a section, one optional operation, one price, one
   provider time, one discovery class, the lines of one cost, or one terminal message from the
-  provider (section 16). It **MUST** refuse the result when no unit holds the word.
+  provider (section 16). A fact that its version does not define is left out with the entries
+  that name it in `resources.needs` and `resources.unmet_limits`. It **MUST** refuse the result
+  when no unit holds the word.
 
 The units decide what each kind of addition does to a consumer written before it:
 
@@ -56,6 +58,10 @@ The units decide what each kind of addition does to a consumer written before it
   `provider-api/unknown-fields-refused`).
 - A fact with a value that the consumer does not define is left out whole, so an unknown value
   never counts as a known one; a word list can carry order (the first `arch` is the default).
+- A new fact's account conditions (`resources.needs`) and ceilings (`resources.unmet_limits`)
+  go with it, so they never leave out the class. A fact that the consumer defines keeps its
+  entries when an unknown value leaves it out: its conditions still limit what an account is
+  offered.
 - A field that the consumer does not define inside a fact or a price leaves out that fact or
   price, so a price is never applied without every rule that it states. An item without a price
   has an unknown price, never a zero price.

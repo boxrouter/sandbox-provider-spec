@@ -53,6 +53,12 @@ _WHOLE: frozenset[JsonPath] = frozenset(
     for prefix in ((), ("classes", "*"))
 )
 
+#: The resource facts whose entries name another fact. A fact that this version does not define
+#: takes its entries here with it, so its account conditions never leave out the class. A fact
+#: that this version defines keeps its entries when a word leaves it out: its conditions still
+#: limit what an account is offered.
+_NAMING_A_FACT: tuple[str, ...] = ("needs", "unmet_limits")
+
 
 def _matches(pattern: JsonPath, path: JsonPath) -> bool:
     return len(pattern) <= len(path) and all(
@@ -113,15 +119,19 @@ def _cuts(schema: str, errors: Sequence[ValidationError], first: bool) -> set[Js
                 return None
             else:
                 cuts.add(unit)
+                if field and unit == path and path[-2:-1] == ("resources",):
+                    cuts.update((*path[:-1], key, path[-1]) for key in _NAMING_A_FACT)
     return cuts
 
 
 def _cut(data: Any, path: JsonPath) -> None:
     *parents, last = path
     for step in parents:
-        data = data[step]
+        data = data.get(step, {}) if isinstance(data, dict) else data[step]
     if any(len(unit) == len(path) and _matches(unit, path) for unit in _EMPTIED):
         data[last] = []
+    elif isinstance(data, dict):
+        data.pop(last, None)  # an entry that names a fact is cut with the fact, if there is one
     else:
         del data[last]
 

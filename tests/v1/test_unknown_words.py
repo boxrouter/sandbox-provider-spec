@@ -21,6 +21,8 @@ import pytest
 
 from sandbox_provider_spec import check_declaration
 from sandbox_provider_spec.load import load
+from sandbox_provider_spec.matcher.catalog import SPEC_VERSION
+from sandbox_provider_spec.matcher.declaration import Declaration, build_declaration
 from sandbox_provider_spec.matcher.request import Rejected, validate_request
 from sandbox_provider_spec.v1 import (
     AccountCapacity,
@@ -244,6 +246,73 @@ def test_a_providers_own_prefixed_field_passes_strictly_and_changes_nothing(wher
 def test_a_field_of_a_later_minor_on_a_discovery_object_is_left_out(where: str) -> None:
     found = from_json(Discovery, _add(DISCOVERY_OBJECTS[where], "new_field"))
     assert found == from_json(Discovery, example("Discovery"))
+
+
+def _as_matched(facts: Any) -> Declaration:
+    """The matcher's view of a class that states these facts."""
+    return build_declaration(
+        {
+            "spec": SPEC_VERSION,
+            "provider": "acme",
+            "verified": {"date": "2026-11-29", "sdks": {"acme": "1.0"}},
+            "resources": dict(facts),
+            "gates": {},
+        }
+    )
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+def test_a_new_fact_takes_its_conditions_and_ceilings_with_it() -> None:
+    """A later minor's fact named in `resources.needs` and `resources.unmet_limits` is left out
+    with those entries, so the matcher can still use the class; every other condition stays."""
+    document = resources(
+        new_future_fact=4,
+        needs={"new_future_fact": ["pro_plan"], "max_lifetime_seconds": ["pro_plan"]},
+        unmet_limits={
+            "new_future_fact": {"pro_plan": 1},
+            "max_lifetime_seconds": {"pro_plan": 3600},
+        },
+    )
+    read = from_json(Discovery, document).classes[0].resources
+    assert "new_future_fact" not in read
+    assert read["needs"] == {"max_lifetime_seconds": ["pro_plan"]}
+    assert read["unmet_limits"] == {"max_lifetime_seconds": {"pro_plan": 3600}}
+    assert _as_matched(read).unusable is None
+    with pytest.raises(WireError, match="new_future_fact"):
+        from_json(Discovery, document, strict=True)
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+def test_a_new_fact_with_only_a_condition_leaves_the_others_alone() -> None:
+    document = resources(new_future_fact=4, needs={"new_future_fact": ["pro_plan"]})
+    read = from_json(Discovery, document).classes[0].resources
+    assert read["needs"] == {}
+    assert "unmet_limits" not in read
+    assert _as_matched(read).unusable is None
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+def test_a_known_fact_left_out_for_a_new_value_keeps_its_conditions() -> None:
+    """Its conditions still limit what an account is offered."""
+    document = resources(
+        max_lifetime_seconds="forever",
+        needs={"max_lifetime_seconds": ["pro_plan"]},
+        unmet_limits={"max_lifetime_seconds": {"pro_plan": 3600}},
+    )
+    read = from_json(Discovery, document).classes[0].resources
+    assert "max_lifetime_seconds" not in read
+    assert read["needs"] == {"max_lifetime_seconds": ["pro_plan"]}
+    assert read["unmet_limits"] == {"max_lifetime_seconds": {"pro_plan": 3600}}
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+def test_a_condition_on_a_fact_the_class_does_not_state_is_kept() -> None:
+    """A later minor's fact is stated beside its condition, so a condition on a fact the class
+    does not state is a misspelling: the reader keeps it, and the matcher refuses the class."""
+    document = resources(needs={"max_lifetime_secs": ["pro_plan"]})
+    read = from_json(Discovery, document).classes[0].resources
+    assert read["needs"] == {"max_lifetime_secs": ["pro_plan"]}
+    assert _as_matched(read).unusable
 
 
 @pytest.mark.rule("provider-api/unknown-words-left-out")
