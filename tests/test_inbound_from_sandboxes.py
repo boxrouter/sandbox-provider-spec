@@ -24,7 +24,13 @@ from sandbox_provider_spec.matcher.registry import Registry
 from sandbox_provider_spec.matcher.request import Request
 from sandbox_provider_spec.suite import read_suite
 from sandbox_provider_spec.v1 import Discovery, _spec_files, from_json, to_json
-from sandbox_provider_spec.v1.tester import INBOUND_NOT_STATED, INBOUND_TEST, not_claimed_tests
+from sandbox_provider_spec.v1.tester import (
+    INBOUND_NOT_STATED,
+    INBOUND_TEST,
+    TestOptions,
+    not_claimed_tests,
+    select_tests,
+)
 
 QUOTE = {"source": "https://example.invalid/security", "read": "2026-11-29", "quote": "Stated."}
 
@@ -283,3 +289,14 @@ def test_the_guest_finds_this_machines_addresses_with_only_python() -> None:
     found = json.loads(result.stdout)
     assert set(found) == {"addresses", "gateways", "hostname", "interfaces"}
     assert not any(address.startswith(("127.", "::1")) for address in found["addresses"])
+
+
+@pytest.mark.parametrize(
+    ("stated", "selected"), [(None, False), ("same_account", False), ("none", True)]
+)
+def test_a_default_run_selects_the_fact_row_when_a_class_states_none(
+    stated: str | None, selected: bool
+) -> None:
+    discovery = _discovery() if stated is None else _discovery(inbound_from_sandboxes=stated)
+    chosen = select_tests(read_suite(), discovery, TestOptions())
+    assert (INBOUND_TEST in {test.id for test in chosen.tests}) is selected

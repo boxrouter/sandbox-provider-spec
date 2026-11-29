@@ -796,6 +796,11 @@ def select_tests(suite: Suite, discovery: Discovery | None, options: TestOptions
         elif test.id in OPERATION_CLAIMS:
             # A test named for an operation that a claim turns on runs only when it is claimed.
             wanted = discovery is not None and test.id not in unsupported
+        elif test.id == INBOUND_TEST:
+            # No section claims this fact; the row runs whenever a class states `none`.
+            wanted = discovery is not None and any(
+                item.resources.get("inbound_from_sandboxes") == "none" for item in discovery.classes
+            )
         elif head in {"baseline", "contract", "router"}:
             wanted = True
         else:

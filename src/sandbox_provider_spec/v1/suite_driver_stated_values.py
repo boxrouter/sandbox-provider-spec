@@ -38,6 +38,7 @@ _LISTED = frozenset(
         "egress_ips",
         "on_memory_exhausted",
         "data_retention",
+        "inbound_from_sandboxes",
         "package_manager",
         "libc",
     }
