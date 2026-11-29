@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.5 — 2026-11-29
+
+- Tooling: the development dependency pylint moves from 4.0.8 to 4.1.4 (current stable), which fixes GHSA-22qq-2fwx-7p67 (arbitrary code execution through the pickled stats cache in `PYLINT_HOME`, fixed in 4.0.9). `HttpProvider` states why pylint's new abstract-method finding does not apply: `static_discovery` is optional.
+
 ## 0.7.4 — 2026-11-29
 
 - Spec: every object of a discovery (`Discovery`, `ProviderInfo`, `Limits`, `SandboxClass`, `Image`, `Size` and a price's `allowance`) now refuses a field that the contract does not define unless the field has the provider's `x-<provider_id>-` prefix. A strict reader, such as the tester, therefore fails a misspelled class field such as `lifetime_enforcd_by` that a reader would otherwise read as its default, and a consumer still leaves out such a field of a later minor (rule `provider-api/unknown-words-left-out`). New `as_this_version(value)` reads a typed value, made in the consumer's process by a package that may be built against a later minor, as `from_json` reads a document.
