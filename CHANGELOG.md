@@ -3,6 +3,11 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.5.205 — 2026-11-29
+
+- Tooling: the TypeScript client generator's embedded header lines are marked for the license
+scanner, so the source distribution reports the file's own license header correctly.
+
 ## 0.5.204 — 2026-11-29
 
 - Tester: a test row that meets a declared absence now reports `not_run` for a reason the run does not count, instead of `unsupported`, so a run no longer fails over an optional thing the provider never claimed or cannot apply. This covers the operations `discovery` does not list (the `unsupported` the tester itself answers for the provider), `account.stored_artifacts` where `account.capacity` reports no `stored_artifacts`, `cost.final` and `cost.batch` without their `limits` statements, a request the 1.0 driver cannot express (an undefined create input, an unnameable `image` or `at_end`, a `user` file link, a `native` `files.exists` where the directory operations are not claimed) and `discovery_within_static` over HTTP (the served process's own word cannot set its ceiling). An operation that IS claimed and still answers `unsupported` keeps its row `unsupported` and fails the run, as does a provider stating 1.1 or later without the required `cost`.
