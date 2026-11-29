@@ -18,6 +18,7 @@ from typing import Any, TypedDict, cast
 from uuid import uuid4
 
 import modal
+from modal import SandboxSnapshot
 from modal._utils.async_utils import synchronizer  # pyright: ignore[reportPrivateImportUsage]
 from modal.container_process import ContainerProcess
 from modal.exception import (
@@ -28,7 +29,6 @@ from modal.exception import (
     SandboxTimeoutError,
 )
 from modal.experimental import image_delete
-from modal.snapshot import SandboxSnapshot
 from modal.types import SandboxRuntime
 
 from sandbox_provider_spec.driver import (
