@@ -82,7 +82,9 @@ def https_fixture(value: object) -> str:
 
 
 # The prepared-image tests (`images.v1.*`) use the run's `oci_image` and `image_marker` when it
-# gives them (a provider whose images must be Ubuntu, say) and otherwise this Alpine image.
+# gives them (a provider whose images must be Ubuntu, say) and otherwise this Alpine image. So does
+# `custom_images.oci`, which proves the `source: oci` claim that every Linux class makes from
+# Provider API 1.2 (`run_image`).
 ALPINE_IMAGE = (
     "docker.io/library/alpine@sha256:"
     "d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"
@@ -99,6 +101,21 @@ def prepared_oci(field: str, fixtures: Mapping[str, object]) -> object:
     if PREPARED_OCI[field] not in fixtures:
         raise NotRun("fixture_missing")
     return fixtures[PREPARED_OCI[field]]
+
+
+# A run that names any of these brings an image of its own, and gives all that it needs.
+OWN_IMAGE = ("oci_image", "image_marker", "provider_artifact_image")
+
+
+def run_image(field: str, fixtures: Mapping[str, object]) -> object:
+    """`$runner.oci_image` or `$runner.image_marker`: the run's own, or the Alpine image and its
+    marker when the run names no image at all. A run that names one keeps every rule it had: a
+    missing `image_marker` is never filled in with Alpine's."""
+    if field in fixtures:
+        return fixtures[field]
+    if any(name in fixtures for name in OWN_IMAGE):
+        raise NotRun("fixture_missing")
+    return ALPINE_IMAGE if field == "oci_image" else "Alpine Linux"
 
 
 SIZE_NAMES = {"cpu_min": "cpu", "memory_min_mib": "memory_mib", "disk_min_mib": "disk_mib"}
@@ -146,6 +163,8 @@ def resolve(value: Any, bindings: Mapping[str, object], fixtures: Mapping[str, o
         if name == "runner":
             if field in PREPARED_OCI:
                 return prepared_oci(field, fixtures)
+            if field in ("oci_image", "image_marker"):
+                return run_image(field, fixtures)
             if field in LIFETIME_ENDS:
                 return lifetime_ends(field, fixtures)
             if field == "larger_size_value":

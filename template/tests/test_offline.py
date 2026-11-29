@@ -535,6 +535,19 @@ def test_create_picks_the_first_size_that_meets_the_floors() -> None:
     assert box.size.cpu == 2 and box.size.memory_mib == 2048
 
 
+def test_a_create_at_boxrouters_size_less_default_is_served() -> None:
+    # BoxRouter's create that names no size asks for this (`x-boxrouter-default-resources` in its
+    # OpenAPI) and prepares its standard image at it; Cloud's go-live gate reads the asks from
+    # there and holds a provider whose classes cannot meet them.
+    box = call(
+        make_provider(FakeCloud()),
+        "create",
+        CreateRequest(resources={"cpu_min": 2, "memory_min_mib": 4096}),
+        idempotency_key="key-0009",
+    )
+    assert (box.size.cpu, box.size.memory_mib) == (2, 4096)
+
+
 def test_idempotent_replay_returns_the_same_sandbox() -> None:
     cloud = FakeCloud()
     provider = make_provider(cloud)

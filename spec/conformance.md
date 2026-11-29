@@ -446,7 +446,7 @@ and its digest) cannot be given on the command line.
 | `max_lifetime_wait_ms` | Milliseconds, at least 1000, that the max-lifetime test waits and then observes. |
 | `max_live_sandboxes` | How many sandboxes the runner may hold at once (an integer, default 1). |
 | `max_mounts` | The count of volumes the max-mounts test mounts (at most 32). |
-| `oci_image` | A public OCI image reference, pinned by digest, for the prepared-image tests. |
+| `oci_image` | A public OCI image reference, pinned by digest, for the prepared-image tests and `custom_images.oci`; without it, and with no `image_marker` or `provider_artifact_image`, they use a pinned Alpine image. |
 | `original_size` | The resource request that a sandbox is created with before a snapshot resizes it. |
 | `outbound_http_url` | A public plain-HTTP URL on port 80 that returns 2xx without a redirect. |
 | `outbound_tcp_echo` | A map `{host, port}` of a public TCP echo service (not port 80 or 443). |

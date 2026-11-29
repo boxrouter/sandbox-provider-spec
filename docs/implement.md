@@ -183,7 +183,10 @@ the four operations fails the tester (`operation images differs`).
   the image, and reach no registry. Registry credentials are write-only: never return or log them.
 - **Every image alike.** Make any OCI image or Dockerfile runnable, and never treat one image
   differently by its name or reference. What you need to run an arbitrary image (an entrypoint, an
-  init wrapper) is part of your own build.
+  init wrapper) is part of your own build. An image may have no `bash` and no `python3` (the
+  tester's default image, Alpine, has neither), so a helper you run inside the sandbox to carry out
+  a command, a file call or a terminal comes with your build too, as Example Cloud's tools do in
+  the template.
 - **The result.** A `PreparedImage` in state `preparing`, `ready` or `failed` (with an `error` body).
   A consumer reads `image.get` until `ready`, then creates with
   `image: {"provider_artifact": "<id>"}`. `image.delete` returns on acceptance, and afterwards the

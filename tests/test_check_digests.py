@@ -584,6 +584,7 @@ SHARED_BEFORE_SANDBOX_REACH = (
 SHARED_BEFORE_UNSUPPORTED_DETAILS = (
     "sha256:f0357e7cc3bf3a1ec7d4d60482435da8161f49e2799d3f5198398654a8763cbb"
 )
+SHARED_BEFORE_RUN_IMAGE = "sha256:876fa9cd90683078417ea2e4f99c506fcfdfd806e894ae6e4f659e9eec6fd6f9"
 
 
 def test_only_the_recorded_previous_shared_digests_count() -> None:
@@ -591,8 +592,9 @@ def test_only_the_recorded_previous_shared_digests_count() -> None:
     failed step), SPS 0.5.41 changed runner.py (a driver may name tests it does not claim), SPS
     0.5.52 changed runner.py (derived prepared-image, lifetime and size values) and SPS 0.5.54
     changed it again (`dockerfile_from`), the `fixture.sandbox_reach` step changed it once
-    more (a dispatch line), and driver.py's `Unsupported` gained a `details` map, each with no
-    change to any check result.
+    more (a dispatch line), driver.py's `Unsupported` gained a `details` map, and runner.py gave
+    `custom_images.oci` the pinned Alpine image for a run that names no image (`run_image`), each
+    with no change to any check result that counts.
 
     A digest recorded under a shared digest from before either stands; one recorded under any
     other shared digest stays stale.
@@ -606,6 +608,7 @@ def test_only_the_recorded_previous_shared_digests_count() -> None:
         SHARED_BEFORE_0_5_54,
         SHARED_BEFORE_SANDBOX_REACH,
         SHARED_BEFORE_UNSUPPORTED_DETAILS,
+        SHARED_BEFORE_RUN_IMAGE,
     ]
     assert all(isinstance(reason, str) and "\n" not in reason for reason in history.values())
     assert digests.shared_digest() not in {
@@ -616,6 +619,7 @@ def test_only_the_recorded_previous_shared_digests_count() -> None:
         SHARED_BEFORE_0_5_54,
         SHARED_BEFORE_SANDBOX_REACH,
         SHARED_BEFORE_UNSUPPORTED_DETAILS,
+        SHARED_BEFORE_RUN_IMAGE,
     }
 
     catalog = load(spec_dir() / "catalog.yaml")
@@ -631,6 +635,7 @@ def test_only_the_recorded_previous_shared_digests_count() -> None:
         before_unsupported_details = digests.check_digest(
             test, catalog, SHARED_BEFORE_UNSUPPORTED_DETAILS
         )
+        before_run_image = digests.check_digest(test, catalog, SHARED_BEFORE_RUN_IMAGE)
         unknown = digests.check_digest(test, catalog, "sha256:" + "0" * 64)
         assert old != current
         assert digests.check_digest_stands(test, current, suite.digest)
@@ -641,6 +646,7 @@ def test_only_the_recorded_previous_shared_digests_count() -> None:
         assert digests.check_digest_stands(test, before_0_5_54, suite.digest)
         assert digests.check_digest_stands(test, before_sandbox_reach, suite.digest)
         assert digests.check_digest_stands(test, before_unsupported_details, suite.digest)
+        assert digests.check_digest_stands(test, before_run_image, suite.digest)
         assert not digests.check_digest_stands(test, unknown, suite.digest)
         assert not digests.check_digest_stands(test, None, suite.digest)
 

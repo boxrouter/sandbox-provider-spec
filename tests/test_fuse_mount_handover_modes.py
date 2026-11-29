@@ -429,9 +429,14 @@ def test_sps123_source_and_check_digest_are_unchanged() -> None:
     test = tests["fuse_mount.provider_terminal_handover"]
     assert check_digests((test,)) == {
         "fuse_mount.provider_terminal_handover": (
-            "sha256:38af3021bd90f513e6add6296cebd60f5901be92fb1a1664706b87cfb5407c0d"
+            "sha256:de9161b9faa6ac9b4d584091b603cede30a43818df66deb2e45b842bb4466da8"
         )
     }
+    # runner.py's default image for `custom_images.oci` (`run_image`) moved the shared digest; the
+    # digest recorded under the shared digest it displaced stands.
+    assert check_digest_stands(
+        test, "sha256:38af3021bd90f513e6add6296cebd60f5901be92fb1a1664706b87cfb5407c0d", None
+    )
     # driver.py's `Unsupported.details` moved the shared digest once more; the digest recorded
     # under the shared digest it displaced stands.
     assert check_digest_stands(

@@ -22,6 +22,7 @@ from sandbox_provider_spec import fixtures as fixtures_module
 from sandbox_provider_spec.cli import main
 from sandbox_provider_spec.driver import resource
 from sandbox_provider_spec.fixtures import DERIVED, FIXTURES, FixtureError, read_fixtures
+from sandbox_provider_spec.runner import ALPINE_IMAGE
 from sandbox_provider_spec.v1 import (
     CreateRequest,
     Discovery,
@@ -54,13 +55,15 @@ def images_fixture() -> Any:
 # --- --fixture and --fixtures ---------------------------------------------------------------
 
 
-def test_a_supplied_fixture_makes_its_test_run_and_a_missing_one_stays_not_run(
+def test_a_supplied_fixture_makes_its_test_run_on_that_image_and_none_runs_it_on_alpine(
     images: ImageProvider,
 ) -> None:
-    options = TestOptions(tests=("custom_images.oci",))
-    missing = run_tests(images, options)
-    assert outcome(missing) == {"custom_images.oci": "not_run"}
-    assert reasons(missing) == {"custom_images.oci": "fixture_missing"}
+    # Every Linux class claims `custom_images` `source: oci` from Provider API 1.2, so a run that
+    # names no image proves the claim on the tester's pinned Alpine image.
+    default = run_tests(images, TestOptions(tests=("custom_images.oci",)))
+    assert outcome(default) == {"custom_images.oci": "passed"}
+    assert [item["request"].source.oci for item in ImageProvider.seen] == [ALPINE_IMAGE]
+    ImageProvider.seen.clear()
 
     given = {"oci_image": f"docker.io/library/alpine@{DIGEST}", "image_marker": "Alpine Linux"}
     supplied = run_tests(ImageProvider(), TestOptions(tests=("custom_images.oci",), fixtures=given))

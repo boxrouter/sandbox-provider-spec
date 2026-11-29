@@ -21,7 +21,7 @@ from test_openapi import validator
 from test_tester import LocalProvider, example, with_gates, with_operations
 
 from sandbox_provider_spec.driver import NotRun
-from sandbox_provider_spec.runner import ALPINE_IMAGE
+from sandbox_provider_spec.runner import ALPINE_IMAGE, resolve
 from sandbox_provider_spec.v1 import (
     CreateRequest,
     Discovery,
@@ -802,6 +802,25 @@ def test_the_prepared_image_tests_use_pinned_alpine_without_the_fixture(
     assert "passed" in tests.values(), tests
     prepared = {getattr(item["request"].source, "oci", None) for item in ImageProvider.seen}
     assert prepared == {ALPINE_IMAGE}
+
+
+def test_the_custom_image_test_uses_pinned_alpine_when_the_run_names_no_image() -> None:
+    # Every Linux class claims `custom_images` `source: oci` from Provider API 1.2, so the test that
+    # proves the claim needs no fixture, as the prepared-image tests need none.
+    assert resolve("$runner.oci_image", {}, {}) == ALPINE_IMAGE
+    assert resolve("$runner.image_marker", {}, {}) == "Alpine Linux"
+    given = {"oci_image": UBUNTU, "image_marker": "Ubuntu"}
+    assert resolve("$runner.image_marker", {}, given) == "Ubuntu"
+    # A run that names an image keeps every rule it had: nothing is filled in with Alpine's.
+    for fixtures, field in (
+        ({"oci_image": UBUNTU}, "image_marker"),
+        ({"image_marker": "Ubuntu"}, "oci_image"),
+        ({"provider_artifact_image": "img-1"}, "image_marker"),
+        ({"provider_artifact_image": "img-1"}, "oci_image"),
+    ):
+        with pytest.raises(NotRun) as missing:
+            resolve(f"$runner.{field}", {}, fixtures)
+        assert str(missing.value) == "fixture_missing", (fixtures, field)
 
 
 def test_an_oci_image_without_its_marker_leaves_the_prepare_test_not_run(

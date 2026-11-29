@@ -168,7 +168,11 @@ FIXTURES: Mapping[str, str] = {
     ),
     "max_live_sandboxes": "How many sandboxes the runner may hold at once (an integer, default 1).",
     "max_mounts": "The count of volumes the max-mounts test mounts (at most 32).",
-    "oci_image": "A public OCI image reference, pinned by digest, for the prepared-image tests.",
+    "oci_image": (
+        "A public OCI image reference, pinned by digest, for the prepared-image tests and "
+        "`custom_images.oci`; without it, and with no `image_marker` or `provider_artifact_image`, "
+        "they use a pinned Alpine image."
+    ),
     "original_size": (
         "The resource request that a sandbox is created with before a snapshot resizes it."
     ),
