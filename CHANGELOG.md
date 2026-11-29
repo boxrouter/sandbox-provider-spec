@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.9.1 — 2026-11-29
+
+- Refreshed provider reports from the prober.
+
 ## 0.9.0 — 2026-11-29
 
 - Prepared images are an optional section again. Provider API 1.2, whose one rule
