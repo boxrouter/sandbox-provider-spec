@@ -34,9 +34,42 @@ Control requests and results are JSON (`application/json`, UTF-8). A request bod
 - A provider **MUST** refuse a request that has a field this contract does not define, with <!-- rule: provider-api/unknown-fields-refused -->
   `invalid_request`, so that a requirement is never dropped silently.
 
-A consumer ignores result fields that it does not know. A provider may add result fields only with
-the prefix `x-<provider_id>-`. A newer consumer therefore learns when an older provider cannot
-honor a field, and an older provider never drops it.
+A newer consumer therefore learns when an older provider cannot honor a field, and an older
+provider never drops it. A provider may add result fields of its own only with the prefix
+`x-<provider_id>-`.
+
+A result can come from a provider of a later minor (section 13), which may state a word that the
+consumer's version does not define: a field, a resource fact, a section, a knob, an optional
+operation, a price item or unit, or another value of a word list. The consumer reads such a result
+by leaving out what it does not define, in the narrowest unit that keeps the rest true.
+
+- A consumer **MUST** leave out a result field that its version does not define, and **MUST** <!-- rule: provider-api/unknown-words-left-out -->
+  leave out the narrowest of these units that holds a word its version does not define: one
+  resource fact, one section, one variant of a section, one optional operation, one price, one
+  provider time, one discovery class, the lines of one cost, or one terminal message from the
+  provider (section 16). It **MUST** refuse the result when no unit holds the word.
+
+The units decide what each kind of addition does to a consumer written before it:
+
+- A fact or section that is left out is unknown. It never satisfies a requirement, and the
+  consumer cannot send a request that names it, because requests stay strict (rule
+  `provider-api/unknown-fields-refused`).
+- A fact with a value that the consumer does not define is left out whole, so an unknown value
+  never counts as a known one; a word list can carry order (the first `arch` is the default).
+- A field that the consumer does not define inside a fact or a price leaves out that fact or
+  price, so a price is never applied without every rule that it states. An item without a price
+  has an unknown price, never a zero price.
+- A cost with a line that holds an unknown item or unit is read with no lines, so the consumer
+  takes the provider's `total_usd`, or has no figure when the cost states none. Without one line,
+  a consumer that adds up the lines would count too little.
+- A class field with an unknown value, such as `lifetime_enforced_by`, leaves out the class. A
+  discovery with no class left offers the consumer nothing.
+- A record's state, such as a sandbox's `state`, is in no unit: 1.x never adds such a value
+  (section 13), so a result that states one is refused.
+
+A tool that judges a provider, such as the conformance tester, reads the provider's results
+strictly: a word that its version does not define fails, so a misspelled fact or section fails
+conformance instead of being left out.
 
 ## 3. Identifiers
 
@@ -394,6 +427,20 @@ out. 1.1 requires `cost` (section 10). A consumer reads
 `spec_version` and sends only the fields of that minor or older; because a provider refuses
 unknown request fields (section 2), a requirement is never dropped without notice. A 2.0 would be
 a new path (`/v2`), served beside `/v1` for a transition period.
+
+A minor adds a word only where a consumer that leaves it out (rule
+`provider-api/unknown-words-left-out`) still reads everything else correctly. A new field never
+changes what the other fields of its object mean, except in a fact or a price, which a consumer
+leaves out whole. These changes therefore need a 2.0:
+
+- a new error code or error `outcome` (section 11);
+- a new value of a field that no unit of section 2 holds: the `state` of a sandbox, a snapshot, a
+  prepared image, a destroy or delete result or a process's output, a sandbox's `at_end`, a
+  snapshot's `keeps`, a cost's `status` or `source`, an output chunk's `stream`, a directory
+  entry's `type`, or a preview link's `access` or `credential`;
+- a new request field that every provider must accept;
+- a new meaning for a word that 1.x already defines, or a new word that narrows what a consumer
+  concluded from the words it knows.
 
 Every class in 1.x is a Linux sandbox today, and the API is built so that another operating system
 can be added without changing anything a Linux provider or client relies on. A class states its

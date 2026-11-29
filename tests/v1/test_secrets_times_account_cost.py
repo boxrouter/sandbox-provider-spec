@@ -301,15 +301,26 @@ def test_times_round_trip_on_a_sandbox_and_are_optional() -> None:
     "time",
     [
         {"kind": "billed_start", "at": "2026-11-13T10:00:02Z"},
-        {"kind": "born", "at": "2026-11-13T10:00:02Z", "source": "x"},
         {"kind": "created", "at": "2026-11-13 10:00:02", "source": "x"},
         {"kind": "created", "at": "2026-11-13T10:00:02Z", "source": ""},
-        {"kind": "created", "at": "2026-11-13T10:00:02Z", "source": "x", "note": 1},
     ],
 )
 def test_a_malformed_time_on_a_sandbox_is_refused(time: dict[str, Any]) -> None:
     with pytest.raises(WireError):
         from_json(Sandbox, {**example("Sandbox"), "times": [time]})
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+def test_a_time_of_a_later_minor_is_left_out_and_refused_strictly() -> None:
+    """A kind or field that this version does not define may come from a later minor: a
+    consumer leaves out that time, or that field, and the tester refuses it."""
+    born = {"kind": "born", "at": "2026-11-13T10:00:02Z", "source": "x"}
+    noted = {"kind": "created", "at": "2026-11-13T10:00:02Z", "source": "x", "note": 1}
+    sandbox = from_json(Sandbox, {**example("Sandbox"), "times": [born, noted]})
+    assert [(t.kind, t.source) for t in sandbox.times] == [("created", "x")]
+    for time in (born, noted):
+        with pytest.raises(WireError):
+            from_json(Sandbox, {**example("Sandbox"), "times": [time]}, strict=True)
 
 
 def test_times_kinds_are_the_fourteen_provider_time_kinds() -> None:

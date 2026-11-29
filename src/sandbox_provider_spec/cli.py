@@ -285,9 +285,11 @@ def _test(args: argparse.Namespace) -> int:
             # pylint: disable-next=import-outside-toplevel
             from sandbox_provider_spec.v1.http_client import HttpProvider  # noqa: PLC0415
 
-            provider: Provider = HttpProvider(target, credentials["token"])
+            # Strict: a provider's result with a field or word this version does not define
+            # fails, where a consumer would leave it out.
+            provider: Provider = HttpProvider(target, credentials["token"], strict=True)
             new_client: Callable[[], Provider] = lambda: HttpProvider(  # noqa: E731
-                target, credentials["token"]
+                target, credentials["token"], strict=True
             )
         else:
             provider_class = _load_provider_class(target, "test")

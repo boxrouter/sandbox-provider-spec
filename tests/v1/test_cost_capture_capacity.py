@@ -192,12 +192,20 @@ def test_a_null_capacity_field_means_unknown_and_stays_null() -> None:
         {"prepaid": {"balance_usd": 4.5, "past_due": False}},
         {"prepaid": {"balance_usd": "4.5"}},
         {"can_start": "yes"},
-        {"unknown_field": 1},
     ],
 )
 def test_a_malformed_capacity_is_refused(broken: dict[str, Any]) -> None:
     with pytest.raises(WireError):
         from_json(AccountCapacity, {**example("AccountCapacity"), **broken})
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+def test_a_capacity_field_of_a_later_minor_is_left_out_and_refused_strictly() -> None:
+    sent = example("AccountCapacity")
+    later = {**sent, "unknown_field": 1}
+    assert from_json(AccountCapacity, later) == from_json(AccountCapacity, sent)
+    with pytest.raises(WireError):
+        from_json(AccountCapacity, later, strict=True)
 
 
 def test_every_capacity_field_is_required() -> None:

@@ -1730,8 +1730,13 @@ components:
       type: object
       description: >-
         One priced item of a class. The four required fields are enough to publish a price list; the rest state the rules that
-        real price lists have. An item that a class does not list has an unknown price, never a zero price.
+        real price lists have. An item that a class does not list has an unknown price, never a zero price. A field that
+        a reader does not define may change what the price charges, so the reader leaves out the whole price (rule
+        `provider-api/unknown-words-left-out`); a provider's own field has the `x-<provider_id>-` prefix (section 2).
       required: [item, price_usd, unit, basis]
+      additionalProperties: false
+      patternProperties:
+        "^x-[a-z0-9-]+-": {}
       properties:
         item: {$ref: "#/components/schemas/PriceItem"}
         price_usd:
