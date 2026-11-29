@@ -7,7 +7,9 @@ provider: kubi
 verified:
   date: 2026-11-29
   # The baseline report is the adapter's tester run; the adapter calls Kubi's HTTP API with httpx.
-  sdks: {"sandbox-provider-spec": "0.5.205"}
+  sdks:
+    httpx: 0.28.1
+    sandbox-provider-spec: 0.7.9
 resources:
   kernel: dedicated
   regions: ["kubi:eu-1"]
@@ -45,26 +47,26 @@ evidence:
     quote: "End time of a disposable screen 60 seconds to 30 days"
   lifetime_timer.enforced_by:
     tests: [contract.lifetime_ends]
-    report: reports/tester-default-core.json
+    report: reports/tester-default-core-20261129T1710Z.json
   lifetime_timer.counts_paused_time:
     source: https://docs.trykubi.com/concepts/screens
     read: '2026-11-29'
     quote: "Until its end time, or 7 days after it stops"
   lifetime_timer.at_end:
     tests: [contract.lifetime_ends]
-    report: reports/tester-default-core.json
+    report: reports/tester-default-core-20261129T1710Z.json
   gates.processes.0.input:
     tests: [processes.input.false]
-    report: reports/tester-default-core.json
+    report: reports/tester-default-core-20261129T1710Z.json
   gates.processes.0.cancel:
     tests: [processes.cancel.true]
-    report: reports/tester-default-core.json
+    report: reports/tester-default-core-20261129T1710Z.json
   gates.processes.0.reattach:
     tests: [processes.reattach.true]
-    report: reports/tester-default-core.json
+    report: reports/tester-default-core-20261129T1710Z.json
   gates.pause_resume.0.keeps:
     tests: [pause_resume.files_only]
-    report: reports/tester-default-core.json
+    report: reports/tester-default-core-20261129T1710Z.json
   gates.desktop.0.live_view:
     tests: [coverage.desktop.live_view]
-    report: reports/native-desktop.json
+    report: reports/native-desktop-20261129T1536Z.json
