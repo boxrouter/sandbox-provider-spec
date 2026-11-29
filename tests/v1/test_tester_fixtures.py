@@ -58,7 +58,7 @@ def images_fixture() -> Any:
 def test_a_supplied_fixture_makes_its_test_run_on_that_image_and_none_runs_it_on_alpine(
     images: ImageProvider,
 ) -> None:
-    # Every Linux class claims `custom_images` `source: oci` from Provider API 1.2, so a run that
+    # A class that claims `custom_images` `source: oci` is checked by default, so a run that
     # names no image proves the claim on the tester's pinned Alpine image.
     default = run_tests(images, TestOptions(tests=("custom_images.oci",)))
     assert outcome(default) == {"custom_images.oci": "passed"}

@@ -11,9 +11,9 @@ translation: a comment above each method names the Example Cloud call it maps.
 It also implements two optional sections: the directory operations and a terminal
 (`terminal_open`, over Example Cloud's own WebSocket), and claims both in discovery.
 It also offers prepared images (`image.prepare`, `image.get`, `image.list` and `image.delete`,
-from a public OCI image), which SPS requires of every Linux class, because a consumer that
-brings its own image to every provider, as a router does, needs them (rule
-`provider-api/images-required` in the specification's `spec/provider-api.md`). Its sizes include
+from a public OCI image), an optional section that a consumer needs when it brings its own image
+to your sandboxes, as a router may (section 19 of the specification's `spec/provider-api.md`).
+Its sizes include
 2 vCPU and 4 GiB, a size a router commonly asks for when a create names none. It does
 not claim two additions that a provider with the means may add: running as a named user
 (`user_selection`) and exact output bytes (`run.base64`); `docs/implement.md` says how.

@@ -83,8 +83,8 @@ def https_fixture(value: object) -> str:
 
 # The prepared-image tests (`images.v1.*`) use the run's `oci_image` and `image_marker` when it
 # gives them (a provider whose images must be Ubuntu, say) and otherwise this Alpine image. So does
-# `custom_images.oci`, which proves the `source: oci` claim that every Linux class makes from
-# Provider API 1.2 (`run_image`).
+# `custom_images.oci`, which proves the `source: oci` claim of a class that makes it
+# (`run_image`).
 ALPINE_IMAGE = (
     "docker.io/library/alpine@sha256:"
     "d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"

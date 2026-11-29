@@ -65,11 +65,9 @@ stays `unknown`; never guess a value.
 
 ## Adding a provider
 
-An adapter states `spec_version` `1.2`, which requires `cost` and prepared images. A router cannot
-bill, or accept credits for, a sandbox whose provider states no cost; reporting the quantities each
-sandbox used, from your own usage records, is enough ([Cost](docs/implement.md#cost)). A router
-also brings its own image to every provider, so every Linux class prepares images from an OCI source
-([Prepared Images](docs/implement.md#prepared-images)).
+An adapter states `spec_version` `1.1`, which requires `cost`: a router cannot bill, or accept
+credits for, a sandbox whose provider states no cost. Reporting the quantities each sandbox used,
+from your own usage records, is enough ([Cost](docs/implement.md#cost)).
 
 A declaration and its adapter describe the provider's Linux sandboxes only. A provider that
 also offers macOS, Windows, Android or iOS machines leaves those classes out for now; open an

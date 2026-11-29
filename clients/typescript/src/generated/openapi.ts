@@ -257,7 +257,7 @@ export type Limits = {
      */
     cost_final_within_seconds?: number;
     /**
-     * Largest build context (the tar archive) that `image_prepare` accepts. Stated by a provider that lists the image operations; at least 512 MiB. Required when `spec_version` is 1.2 or later.
+     * Largest build context (the tar archive) that `image_prepare` accepts. Stated by a provider that lists the image operations; at least 512 MiB.
      */
     image_context_bytes?: number;
     /**

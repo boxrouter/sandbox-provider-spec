@@ -805,7 +805,7 @@ def test_the_prepared_image_tests_use_pinned_alpine_without_the_fixture(
 
 
 def test_the_custom_image_test_uses_pinned_alpine_when_the_run_names_no_image() -> None:
-    # Every Linux class claims `custom_images` `source: oci` from Provider API 1.2, so the test that
+    # A class that claims `custom_images` `source: oci` is checked by default, so the test that
     # proves the claim needs no fixture, as the prepared-image tests need none.
     assert resolve("$runner.oci_image", {}, {}) == ALPINE_IMAGE
     assert resolve("$runner.image_marker", {}, {}) == "Alpine Linux"

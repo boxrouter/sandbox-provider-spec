@@ -52,7 +52,7 @@ A minor release only adds: nothing that a provider does becomes wrong in a later
 - Kinds of provider time and types of terminal message.
 - A class for another operating system, which is never `default`.
 
-A minor may also require an operation that an earlier minor left optional, only of a provider whose discovery states that minor or a later one: `spec_version` `1.1` requires `cost`, and `1.2` requires prepared images on every Linux class.
+A minor may also require an operation that an earlier minor left optional, only of a provider whose discovery states that minor or a later one: `spec_version` `1.1` requires `cost`.
 
 An unknown word never satisfies a requirement, and it is never priced. Requests stay strict: a provider refuses a request field that it does not define, so a requirement is never dropped silently. The conformance tester reads strictly, so a misspelled word fails conformance.
 
