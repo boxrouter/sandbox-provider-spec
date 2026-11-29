@@ -76,12 +76,14 @@ plans may see different classes, regions, and sizes. Prices are list prices: a p
 an account never changes them. A class is a wholesale different kind
 of sandbox, such as a container or a microVM; the main class has the id `default`.
 
-Every class describes a Linux sandbox: the required operations assume a POSIX system with `bash`
-and `python3`. A provider that also offers macOS, Windows, Android or iOS machines lists only its
-Linux classes. A class names its operating system in `os`, and 1.x defines only `linux` (also what a
-class without `os` runs). A consumer leaves out a class that names any other value, so such a class
-is never routed, tested or priced until a later version defines what each operation means on that
-system ([Provider API section 13](../spec/provider-api.md#13-versioning)); open an issue first.
+Every class in the specification is a Linux sandbox today: the required operations assume a POSIX
+system with `bash` and `python3`, so a provider that also offers machines with another operating
+system lists only its Linux classes. A class names its operating system in `os`, and 1.x defines
+only `linux` (also what a class without `os` runs). A consumer leaves out a class that names any
+other value, so such a class is never routed, tested or priced until a later version defines what
+each operation means on that system ([Provider API section 13](../spec/provider-api.md#13-versioning)).
+That is how another operating system can be added without changing anything a Linux provider or
+client relies on; open an issue before adding one.
 
 ```json
 {

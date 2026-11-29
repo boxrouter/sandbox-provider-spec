@@ -395,8 +395,9 @@ out. 1.1 requires `cost` (section 10). A consumer reads
 unknown request fields (section 2), a requirement is never dropped without notice. A 2.0 would be
 a new path (`/v2`), served beside `/v1` for a transition period.
 
-Every class in 1.x is a Linux sandbox so far. A class states its operating system in `os`: 1.x
-defines only `linux`, and a class that leaves `os` out runs Linux. A later minor may define another
+Every class in 1.x is a Linux sandbox today, and the API is built so that another operating system
+can be added without changing anything a Linux provider or client relies on. A class states its
+operating system in `os`: 1.x defines only `linux`, and a class that leaves `os` out runs Linux. A later minor may define another
 value without breaking a consumer written before it, because such a consumer never reads that class.
 
 - A consumer **MUST** leave out every class whose `os` is a value that it does not define, before <!-- rule: provider-api/other-systems-left-out -->

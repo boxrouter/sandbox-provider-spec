@@ -443,16 +443,16 @@ built on an earlier candidate reads them as words its version does not define.
   isolation facts, and it quotes what a provider says about keeping a sandbox's content
   (`data_retention`) and the audits it holds (`compliance`) without verifying either. Each
   user owns their security model.
-- **Linux.** A sandbox runs Linux: the baseline assumes a POSIX system with `bash` and
-  `python3`. Providers that offer macOS or Windows machines declare only their Linux
-  sandboxes. Runtimes that run only code compiled for them, such as WebAssembly components
-  and JavaScript isolates, grant capabilities per interface instead, and so are a different
-  kind of sandbox from the ones this specification describes; so are the controls an agent
-  harness applies to processes on its own host. If classes for other operating systems are
-  added, a declaration that names none describes a Linux sandbox, so existing declarations
-  keep their meaning.
+- **Operating systems.** Every sandbox in the specification is Linux today: the baseline
+  assumes a POSIX system with `bash` and `python3`, so a provider that also offers machines
+  with another operating system declares only its Linux sandboxes. The specification is
+  built so that other operating systems can be added without changing anything a Linux
+  provider or client relies on. Runtimes that run only code compiled for them, such as
+  WebAssembly components and JavaScript isolates, grant capabilities per interface instead,
+  and so are a different kind of sandbox from the ones this specification describes; so are
+  the controls an agent harness applies to processes on its own host.
 
-  Whatever a later version adds for macOS, Windows, Android, iOS or another kind of machine,
+  Whatever a later version adds for another operating system or another kind of machine,
   these two rules already hold, so that it can only add:
 
   - A class, declaration or request that names no operating system means Linux. <!-- rule: scope/linux-is-the-default -->
