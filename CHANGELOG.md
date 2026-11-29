@@ -3,6 +3,16 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.6.3 — 2026-11-29
+
+- Tester: a provider fault during the end-of-run cleanup sweep no longer crashes the run before
+its report is written. A `list`, `snapshot.list` or `image.list` that fails while the sweep
+looks for the run's leftovers is recorded as a cleanup failure of that kind — what the run
+left behind is then unknown — and the other kinds are still swept. A run whose cleanup is not
+confirmed does not pass: the report is written and the exit status is non-zero, as the README
+and implement guide now say. The `finish` a native driver reports for `conformance run` is
+recorded the same way instead of ending the run without a report.
+
 ## 0.6.2 — 2026-11-29
 
 - The template's README says that the template is Apache-2.0 here and in `providers/example/` of sandbox-provider-adapters, and points to that repository's CONTRIBUTING.md for the licence of a contributed adapter.
