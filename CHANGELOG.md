@@ -3,6 +3,13 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.11 — 2026-11-29
+
+- The tester runs `facts.inbound_from_sandboxes` in a default run whenever a class states
+`inbound_from_sandboxes: none` (no section claims the fact, so before it ran only when selected by
+name). The `contract.create_meets_stated_values` test now also asks `inbound_from_sandboxes` when a
+class states it, so a create that asks the value a class states is not refused.
+
 ## 0.7.10 — 2026-11-29
 
 - The template adapter adds a 2 vCPU, 4 GiB size, and a test that a create asking for it is served. A create on BoxRouter that names no size asks for that much, and Cloud prepares its standard image at that size, so a provider copied from the template with only 2 GiB could not serve either.
