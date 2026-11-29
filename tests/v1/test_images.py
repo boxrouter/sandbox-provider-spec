@@ -685,12 +685,13 @@ def test_the_dockerfile_test_sends_a_tar_context_with_its_size(provider: ImagePr
         assert archive.getnames() == ["copied.txt"]
 
 
-def test_a_provider_without_the_claim_has_the_images_tests_unsupported(
+def test_a_provider_without_the_claim_has_the_images_tests_not_run(
     provider: ImageProvider,
 ) -> None:
     ImageProvider.claim = False
     report = run_tests(provider, TestOptions(tests=("images.",)))
-    assert {row["result"] for row in report["tests"]} == {"unsupported"}
+    assert {row["result"] for row in report["tests"]} == {"not_run"}
+    assert report.all_passed
     assert not any(line.startswith("section images") for line in report.lines)
 
 
@@ -788,7 +789,7 @@ def test_the_prepared_image_tests_use_the_runs_oci_image_and_marker(
         tests=IMAGE_TESTS, fixtures={"oci_image": UBUNTU, "image_marker": "Ubuntu"}
     )
     tests = outcome(run_tests(provider, options))
-    assert set(tests.values()) <= {"passed", "unsupported"} and "passed" in tests.values(), tests
+    assert set(tests.values()) <= {"passed", "not_run"} and "passed" in tests.values(), tests
     prepared = {getattr(item["request"].source, "oci", None) for item in ImageProvider.seen}
     assert prepared == {UBUNTU}
 
@@ -888,7 +889,7 @@ def test_a_class_without_the_image_operations_still_prepares_no_other_source() -
         report = run_tests(ArtifactProvider(), TestOptions(tests=("images.v1.prepare_oci",)))
         (row,) = report["tests"]
         assert (row["result"], row["reason"]) == (
-            "unsupported",
+            "not_run",
             "discovery does not claim the section that needs this operation",
         )
         assert ImageProvider.seen == []

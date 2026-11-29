@@ -27,6 +27,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, ClassVar, TypeVar
 
+import httpx
 import jsonschema
 import pytest
 
@@ -65,7 +66,13 @@ from sandbox_provider_spec.v1 import (
 )
 from sandbox_provider_spec.v1 import suite_driver_cleanup as suite_driver_cleanup_module
 from sandbox_provider_spec.v1 import tester as tester_module
-from sandbox_provider_spec.v1.suite_driver import RUN_LABEL, ProviderDriver
+from sandbox_provider_spec.v1.http_client import HttpProvider
+from sandbox_provider_spec.v1.server import create_app
+from sandbox_provider_spec.v1.suite_driver import (
+    NO_STATIC_DISCOVERY,
+    RUN_LABEL,
+    ProviderDriver,
+)
 from sandbox_provider_spec.v1.tester import (
     COST_TESTS,
     QUICK_SKIPS,
@@ -637,7 +644,7 @@ def test_driver_maps_unsupported_and_other_errors(driver: ProviderDriver) -> Non
     made = driver.call("create", None, {})
     with pytest.raises(Unsupported):
         driver.call("pause", made, {})
-    with pytest.raises(Unsupported):
+    with pytest.raises(NotRun):
         driver.call("create", None, {"volumes": []})
     with pytest.raises(NativeFailure) as failure:
         driver.call("files.read_bytes", {"resource": made["resource"]}, {"path": "/nonexistent/x"})
@@ -1468,8 +1475,9 @@ def test_a_1_0_provider_that_states_no_final_window_does_not_offer_cost() -> Non
     assert "contract.discovery_valid" in left_out
     explicit = run_tests(NoCost(), TestOptions(tests=("contract.cost_final",)))
     assert [line for line in explicit.lines if line.startswith("contract.cost")] == [
-        "contract.cost_final unsupported"
+        "contract.cost_final not_run"
     ]
+    assert explicit.all_passed
 
 
 def test_a_stated_window_beyond_the_testers_limit_is_not_run() -> None:
@@ -1655,13 +1663,14 @@ def test_a_provider_that_does_the_commands_work_passes_the_directories_section()
 
 
 @pytest.mark.usefixtures("local_paths")
-def test_a_provider_that_does_not_claim_the_operations_has_them_unsupported() -> None:
+def test_a_provider_that_does_not_claim_the_operations_has_the_tests_not_run() -> None:
     class Unclaimed(ContractProvider, manifest=False):
         async def discovery(self) -> Discovery:
             return with_operations(())
 
     report = run_tests(Unclaimed(), TestOptions(tests=("directories.",)))
-    assert {row["result"] for row in report["tests"]} == {"unsupported"}
+    assert {row["result"] for row in report["tests"]} == {"not_run"}
+    assert report.all_passed
     assert not any(line.startswith("section directories") for line in report.lines)
 
 
@@ -1669,7 +1678,7 @@ def test_exists_runs_the_command_until_the_operation_is_claimed(driver: Provider
     # No discovery yet: nothing is claimed, so `files.exists` is `test -e`.
     made = driver.call("create", None, {})
     assert driver.call("files.exists", made, {"path": "/tmp"}) == {"exists": True}
-    with pytest.raises(Unsupported):
+    with pytest.raises(NotRun):
         driver.call("files.exists", made, {"path": "/tmp", "native": True})
 
 
@@ -1830,12 +1839,13 @@ def test_a_provider_that_claims_run_base64_but_returns_text_fails_its_test() -> 
     assert results(Lossy(), ("run.base64",)) == {"run.base64": "differs"}
 
 
-def test_a_class_that_does_not_claim_run_base64_has_its_test_unsupported() -> None:
+def test_a_class_that_does_not_claim_run_base64_has_its_test_not_run() -> None:
     # `run.user` is not run here: its setup steps would add a user on this machine.
     report = run_tests(ContractProvider(), TestOptions(tests=("run.base64",)))
     assert {str(row["id"]): str(row["result"]) for row in report["tests"]} == {
-        "run.base64": "unsupported"
+        "run.base64": "not_run"
     }
+    assert report.all_passed
 
 
 class TimedProvider(ContractProvider, manifest=False):
@@ -1953,7 +1963,11 @@ def test_memory_totals_untrusted_round_trips_and_defaults_to_nothing() -> None:
 def test_discovery_within_static_row_passes_fails_and_skips() -> None:
     row = ("contract.discovery_within_static",)
     absent = run_tests(ContractProvider(), TestOptions(tests=row))
-    assert [r["result"] for r in absent["tests"]] == ["unsupported"]  # no static discovery stated
+    # No static discovery stated: the row cannot apply, so it is `not_run` and the run passes.
+    assert [(r["result"], r.get("reason")) for r in absent["tests"]] == [
+        ("not_run", NO_STATIC_DISCOVERY)
+    ]
+    assert absent.all_passed
 
     class Stated(ContractProvider, manifest=False):
         extra_region = False
@@ -1978,6 +1992,20 @@ def test_discovery_within_static_row_passes_fails_and_skips() -> None:
 
     failed = run_tests(Wider(), TestOptions(tests=row))
     assert [r["result"] for r in failed["tests"]] == ["differs"]
+
+
+@pytest.mark.rule("provider-api/discovery-within-static")
+def test_discovery_within_static_over_http_is_not_applicable_and_the_run_passes() -> None:
+    """A URL target is the live suite's form: the served process's own word cannot set its
+    ceiling, so the row is `not_run` with a reason the run does not count, and the `test`
+    command's all-passed gate (its exit-0 condition) holds."""
+    app = create_app(ContractProvider)
+    provider = HttpProvider("https://provider.test", "k", transport=httpx.ASGITransport(app))
+    report = run_tests(provider, TestOptions(tests=("contract.discovery_within_static",)))
+    assert [(r["result"], r.get("reason")) for r in report["tests"]] == [
+        ("not_run", NO_STATIC_DISCOVERY)
+    ]
+    assert report.all_passed
 
 
 def test_reports_dir_names_one_class_and_one_selection(tmp_path: Path) -> None:
@@ -2055,12 +2083,12 @@ def test_a_claimed_section_with_only_coverage_rows_runs_them_by_default() -> Non
     assert chosen({"snapshots": {"keeps": "files_only"}}) == set()  # sections with tests unchanged
 
 
-def test_driver_answers_unsupported_for_an_end_state_1_0_cannot_name(
+def test_driver_cannot_run_an_end_state_1_0_cannot_name(
     driver: ProviderDriver,
 ) -> None:
     """`at_end: stopped` is not a 1.0 value (destroyed | paused): sent over HTTP it was a
-    `WireError`, so the driver says `unsupported` and sends nothing."""
-    with pytest.raises(Unsupported):
+    `WireError`, so the driver reads the request as not applicable and sends nothing."""
+    with pytest.raises(NotRun):
         driver.call("create", None, {"at_end": "stopped"})
 
 

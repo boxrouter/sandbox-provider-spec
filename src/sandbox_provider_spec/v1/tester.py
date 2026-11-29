@@ -19,7 +19,7 @@ from sandbox_provider_spec.run_id import run_id
 from sandbox_provider_spec.runner import now
 from sandbox_provider_spec.suite import Suite, Test, read_suite, suite_path
 from sandbox_provider_spec.v1.provider import Provider
-from sandbox_provider_spec.v1.suite_driver import ProviderDriver
+from sandbox_provider_spec.v1.suite_driver import NO_STATIC_DISCOVERY, ProviderDriver
 from sandbox_provider_spec.v1.suite_driver_allocation import AllocationDriver
 from sandbox_provider_spec.v1.suite_driver_stated_facts import NO_STATED_FACT
 from sandbox_provider_spec.v1.two_instances import two_instances
@@ -48,11 +48,36 @@ LIFETIME_NOT_CLAIMED = (
     "not_claimed: the class states lifetime_enforced_by router, so the router ends its sandboxes"
 )
 
+# An optional operation or statement that a claim leaves out answers `unsupported` with one of
+# these reasons (`unsupported_operations`, and the driver guards that look a value up in it):
+# the provider was never asked, so a run reads the row as `not_run` for a reason it cannot be
+# blamed for, never as the absence the provider answered for.
+SECTION_NOT_CLAIMED = "discovery does not claim the section that needs this operation"
+SNAPSHOT_COST_NOT_CLAIMED = "the class states snapshot_cost unavailable"
+
 # A test that cannot apply to this form of the provider says so with one of these reasons, and
 # then counts for neither its section nor the run: the Python form has no link to reuse.
 DIRECT_OCI_NOT_CLAIMED = "direct_oci_uses_separate_check"
 NOT_APPLICABLE = frozenset(
-    {"the Python form has no link", LIFETIME_NOT_CLAIMED, DIRECT_OCI_NOT_CLAIMED, NO_STATED_FACT}
+    {
+        "the Python form has no link",
+        LIFETIME_NOT_CLAIMED,
+        DIRECT_OCI_NOT_CLAIMED,
+        NO_STATED_FACT,
+        NO_STATIC_DISCOVERY,
+        # The provider does not claim, state or return what the test needs.
+        SECTION_NOT_CLAIMED,
+        SNAPSHOT_COST_NOT_CLAIMED,
+        "discovery does not claim the directory operations",
+        "the provider reports no stored_artifacts",
+        "the provider does not state cost_final_within_seconds",
+        "the provider does not state cost_batch_max",
+        # The 1.0 driver cannot express the request to the provider.
+        "SPS 1.0 has no user selection for file links",
+        "a create input that SPS 1.0 does not define",
+        "an image that SPS 1.0 cannot name",
+        "an at_end that SPS 1.0 cannot name",
+    }
 )
 
 # The tests that need an offered `cost` (contract section 10): a run of a 1.0 provider leaves them
@@ -275,9 +300,9 @@ def unsupported_operations(discovery: Discovery) -> dict[str, str]:
             gate, knob = cast("tuple[str, str]", key)
             claimed = any(variant.get(knob) is True for variant in gates.get(gate, []))
         if not claimed:
-            missing[operation] = "discovery does not claim the section that needs this operation"
+            missing[operation] = SECTION_NOT_CLAIMED
     if snapshot_cost_unavailable(discovery):
-        missing["snapshot.cost"] = "the class states snapshot_cost unavailable"
+        missing["snapshot.cost"] = SNAPSHOT_COST_NOT_CLAIMED
     return missing
 
 
@@ -724,7 +749,14 @@ def _shown(row: Mapping[str, Any]) -> str:
     """The status a summary line prints: a test that a claim leaves out reads `not_claimed`."""
     return (
         "not_claimed"
-        if row.get("reason") in {LIFETIME_NOT_CLAIMED, DIRECT_OCI_NOT_CLAIMED}
+        if row.get("reason")
+        in {
+            LIFETIME_NOT_CLAIMED,
+            DIRECT_OCI_NOT_CLAIMED,
+            SECTION_NOT_CLAIMED,
+            SNAPSHOT_COST_NOT_CLAIMED,
+            "discovery does not claim the directory operations",
+        }
         else str(row["result"])
     )
 
@@ -893,6 +925,17 @@ def run_tests(provider: Provider, options: TestOptions | None = None) -> Report:
             "reachable_url": options.reachable_url,
         }
         results, used = _run_by_class(driver, suite, discovery, fixtures)
+        # A row that met a declared absence — an optional operation or statement discovery does
+        # not make — reads `not_run`, not `unsupported`: the provider was never asked, so the row
+        # cannot apply to it and cannot fail it. An operation that IS claimed and still answers
+        # `unsupported` keeps its row `unsupported`, which fails the run.
+        absent = {SECTION_NOT_CLAIMED, SNAPSHOT_COST_NOT_CLAIMED} | set(driver.unsupported.values())
+        for row in results:
+            if row["result"] == "unsupported" and row.get("reason") in absent:
+                row["result"] = "not_run"
+                for step in cast("list[dict[str, object]]", row["steps"]):
+                    if step.get("result") == "unsupported" and step.get("reason") in absent:
+                        step["result"] = "not_run"
         if discovery is not None:
             driver.sandbox_class = default_class(discovery)
         cost_status = _probe_cost(driver, discovery)

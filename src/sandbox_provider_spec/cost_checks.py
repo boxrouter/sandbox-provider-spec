@@ -16,7 +16,6 @@ from sandbox_provider_spec.driver import (
     NativeFailure,
     NotRun,
     Observation,
-    Unsupported,
     number,
     rate_limit_pause,
 )
@@ -39,7 +38,7 @@ def final_wait_seconds(driver: ProviderDriver, inputs: Inputs) -> float:
         return number(inputs, "timeout_ms", 0) / 1000
     stated = driver.wait(driver.api.discovery()).limits.cost_final_within_seconds
     if stated is None:
-        raise Unsupported("the provider does not state cost_final_within_seconds")
+        raise NotRun("the provider does not state cost_final_within_seconds")
     if stated + _FINAL_GRACE_SECONDS > MAX_FINAL_WAIT_SECONDS:
         raise NotRun("cost_final_beyond_tester_limit")
     return stated + _FINAL_GRACE_SECONDS
