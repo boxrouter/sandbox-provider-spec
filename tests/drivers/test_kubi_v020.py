@@ -307,3 +307,26 @@ def test_a_create_whose_reply_never_came_is_cleaned_up_by_name(
     assert len(driver.resources) == 1
     driver.release(driver.resources[0])
     assert deleted == ["/v1/screens/scr_9"]
+
+
+@pytest.mark.parametrize(
+    ("status", "state", "expected"),
+    [
+        (200, "running", "running"),
+        (200, "waiting", "running"),
+        (200, "stopped", "paused"),
+        (200, "failed", "stopped"),
+        (200, "deleting", "destroyed"),
+        (404, None, "destroyed"),
+    ],
+)
+def test_get_reads_the_screen_state(
+    monkeypatch: pytest.MonkeyPatch, status: int, state: str | None, expected: str
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert (request.method, request.url.path) == ("GET", "/v1/screens/scr_1")
+        if status == 404:
+            return httpx.Response(404, json={"error": {"code": "SCREEN_NOT_FOUND"}})
+        return httpx.Response(status, json={"state": state})
+
+    assert _driver(monkeypatch, handler).get(_target(), {}) == {"state": expected}

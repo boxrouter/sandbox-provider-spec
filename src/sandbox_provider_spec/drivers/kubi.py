@@ -36,6 +36,13 @@ from sandbox_provider_spec.run_id import native_name, stale
 API = "https://api.trykubi.com/v1"  # the key and the run go to Kubi only
 ENDED = {"exited", "killed", "timed_out", "lost"}
 APPLIED = {"requirements", "lifetime_seconds", "labels", "at_end"}  # create's inputs it applies
+STATES = {
+    "deleting": "destroyed",
+    "deleted": "destroyed",
+    "stopping": "paused",
+    "stopped": "paused",
+    "failed": "stopped",
+}
 KEYS = {"enter": "enter", "return": "enter", "esc": "escape", "escape": "escape", "tab": "tab"}
 WAIT_S = 25  # Kubi's longest long poll on exec
 ATTEMPTS = 4
@@ -248,6 +255,15 @@ class KubiDriver(Driver):
             if isinstance(w, int) and isinstance(h, int):
                 native.size = (w, h)
         return {"resource": owned, "identity": native.screen_id}
+
+    def get(self, target: object, inputs: Inputs) -> Observation:
+        del inputs
+        r = self._call("GET", f"/screens/{screen(target).screen_id}")
+        if r.status_code == 404:
+            return {"state": "destroyed"}
+        state = str(_body(self._ok(r)).get("state", ""))
+        # Only the named states have ended or stopped; any other, a new one too, is still live.
+        return {"state": STATES.get(state, "running")}
 
     def destroy(self, target: object, inputs: Inputs) -> Observation:
         del inputs
