@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.6.7 — 2026-11-29
+
+- Docs: the implementation guide tells providers that words of a later minor are safe to state, because a client of an older minor leaves out each one it does not define (rule `provider-api/unknown-words-left-out`).
+
 ## 0.6.6 — 2026-11-29
 
 - Spec: new rule `provider-api/unknown-words-left-out` says how a consumer reads a result from a provider of a later 1.x minor. It leaves out a field that its version does not define, and the narrowest unit that holds a word its version does not define: one resource fact, one section, one variant of a section, one optional operation, one price, one provider time, one discovery class, the lines of one cost, or one terminal message. A result with an unknown word in no unit, such as a new sandbox `state`, is refused. Provider API section 13 now lists what needs a 2.0: an error code or outcome, a new value of a record's state and the other fields that no unit holds, a request field every provider must accept, and a new meaning for an existing word. `from_json` reads results this way; `from_json(..., strict=True)` and `HttpProvider(..., strict=True)` keep the strict reading, which `sandbox-provider-spec test` uses, so a provider that misspells a word still fails. Requests stay strict. A `Price` now refuses a field that the contract does not define unless the field has the provider's `x-` prefix, and a consumer leaves such a price out. A `limits` or `run` result field of a later minor no longer makes `from_json` raise `TypeError`, an acknowledgement with an added field is accepted, and the HTTP client skips a terminal message of a type it does not define.
