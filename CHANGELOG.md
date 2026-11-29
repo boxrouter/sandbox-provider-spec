@@ -3,6 +3,12 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.6.1 — 2026-11-29
+
+- Add thirteen shared conformance tests that catch the contract violations outside-adapter review found by hand, with the matching rule ids in the spec: a create that refuses a non-boolean resource ask the class states or accepts a `requirements` section it does not claim (`contract.create_meets_stated_values`, `contract.unclaimed_sections_refused`); an optional operation or a `user` knob served although unclaimed (`contract.unclaimed_operations_refused`, `contract.user_selection_unclaimed`); a `destroy` whose reported state is not what the sandbox does (`contract.destroy_consistent`); a replayed create after a destroy that makes a second sandbox (`contract.idempotent_create_after_destroy`); the label, `argv`-element and environment floors (`contract.labels_max`, `contract.argv_element_limit`, `contract.environment_limit`); output over `output_limit_bytes` answered with the caller's fault or text that is not the UTF-8 decoding of the bytes written (`contract.run_output_limit`, `contract.output_utf8`); a `files.write` onto a directory answered other than `invalid_request` (`contract.files_write_directory`); and a `calculated` cost line whose item and unit discovery does not price or whose amount is not quantity times price (`contract.cost_priced_from_discovery`). `provider-api/state-known` gets a waiver in `untested.yaml`: no shared test can make a provider invent a state to translate.
+
+This landing also fixes what the first attempt exposed in the template provider and its fake clouds: a create accepts the `root` and `outbound_traffic` asks the class states; `run`, `files.write` and `process.start` refuse the `user` knob and non-text output they do not claim; a replayed create returns the first sandbox after it ends, from the adapter's own replay record; a write onto a directory answers `invalid_request` (Docker's `get_archive` stat carries a Go FileMode, not a POSIX mode); and a job-log page holds back the bytes of a UTF-8 character cut at the page edge.
+
 ## 0.6.0 — 2026-11-29
 
 - A new resource ask and fact, `burstable`: the sandbox may use up to its declared size, while only
