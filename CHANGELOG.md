@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.6.6 — 2026-11-29
+
+- Spec: new rule `provider-api/unknown-words-left-out` says how a consumer reads a result from a provider of a later 1.x minor. It leaves out a field that its version does not define, and the narrowest unit that holds a word its version does not define: one resource fact, one section, one variant of a section, one optional operation, one price, one provider time, one discovery class, the lines of one cost, or one terminal message. A result with an unknown word in no unit, such as a new sandbox `state`, is refused. Provider API section 13 now lists what needs a 2.0: an error code or outcome, a new value of a record's state and the other fields that no unit holds, a request field every provider must accept, and a new meaning for an existing word. `from_json` reads results this way; `from_json(..., strict=True)` and `HttpProvider(..., strict=True)` keep the strict reading, which `sandbox-provider-spec test` uses, so a provider that misspells a word still fails. Requests stay strict. A `Price` now refuses a field that the contract does not define unless the field has the provider's `x-` prefix, and a consumer leaves such a price out. A `limits` or `run` result field of a later minor no longer makes `from_json` raise `TypeError`, an acknowledgement with an added field is accepted, and the HTTP client skips a terminal message of a type it does not define.
+
 ## 0.6.5 — 2026-11-29
 
 - Docs: a sandbox is defined without an operating system. The README, the implementation guide, spec.md section 13 and Provider API section 13 now say that every sandbox in the specification is Linux today and that the specification is built so other operating systems can be added without changing anything a Linux provider or client relies on. The Linux-only baseline (a POSIX system with `bash` and `python3`) and the rules `scope/linux-is-the-default`, `scope/other-systems-are-additive` and `provider-api/other-systems-left-out` are unchanged.
