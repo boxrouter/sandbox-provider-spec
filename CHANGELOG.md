@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.8.0 — 2026-11-29
+
+- The 1.x API gains terminal replay and routed image fields, all optional and claim-gated. A class that claims `terminal` with `replay: true` (which needs `reattach: true`) replays a reattached terminal's output from an `output_offset` in the new `TerminalReattachRequest` body, first sending a `gap` text frame when the oldest byte it holds is newer (it keeps at least the last 1 MiB); its `terminal.reattach` link states `input_bytes`, a displaced connection closes with 4000, and a provider-ended one with 1012. On a routed class, `image_prepare` takes `preferences` and a `{reference, credentials?}` source the router resolves, and a `PreparedImage` reports `routes`; a class that is not routed refuses each with `unsupported`. Four `terminal.v1.*` rows and three `router.image_*` rows check the rules, and the Python API gains `TerminalReattachRequest`'s offset, `TerminalLink.input_bytes`, `Terminal.gap`/`close_code`, `ReferenceSource`, `ImageRequest.preferences`, `ImageRoute` and `PreparedImage.routes`.
+
 ## 0.7.13 — 2026-11-29
 
 - Refreshed provider reports from the prober.
