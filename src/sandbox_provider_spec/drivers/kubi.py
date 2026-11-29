@@ -227,7 +227,7 @@ class KubiDriver(Driver):
         body = self._create_body(inputs)
         name = native_name(16)
         body["name"] = name
-        # Owned by its unique name before the create call, so a reply that never comes strands nothing.
+        # Owned by its unique name before the create call: a lost reply strands nothing.
         native = KubiScreen("", name)
         owned = self.own("sandbox", native, lambda: self._delete(native))
         made = _body(self._ok(self._call("POST", "/screens", json=body)))
