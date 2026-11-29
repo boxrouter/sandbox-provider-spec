@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.5.204 — 2026-11-29
+
+- Tester: a test row that meets a declared absence now reports `not_run` for a reason the run does not count, instead of `unsupported`, so a run no longer fails over an optional thing the provider never claimed or cannot apply. This covers the operations `discovery` does not list (the `unsupported` the tester itself answers for the provider), `account.stored_artifacts` where `account.capacity` reports no `stored_artifacts`, `cost.final` and `cost.batch` without their `limits` statements, a request the 1.0 driver cannot express (an undefined create input, an unnameable `image` or `at_end`, a `user` file link, a `native` `files.exists` where the directory operations are not claimed) and `discovery_within_static` over HTTP (the served process's own word cannot set its ceiling). An operation that IS claimed and still answers `unsupported` keeps its row `unsupported` and fails the run, as does a provider stating 1.1 or later without the required `cost`.
+
 ## 0.5.203 — 2026-11-29
 
 - Removes the thirteen conformance tests the previous entry announced. On the specification's own template provider — in process and over HTTP — six of the rows failed for reasons in the tests rather than in the provider: a label the runner adds pushed the 32-label row to 33, probes for operations and a `user` no class claims could not run over every transport, and a replayed create met the template's own `conflict` refusal. The new rule ids and the `provider-api/state-known` waiver go with the rows; each row returns once it passes on the template and on the served providers.
