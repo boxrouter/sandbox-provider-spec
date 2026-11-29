@@ -1,0 +1,34 @@
+{
+  "name": "sandbox-provider-spec-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A TypeScript client for any Sandbox Provider Spec (SPS) server. Built from a checkout, not published.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "generate": "openapi-ts -f openapi-ts.config.mjs",
+    "check-generated": "node scripts/check-generated.mjs",
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --test \"build-test/test/*.test.js\"",
+    "served-template": "bash scripts/served-template.sh"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "@types/node": "22.20.7",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "js-yaml": "4.3.2"
+  }
+}

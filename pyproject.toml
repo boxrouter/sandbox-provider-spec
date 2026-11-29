@@ -65,6 +65,10 @@ docs = [
     "pymarkdownlnt==0.9.41",
 ]
 
+# The TypeScript client is built from a checkout; neither the wheel nor the source archive carries it.
+[tool.hatch.build.targets.sdist]
+exclude = ["clients"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/sandbox_provider_spec"]
 exclude = ["src/sandbox_provider_spec/data/**"]

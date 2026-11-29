@@ -1,4 +1,4 @@
-.PHONY: check check-declarations check-docs format lint write dist
+.PHONY: check check-declarations check-docs check-typescript format lint write dist
 UV := uv
 RUN := $(UV) run --all-extras --group docs
 
@@ -33,6 +33,10 @@ lint:
 
 check-declarations:
 	$(RUN) sandbox-provider-spec check providers/*/declaration*.yaml
+
+# The TypeScript client in clients/typescript. It needs the npm registry, so `check` does not run it.
+check-typescript:
+	cd clients/typescript && npm ci && npm run check-generated && npm run build && npm test
 
 check-docs:
 	$(RUN) pymarkdown --config .pymarkdown.json scan --recurse \
