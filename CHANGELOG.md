@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.5.200 — 2026-11-29
+
+- Documentation: the native HTTP API is the first way to conform in the README and the implement guide; the README's new "Call Any SPS Server" section shows `HttpProvider` calling any SPS server by base URL and token (a test runs that example as printed); every tester command in the guide pins one release through `SPS_VERSION`, set from the newest release tag.
+
 ## 0.5.199 — 2026-11-29
 
 - Add a TypeScript client for any server that implements the Provider API, in `clients/typescript`: `SpsClient`, with one method for each required operation, types generated from the OpenAPI file, and a round trip against the served template. It is built from a checkout and is not published to a package registry; `make check-typescript` builds and tests it, and the wheel and the source archive do not carry it.
