@@ -2134,7 +2134,9 @@ def test_discovery_within_static_over_http_is_not_applicable_and_the_run_passes(
     ceiling, so the row is `not_run` with a reason the run does not count, and the `test`
     command's all-passed gate (its exit-0 condition) holds."""
     app = create_app(ContractProvider)
-    provider = HttpProvider("https://provider.test", "k", transport=httpx.ASGITransport(app))
+    provider = HttpProvider(
+        "https://provider.test", "k", transport=httpx.ASGITransport(app), strict=True
+    )
     report = run_tests(provider, TestOptions(tests=("contract.discovery_within_static",)))
     assert [(r["result"], r.get("reason")) for r in report["tests"]] == [
         ("not_run", NO_STATIC_DISCOVERY)

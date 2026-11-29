@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import dataclasses
 import json
 from collections.abc import AsyncIterator, Callable
 from decimal import Decimal
@@ -33,6 +34,7 @@ from sandbox_provider_spec.v1 import (
     SandboxPage,
     SpsError,
     WireError,
+    as_this_version,
     from_json,
 )
 from sandbox_provider_spec.v1.http_client import HttpProvider, _WebSocketTerminal
@@ -139,6 +141,13 @@ DISCOVERY_CASES: dict[str, tuple[Any, Callable[[Discovery], object], object]] = 
         lambda found: [price.item for price in found.classes[0].prices],
         [price.item for price in BASE.prices[1:]],
     ),
+    "new field of a price's size: the price is left out whole": (
+        add_price(
+            item="machine", unit="machine_second", size={"cpu": 2, "memory_mib": 2048, "gpus": 1}
+        ),
+        lambda found: len(found.classes[0].prices),
+        len(BASE.prices),
+    ),
     "a provider's own price field changes nothing": (
         first_class(lambda item: item["prices"][0].__setitem__("x-acme-sku", "c1")),
         lambda found: found.classes[0].prices[0],
@@ -178,19 +187,54 @@ def test_a_discovery_reader_leaves_out_the_narrowest_unit(case: str) -> None:
     assert read(from_json(Discovery, document)) == expected
 
 
-#: A field of a class or of `limits` outside the contract is not refused even strictly: these
-#: objects are open in the schema, as section 2 lets a provider add its own prefixed fields.
-OPEN_OBJECTS = ("own price", "new class field", "new limit")
-
-
-@pytest.mark.parametrize(
-    "case", [name for name in DISCOVERY_CASES if not any(part in name for part in OPEN_OBJECTS)]
-)
+@pytest.mark.parametrize("case", [name for name in DISCOVERY_CASES if "own price" not in name])
 def test_the_strict_reader_refuses_each_word(case: str) -> None:
     """The tester reads a provider strictly, so a misspelled word fails it."""
     document, _, _ = DISCOVERY_CASES[case]
     with pytest.raises(WireError):
         from_json(Discovery, document, strict=True)
+
+
+def _add(path: tuple[str | int, ...], key: str) -> Any:
+    def change(document: Any) -> None:
+        target = document
+        for step in path:
+            target = target[step]
+        target[key] = 1
+
+    return changed("Discovery", change)
+
+
+#: Every object of a discovery, as a path from the document.
+DISCOVERY_OBJECTS: dict[str, tuple[str | int, ...]] = {
+    "discovery": (),
+    "provider": ("provider",),
+    "limits": ("limits",),
+    "class": ("classes", 0),
+    "image": ("classes", 0, "images", 0),
+    "price": ("classes", 0, "prices", 0),
+}
+
+
+@pytest.mark.parametrize("where", list(DISCOVERY_OBJECTS))
+def test_a_misspelled_field_of_any_discovery_object_fails_strictly(where: str) -> None:
+    """A field outside the contract without the provider's prefix fails the tester, such as a
+    misspelled `lifetime_enforced_by`, which a reader would otherwise read as its default."""
+    with pytest.raises(WireError):
+        from_json(Discovery, _add(DISCOVERY_OBJECTS[where], "lifetime_enforcd_by"), strict=True)
+
+
+@pytest.mark.parametrize("where", list(DISCOVERY_OBJECTS))
+def test_a_providers_own_prefixed_field_passes_strictly_and_changes_nothing(where: str) -> None:
+    found = from_json(Discovery, _add(DISCOVERY_OBJECTS[where], "x-acme-note"), strict=True)
+    assert found == from_json(Discovery, example("Discovery"))
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+@pytest.mark.parametrize("where", [name for name in DISCOVERY_OBJECTS if name != "price"])
+def test_a_field_of_a_later_minor_on_a_discovery_object_is_left_out(where: str) -> None:
+    found = from_json(Discovery, _add(DISCOVERY_OBJECTS[where], "new_field"))
+    assert found == from_json(Discovery, example("Discovery"))
 
 
 @pytest.mark.rule("provider-api/unknown-words-left-out")
@@ -389,3 +433,30 @@ def test_the_checker_fails_a_declaration_that_misspells_a_fact() -> None:
     document = load(ROOT / "providers" / "agent37" / "declaration.yaml")
     document["resources"]["archh"] = document["resources"].pop("arch", ["amd64"])
     assert any("archh" in error for error in check_declaration(document).errors)
+
+
+# --- a value made in this process by a package of a later minor -----------------------------
+
+
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+def test_a_typed_value_of_a_later_minor_is_read_as_a_document_is() -> None:
+    """A package built against a later minor runs in the consumer's process: its typed values
+    carry the same words a document would, and are left out the same way."""
+    found = from_json(Discovery, example("Discovery"))
+    item = found.classes[0]
+    newer = dataclasses.replace(
+        found,
+        classes=(dataclasses.replace(item, resources={**item.resources, "new_future_fact": 1}),),
+    )
+    assert as_this_version(newer) == found
+    sandbox = from_json(Sandbox, example("Sandbox"))
+    assert as_this_version(sandbox) == sandbox
+    with pytest.raises(WireError):
+        as_this_version(dataclasses.replace(sandbox, state="hibernated"))  # type: ignore[arg-type]
+    with pytest.raises(WireError):
+        as_this_version(dataclasses.replace(sandbox, created_at="yesterday"))  # type: ignore[arg-type]
+
+
+def test_a_value_with_no_json_form_is_returned_as_it_is() -> None:
+    for value in (None, b"bytes", "text", ("a", "tuple")):
+        assert as_this_version(value) is value

@@ -1724,6 +1724,9 @@ components:
       description: The body of every error response.
     Size:
       type: object
+      additionalProperties: false
+      patternProperties:
+        "^x-[a-z0-9-]+-": {}
       description: One size in discovery's `resources.sizes` that a price can name.
       required: [cpu, memory_mib]
       properties:
@@ -1774,6 +1777,9 @@ components:
           description: The smallest quantity billed, in the unit's quantity (for example `0.125` cores).
         allowance:
           type: object
+          additionalProperties: false
+          patternProperties:
+            "^x-[a-z0-9-]+-": {}
           required: [quantity, period, scope]
           properties:
             quantity: {$ref: "#/components/schemas/Decimal"}
@@ -1804,6 +1810,9 @@ components:
               price_usd: {pattern: "^0+(\\.0+)?$"}
     Image:
       type: object
+      additionalProperties: false
+      patternProperties:
+        "^x-[a-z0-9-]+-": {}
       required: [id, default, description]
       properties:
         id: {type: string, minLength: 1, description: "The image id that `create` and the Sandbox object use."}
@@ -1812,6 +1821,9 @@ components:
       description: One of the provider's ready-made images.
     Limits:
       type: object
+      additionalProperties: false
+      patternProperties:
+        "^x-[a-z0-9-]+-": {}
       description: >-
         The provider's limits. Each value except `cost_final_within_seconds`, `account_cost_window_seconds` and
         `cost_batch_max` is at least its floor, which every conforming provider meets. Those three are the provider's own
@@ -1873,6 +1885,9 @@ components:
             own figure is `stored_artifacts.limit` of `account.capacity`.
     ProviderInfo:
       type: object
+      additionalProperties: false
+      patternProperties:
+        "^x-[a-z0-9-]+-": {}
       required: [id, name]
       properties:
         id:
@@ -1883,6 +1898,9 @@ components:
         docs_url: {type: string, format: uri, description: "A link to the provider's documentation."}
     SandboxClass:
       type: object
+      additionalProperties: false
+      patternProperties:
+        "^x-[a-z0-9-]+-": {}
       description: >-
         A wholesale different kind of sandbox, such as a container or a microVM. A declaration's `evidence` and `verified`
         fields are left out: proof comes from the tester's report, not from the provider's own document.
@@ -2048,6 +2066,9 @@ components:
             only when `operations` lists `image.prepare`.
     Discovery:
       type: object
+      additionalProperties: false
+      patternProperties:
+        "^x-[a-z0-9-]+-": {}
       required: [spec_version, provider, limits, classes]
       allOf:
         - if:

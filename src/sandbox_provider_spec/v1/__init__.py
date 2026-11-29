@@ -78,6 +78,7 @@ from sandbox_provider_spec.v1.types import (
 )
 from sandbox_provider_spec.v1.wire import (
     WireError,
+    as_this_version,
     error_from_json,
     error_to_json,
     from_json,
@@ -159,6 +160,7 @@ __all__ = [
     "TerminalLink",
     "TerminalRequest",
     "WireError",
+    "as_this_version",
     "error_from_json",
     "error_to_json",
     "discovery_digest",

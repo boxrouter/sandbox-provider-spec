@@ -108,6 +108,7 @@ export type Size = {
      * Memory in MiB.
      */
     memory_mib: number;
+    [key: string]: unknown | number | number;
 };
 
 /**
@@ -151,6 +152,7 @@ export type Price = unknown & {
         quantity: Decimal;
         period: 'month' | 'sandbox' | (string & {});
         scope: 'account' | 'sandbox' | (string & {});
+        [key: string]: unknown | Decimal | 'month' | 'sandbox' | 'account' | 'sandbox' | (string & {});
     };
     /**
      * Only for this size (item `machine`).
@@ -172,6 +174,7 @@ export type Price = unknown & {
         quantity: Decimal;
         period: 'month' | 'sandbox' | (string & {});
         scope: 'account' | 'sandbox' | (string & {});
+        [key: string]: unknown | Decimal | 'month' | 'sandbox' | 'account' | 'sandbox' | (string & {});
     } | Size | string | undefined | (string & {});
 };
 
@@ -188,6 +191,7 @@ export type Image = {
      */
     default: boolean;
     description: string;
+    [key: string]: unknown | string | boolean | string;
 };
 
 /**
@@ -246,6 +250,7 @@ export type Limits = {
      * The most prepared images and snapshots, counted together, that the provider documents for its default plan. Display only: a consumer never enforces it, never evicts on it and never treats it as a ceiling. The account's own figure is `stored_artifacts.limit` of `account.capacity`.
      */
     stored_artifacts_documented?: number;
+    [key: string]: unknown | number | number | number | number | number | number | number | number | number | number | undefined;
 };
 
 export type ProviderInfo = {
@@ -261,6 +266,7 @@ export type ProviderInfo = {
      * A link to the provider's documentation.
      */
     docs_url?: string;
+    [key: string]: unknown | string | string | string | undefined;
 };
 
 /**
@@ -343,6 +349,7 @@ export type SandboxClass = {
      * Whether `image.delete` is accepted while a sandbox made from the image exists. `accepted` (the default) applies the rule `provider-api/image-delete`. `conflict` means the provider cannot remove an image that a sandbox still runs from: it answers `conflict` until those sandboxes have ended, and the delete is then accepted. It means something only when `operations` lists `image.prepare`.
      */
     image_delete_in_use?: 'accepted' | 'conflict' | (string & {});
+    [key: string]: unknown | string | string | boolean | Array<string> | DeclarationResources | DeclarationLifetimeTimer | 'provider' | 'router' | DeclarationGates | unknown | Array<Image> | Array<Price> | Array<'cpu_min' | 'memory_min_mib' | 'disk_min_mib' | 'region' | 'kernel' | (string & {})> | 'provider' | 'router' | 'provider' | 'router' | 'offered' | 'unavailable' | 'accepted' | 'conflict' | undefined | (string & {});
 };
 
 /**
@@ -359,6 +366,7 @@ export type Discovery = unknown & {
      * The sandbox classes that this account can use.
      */
     classes: Array<unknown>;
+    [key: string]: unknown | string | ProviderInfo | Limits | Array<unknown>;
 };
 
 /**

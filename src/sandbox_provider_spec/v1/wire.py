@@ -1109,6 +1109,24 @@ def from_json(cls: type[T], data: object, *, strict: bool = False) -> T:
     return cast(T, codec.decode(data))
 
 
+def as_this_version(value: T) -> T:
+    """`value` as a reader of this version reads it (rule `provider-api/unknown-words-left-out`).
+
+    For a value that a package made in this process, which may have been built against a later
+    minor: it is read again through its JSON form, so a word that this version does not define is
+    left out as it is from a document, and what no unit can hold raises `WireError`, as
+    `from_json` does. A value that has no JSON form (None, bytes, a stream) is returned as it is.
+    """
+    codec = _CODECS.get(type(value))
+    if codec is None:
+        return value
+    try:
+        data = codec.encode(value)
+    except (TypeError, ValueError, AttributeError, KeyError) as error:
+        raise WireError(f"not a valid {codec.schema}: {type(error).__name__}") from None
+    return from_json(type(value), data)
+
+
 # --- errors ------------------------------------------------------------------------------
 
 

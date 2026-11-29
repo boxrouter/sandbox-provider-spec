@@ -3350,6 +3350,10 @@
       },
       "Size": {
         "type": "object",
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-[a-z0-9-]+-": {}
+        },
         "description": "One size in discovery's `resources.sizes` that a price can name.",
         "required": [
           "cpu",
@@ -3434,6 +3438,10 @@
           },
           "allowance": {
             "type": "object",
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[a-z0-9-]+-": {}
+            },
             "required": [
               "quantity",
               "period",
@@ -3524,6 +3532,10 @@
       },
       "Image": {
         "type": "object",
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-[a-z0-9-]+-": {}
+        },
         "required": [
           "id",
           "default",
@@ -3547,6 +3559,10 @@
       },
       "Limits": {
         "type": "object",
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-[a-z0-9-]+-": {}
+        },
         "description": "The provider's limits. Each value except `cost_final_within_seconds`, `account_cost_window_seconds` and `cost_batch_max` is at least its floor, which every conforming provider meets. Those three are the provider's own statements, and stating one offers `cost`, `account.cost` or `cost.batch`.",
         "required": [
           "file_bytes",
@@ -3627,6 +3643,10 @@
       },
       "ProviderInfo": {
         "type": "object",
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-[a-z0-9-]+-": {}
+        },
         "required": [
           "id",
           "name"
@@ -3651,6 +3671,10 @@
       },
       "SandboxClass": {
         "type": "object",
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-[a-z0-9-]+-": {}
+        },
         "description": "A wholesale different kind of sandbox, such as a container or a microVM. A declaration's `evidence` and `verified` fields are left out: proof comes from the tester's report, not from the provider's own document.",
         "required": [
           "id",
@@ -3927,6 +3951,10 @@
       },
       "Discovery": {
         "type": "object",
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-[a-z0-9-]+-": {}
+        },
         "required": [
           "spec_version",
           "provider",

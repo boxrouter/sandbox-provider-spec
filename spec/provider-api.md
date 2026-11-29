@@ -68,8 +68,9 @@ The units decide what each kind of addition does to a consumer written before it
   (section 13), so a result that states one is refused.
 
 A tool that judges a provider, such as the conformance tester, reads the provider's results
-strictly: a word that its version does not define fails, so a misspelled fact or section fails
-conformance instead of being left out.
+strictly: a word that its version does not define fails, and so does a discovery field without the
+provider's `x-<provider_id>-` prefix that its version does not define. A misspelled fact, section
+or class field therefore fails conformance instead of being left out.
 
 ## 3. Identifiers
 
