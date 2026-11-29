@@ -3,6 +3,34 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.7 — 2026-11-29
+
+- The router profile gains its second batch of fields and rules. A `create` on a routed class
+takes `prepaid_hold`, `registry_credentials` (paired with a `private_oci` image),
+`build_context_id`, `env_from_secrets` and `router_volume`, and its `preferences` take
+`route`, `account`, `supply` and `router_content_retention` pins; a class that is not routed
+refuses every one of them, and a provider with no routed class refuses `discard_unsaved` on
+`destroy`. A `match` route reports the detail a pin names (`route`, `account`, `supply`,
+size, lifetimes, rank reason and hourly price), an excluded route reports the checks that
+ruled it out, and an empty answer names the `nearest` changes that would admit routes; a
+refused `create` may carry the same lists in the error's `details`. Every way to select a
+route stays behind the class the request names, so `sandbox_class` remains the only way to
+name another system. Seventeen shared conformance tests check the batch: the refusals, the
+pins and filters, the pairing and unknown-name codes, the no-op `discard_unsaved`, the
+`match` detail, the verified `nearest` changes, the `details` shapes and Linux behind every
+route selector.
+- The router profile is now testable. A discovery class may state `routed: true`: on such a class,
+`create` takes an optional `preferences` object (route ordering, `only`/`ignore`, ranking and
+data-retention asks), a `match` operation lists the routes a `create` would try without creating
+anything, every mutation honours an optional `Idempotency-Key` header, and a section's operation
+serves only on a sandbox whose `create` named the section. Errors may carry `detail_code`,
+`request_id`, `operation_id`, `fix` and `doc_url`. Nine shared conformance tests check the profile:
+the refusal of `preferences` on a class that is not routed, the `only`-names-nothing refusal, a
+create that names every claimed section, the unnamed-section refusal, both `match` shapes, the
+idempotent `run`, and Linux on a `default` routed class. `provider-api/routed-cost` and
+`provider-api/routed-cost-final` get waivers in `untested.yaml`: what a router charges and when it
+closes a cost are figures of the router's own records that no run can set.
+
 ## 0.7.6 — 2026-11-29
 
 - The tester defines `IMAGE_OPERATIONS` once (it was assigned twice), and the template README states no version in its lead: either stopped the standalone check of the SPS sync.
