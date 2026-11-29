@@ -24,14 +24,14 @@
   "clean": true,
   "driver": {
     "name": "RouterDriver",
-    "version": "0.8.0"
+    "version": "0.9.2"
   },
-  "finished_at": "2026-11-29T21:36:41.074460+00:00",
+  "finished_at": "2026-11-29T22:59:55.052290+00:00",
   "provider": "runcloud",
-  "revision": "bc4f8d9fafb518e2d5d84c7ee1df5c472117b7c6",
-  "run_id": "public-3e2bfc94bd31d0edd0f9",
+  "revision": "27ba90af1836b219cc0e9c9d47455533b3f86a3a",
+  "run_id": "public-edecb9fe8958677e7dff",
   "sdk_versions": {
-    "sandbox-provider-spec": "0.8.0"
+    "sandbox-provider-spec": "0.9.2"
   },
   "selected_tests": [
     "baseline.create_env",
@@ -55,7 +55,7 @@
     "baseline.files_write_binary"
   ],
   "spec": "sandbox-provider-spec/0.1",
-  "started_at": "2026-11-29T21:34:19.502101+00:00",
+  "started_at": "2026-11-29T22:57:29.982331+00:00",
   "suite_digest": "sha256:68f109a04f4e789c0c2da9fd22dfa7becd42c4173e71ef4fd2cb3014f98a7cd9",
   "tests": [
     {
@@ -66,7 +66,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4382,
+      "duration_ms": 5347,
       "id": "baseline.create_env",
       "proves": [],
       "result": "passed",
@@ -102,7 +102,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4217,
+      "duration_ms": 6692,
       "id": "baseline.get",
       "proves": [],
       "result": "passed",
@@ -138,7 +138,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 3774,
+      "duration_ms": 3700,
       "id": "baseline.list",
       "proves": [],
       "result": "passed",
@@ -170,7 +170,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 6303,
+      "duration_ms": 7855,
       "id": "baseline.destroy",
       "proves": [],
       "result": "passed",
@@ -211,7 +211,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 7490,
+      "duration_ms": 7021,
       "id": "baseline.run_output",
       "proves": [],
       "result": "passed",
@@ -247,7 +247,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 7495,
+      "duration_ms": 5088,
       "id": "baseline.run_exit_code",
       "proves": [],
       "result": "passed",
@@ -280,7 +280,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4857,
+      "duration_ms": 3849,
       "id": "baseline.run_separate_streams",
       "proves": [],
       "result": "passed",
@@ -323,7 +323,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4159,
+      "duration_ms": 5040,
       "id": "baseline.run_cwd",
       "proves": [],
       "result": "passed",
@@ -359,7 +359,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 3937,
+      "duration_ms": 4846,
       "id": "baseline.run_env",
       "proves": [],
       "result": "passed",
@@ -395,7 +395,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5030,
+      "duration_ms": 6177,
       "id": "baseline.files_write",
       "proves": [],
       "result": "passed",
@@ -446,7 +446,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4148,
+      "duration_ms": 4216,
       "id": "baseline.files_read",
       "proves": [],
       "result": "passed",
@@ -496,7 +496,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 30974,
+      "duration_ms": 20063,
       "id": "baseline.process_stream",
       "proves": [],
       "result": "passed",
@@ -561,7 +561,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4534,
+      "duration_ms": 5194,
       "id": "baseline.environment_bash",
       "proves": [],
       "result": "passed",
@@ -595,7 +595,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5209,
+      "duration_ms": 5084,
       "id": "baseline.environment_python3",
       "proves": [],
       "result": "passed",
@@ -629,7 +629,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4998,
+      "duration_ms": 6643,
       "id": "baseline.outbound_network",
       "proves": [],
       "result": "passed",
@@ -679,7 +679,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 15823,
+      "duration_ms": 19543,
       "id": "baseline.loopback_private",
       "proves": [],
       "result": "passed",
@@ -720,7 +720,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5625,
+      "duration_ms": 4878,
       "id": "baseline.process_eof_is_not_exit",
       "proves": [],
       "result": "passed",
@@ -760,7 +760,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 8751,
+      "duration_ms": 9864,
       "id": "baseline.no_metadata",
       "proves": [],
       "result": "passed",
@@ -792,7 +792,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4344,
+      "duration_ms": 6243,
       "id": "baseline.files_write_binary",
       "proves": [],
       "result": "passed",

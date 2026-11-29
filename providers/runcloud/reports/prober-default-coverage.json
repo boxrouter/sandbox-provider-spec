@@ -1,109 +1,109 @@
 {
   "baseline": "not_run",
   "check_digests": {
-    "coverage.custom_images.build_context": "sha256:8903685c2562d6c06272c53e41e5b2349e27e7302e2e77c209874f760bbcd29c",
-    "coverage.custom_images.defaults.distro_dockerfile": "sha256:4a56c8cf9604eaedb560d61d9b66e31a5405cd89fa5fff3c897bac0c5b35faef",
-    "coverage.custom_images.defaults.dockerfile": "sha256:b7c86c951e0e690c6a7285b7a8e6a9718574431b782fdd6efdbc08004665888f",
-    "coverage.custom_images.defaults.registry": "sha256:c4a0c7ff17b92ef839b86754431e28bef55f9eefa5f6bafb3886a8f12e5a7d92",
-    "coverage.custom_images.direct.oci": "sha256:e7b6ef8cc08241f65db23fc1e156757541506799d9e9aba0b89bd97fc4ab4385",
-    "coverage.custom_images.prepare.delete": "sha256:aaa09c5afcce5cf14726367dfe841565a8d8dc8f375c29eff1720fed3b0f2b48",
-    "coverage.custom_images.prepare.dockerfile_context": "sha256:b874bf160534f78c6114cc51e0e0f5635bd65a4f0537f5245a08860552fb06b8",
-    "coverage.custom_images.prepare.dockerfile_distro": "sha256:91bc6283549bb524890007ad3268c403def44694e06c1fe8bd713778b7adba2b",
-    "coverage.custom_images.prepare.dockerfile_distro_context": "sha256:699377c901d95aca6f3f2d36b868421229395d24fc5493a58a5a6d3cc175eef2",
-    "coverage.custom_images.prepare.dockerfile_standard_base_context": "sha256:0a502d12f1c15587449ecba14a4151e8e61935c39f149af7e53b2163481e4646",
-    "coverage.custom_images.prepare.idempotent": "sha256:fc6fbbb067c0aa349db5b2c4bd0b1791332f86b19220a7ae0dc6ba0a67a33280",
-    "coverage.custom_images.prepare.image_config.env": "sha256:230ed48b0e2259d4bd4190ef3ef9e2065ebf1f63b7b799287ae629aaac02eaee",
-    "coverage.custom_images.prepare.image_config.user": "sha256:6b4137dfab005ecee0d2e64b6dff58688ad2e2676a4b5025d6e62e72bd7e5654",
-    "coverage.custom_images.prepare.image_config.workdir": "sha256:f27e32b77c022688eb9d754fd213323be120a22773a1d86245132e024c596b55",
-    "coverage.custom_images.prepare.registry": "sha256:eb139be6c59271d4cede9cb00cbc64a15d1c0ab1f313d0d1f80d27615a517d87",
-    "coverage.custom_images.prepare.size": "sha256:fbc93364d94a228820c54a2ba7da767cbfdc36f00d2d843585a50f8c7d100cdf",
-    "coverage.custom_images.prepared_size_without_request": "sha256:66c9d877678ad9448e4a3aa1e94a8481f7da4a169dad79e54d87be2d18955063",
-    "coverage.custom_images.private_oci": "sha256:a53d6f4da68f4f44ecce0bb1fac8d88b7293a17eb0ce95c71afaced356848988",
-    "coverage.custom_images.runs_entrypoint.false": "sha256:8ddf1ab9dfa30724633f8f5c5d4cfe4910b2219c6564aca2cbcea54f971b3dff",
-    "coverage.custom_images.runs_entrypoint.true": "sha256:a8a8747f09c90e669a8bfb4db1594fd21fb8a3c339b9186e7386a3a989bc845d",
-    "coverage.desktop.control": "sha256:2be1170836dda8a41f74beb1fa0f1638e86d51906f63954411179b983454c3ad",
-    "coverage.desktop.live_view": "sha256:63d301f0ec8ce006dea2ea13086db2e1ccc2691a6383ce3617605d743ea7297d",
-    "coverage.docker.host": "sha256:1b28c6aeff8d0fda8c2cf5593dc10a018b163b967f0398cf1f2f2603e17f69c7",
-    "coverage.facts.arch.amd64": "sha256:5f9b9641347cf046eef7f2559cea42c52082e204993e08e24353bf3ad702111c",
-    "coverage.facts.arch.arm64": "sha256:3b6f20d8e12e39969e65b3aa4c369d1fad239c7f3c358a6caf77f9470f057051",
-    "coverage.facts.disk_in_memory.false": "sha256:0ff6dda380344584696dcc7c5b911dc61a96078599cc5030b4de8d4c4bbf2c83",
-    "coverage.facts.disk_in_memory.true": "sha256:f089c76895f24027afadb5faf682f01fd8b765879c6665912ee11015befc3a46",
-    "coverage.facts.guest_reserved_tcp_ports.8080": "sha256:b6caf13e7ea0c4123b7b58180786b41776b14b35076c7028fc8c36111b523a43",
-    "coverage.facts.ipv4_destination_reach.native": "sha256:baa924d768fbab6b221d8f55bbe5d11bdbfbd2f7eef538fd5dfd1aaf3656b611",
-    "coverage.facts.kernel_features.ebpf": "sha256:3d33e017db69a8b8ddc200d3fbd116dbf6e875838732434181cf2bbe4746c1cb",
-    "coverage.facts.kernel_features.fuse": "sha256:d235d8484bf87dae1e5f4e872eed91d13211e471cb7136d3b24eb74b68e8c452",
-    "coverage.facts.kernel_features.nested_cgroups": "sha256:6bb8923291d8cd3012dd48058e00a31d7b8d0e0ce3ca8d37d02d2b38e53f373a",
-    "coverage.facts.kernel_features.netfilter": "sha256:e93451a3957a27096d41227e406c0bff0e43ffabf5c18075a235ae01cfd7f84c",
-    "coverage.facts.libc.glibc": "sha256:7b86f60957aa3da0236ed03dc934de3070e80cfcf1222c8857faaf51136f4c9a",
-    "coverage.facts.libc.musl": "sha256:6b4727f7748c3f0917c4f2261f476cfa43b09679257b4fff31577c5d24ce7c16",
-    "coverage.facts.max_lifetime.active": "sha256:638de8104bbb394c9d8862ee5146750ce350939553954fa733136246a62a2e91",
-    "coverage.facts.max_process": "sha256:628e83c79109c52a5738c6e4a46bfec9173ee34a818725b0abdf97301c35f830",
-    "coverage.facts.max_run": "sha256:41b7e8cc03d2468f72fc8aec1c87487ab2dfb66ab8ea230f9253c826bd62021c",
-    "coverage.facts.on_memory_exhausted.process_killed": "sha256:d23f732a06c6775c957a56dc64317e697c8a96915ad7b66e784556d68459f5f4",
-    "coverage.facts.on_memory_exhausted.sandbox_ended": "sha256:0b997c3c923545a31d13e0ff3edd5475d8fe937c54a9c1c5dd1525678f0f35a9",
-    "coverage.facts.outbound_ip_families.ipv4": "sha256:0ca6809afdfd7222deb47fe3603f4439f9710d9f17b8084d3891da62667e082f",
-    "coverage.facts.outbound_ip_families.ipv6": "sha256:f89a899a502ad5fbd1a549801c32f4c3b86e08c213db7e227ef1ca71debb4d8b",
-    "coverage.facts.outbound_traffic.any_tcp": "sha256:4da31386a4b0fe31264195623a54f69981e0b9e2fb9ebafb70f634cfd7b284bc",
-    "coverage.facts.outbound_traffic.http": "sha256:4ca83922a53438c822f5da8b58ddd6674a8eff8d7a5009b493734afd76836692",
-    "coverage.facts.outbound_traffic.udp": "sha256:18f2bfb34288f412966ac98a24f91973b07ed6c970aefe9a1b40560a25315673",
-    "coverage.facts.package_manager.apk": "sha256:599fdd925bf15e3a33769d4fd054d331ac628f9d3ae96b00d971caf461b3bf28",
-    "coverage.facts.package_manager.apt": "sha256:cf548a7e37a3deab0873cf272bb7e41c557220259ef85d674e33407d77706049",
-    "coverage.facts.package_manager.dnf": "sha256:7dde4ae0a4aa0303e2a1f525e429f488b28623d6e57a76cefd363f6ee8aa9b26",
-    "coverage.facts.package_manager.none": "sha256:08c737e52179a8bfccf2431ab9fe8acca5302cf26357b4971eefc74b30b808e8",
-    "coverage.facts.package_manager.pacman": "sha256:723956b49555da2a5bc57065cb1cc640c93a7e99417e4af9e70ab8e5221bb6e9",
-    "coverage.facts.root.by_default": "sha256:4cdb8ee907ea367b9ddcfb1788b00d107c846b987c666bb514461efb391fbdf6",
-    "coverage.facts.root.per_command": "sha256:3fae487c60ac6a9fad16fdbc2d093a0168ac62ae417db9093ba5aeffc044b4b0",
-    "coverage.facts.root.sudo": "sha256:9e19b12f3966a31a2a405bde1f6373901e2dbf34afa7c446282104c2d52cd04b",
-    "coverage.facts.size_is_ceiling.false": "sha256:36c9b0a49fe921294490b468f287f7bf023e313515ba10975769eb569396ac06",
-    "coverage.facts.size_is_ceiling.true": "sha256:9aad7d1c55f10f9f351a523dce3c6537e5cd15e312cffb7f00ee2c9c650fb0e0",
-    "coverage.facts.sizes.delivered": "sha256:7ab237b7a8a62227026be29224be8c59d0079455890a24d92267994570e31a41",
-    "coverage.guest_user.selectable": "sha256:fcfc8ab5e365a1ea09b404adaa898802a6d39610fc405aee33da27680239f255",
-    "coverage.hidden_secrets.injection.sets_header": "sha256:84050c197f9c56ff6c63039730fb68bacc01f2cbfa431ae0a4c61cf21b6bf62b",
-    "coverage.hidden_secrets.intercepts.all_https": "sha256:8fa98ec5765e2c277745cdd85d02b7f70c8c10c58c61399efef762897b9f35f7",
-    "coverage.hidden_secrets.intercepts.injected_hosts": "sha256:0b415c95b545adc4a0d3dbf006e135c122aedd95f60f2421e5d9881b06650cc8",
-    "coverage.hidden_secrets.max_inject_into": "sha256:1fc58468aafcca23555e2ce50a0718aa114197ef83cdffc8b0a15c78cebca515",
-    "coverage.hidden_secrets.rotates.false": "sha256:f921eb22952a0475db6f9f2bc4f18eeda7375c4b0e1762a84013c21f25fae06e",
-    "coverage.hidden_secrets.rotates.true": "sha256:0425ff4ddd4197b1edc78ea0159c9fd0d8057bbd9abd52c276ef74df5a34b514",
-    "coverage.hidden_secrets.scrubs_responses.false": "sha256:a75432e24fd90d8017e545f1fc8638d5d13ce671c9a9f6df8ab9b2b2031fab67",
-    "coverage.hidden_secrets.scrubs_responses.true": "sha256:d52ea40f36931908c2352d32b13211dc8abcf1f14c695aca2942cbc1804d0027",
-    "coverage.hidden_secrets.transparent.false": "sha256:9dff9701df08b1af8faf7b29b2505aaef7ab63984eb712238a5e60cf6abff0de",
-    "coverage.hidden_secrets.transparent.true": "sha256:1a41e299d434975f57871219582987801c7ae3184f6f34e8a7ff44e2aba37ba1",
-    "coverage.hidden_secrets.wildcards": "sha256:1f48bd349be89aaa6aa02d9005164eb27d8eacac0684924fbf519ababd05d51e",
-    "coverage.network_lockdown.allowlist.mixed": "sha256:b34b47af3345f9a36f54467a9d7f4e31b8c7474f1d1961d1527c9ca66fe85e93",
-    "coverage.network_lockdown.allowlist.range": "sha256:b032c0602dc0c9f81d1b2cc8e5b1ff6c154fc571cc63fda83e36ad1a06c9c4f8",
-    "coverage.network_lockdown.changeable.false": "sha256:3efcf801443ce73712eaa602a5c94ff3955dfb338d37f1e9144b34036c755c88",
-    "coverage.network_lockdown.changeable.true": "sha256:2a53606b172914cf39f35762f4fae0683e92b59bb728e3c9c4eb131c5440e572",
-    "coverage.network_lockdown.denylist.addresses": "sha256:02f8197f2bda6381481aaefaa2a997e44bd5fbd6643110a15336f9677d7fd27d",
-    "coverage.network_lockdown.denylist.mixed": "sha256:5cae361d5dc9f0d7286c8fab56cee3819b6526f523d5ab8f31bb7860ca6d736e",
-    "coverage.network_lockdown.denylist.names": "sha256:0e930461be2e2bb704f67f3464975a9c61384ffdd34627112bdb05b9db6ca311",
-    "coverage.network_lockdown.max_deny": "sha256:0ac8ae43eced8ce1ed80c3022aa37d9ff417f7a0c0957fb77cff4c18ef9eb87a",
-    "coverage.network_lockdown.open": "sha256:e7edf3f4ecb29981b57429ec0cc4efaa55ec540209d1b751aff51999c5d645c7",
-    "coverage.network_lockdown.policy_transition.denylist": "sha256:e326e41a6fa2d9d32d934a9af888123246ed2f9c3ee50c787df1ffb281fd935a",
-    "coverage.network_lockdown.switchable.cuts_open_connections.false": "sha256:d2cde6d06e7ff4fa0c8c6e2bb3dd300bfc37021dcd3b57344eae01af946e20fe",
-    "coverage.network_lockdown.switchable.cuts_open_connections.true": "sha256:d444c7c1cd1f2dac481a32b66e2802da9b71ab99e82a7c51af8c4486def0de7c",
-    "coverage.network_lockdown.switchable.false": "sha256:9a2986b39545ca39c4d04dc5f2d90c91e635604b51166ee63acc79311c30d947",
-    "coverage.network_lockdown.switchable.true": "sha256:434f777cd7d9f2797ec998afc66593d1bec83e9a90d669e616778a37fbab3472",
-    "coverage.previews.any_port": "sha256:c252090ed2e33658ea0f27c2fe1324d3a16a048d845f466fbe8cf6cf00790089",
-    "coverage.previews.loopback": "sha256:5c374eff9846cbc5397f8b980012b02b9aba2ef03b8ce0ad4a2d1f968139c33c",
-    "coverage.previews.reserved_ports": "sha256:6c2fa62308be0fb1ac5eaeb14a6b81815d07a0229eb86dd31067ef6c795fc6ac",
-    "coverage.previews.survives_pause": "sha256:14a656aeb5d9d1e29228847809e8ed4dc390f4f1cc70ed65dd9beec8ac1ae529",
-    "coverage.previews.websocket": "sha256:4360180afa1f33e65814a1e0f54eb0b4687a18c915533eacff535b8467bbdbc9",
-    "coverage.tcp_ports.none": "sha256:30dbabc82f84f451e5850b5a6d1047c479ae0536b9bb10c8f2da15a3dcb28890",
-    "coverage.terminal.end": "sha256:d5b8b5751ac7453179d86710692ecc260cfe47c16f17fcf99bddbb9622ad33a8",
-    "coverage.terminal.reattach": "sha256:1909b32eac9bac5cd2a53c444a8bbfda71c8b9d048dd9d47e83836dfe4972b2a",
-    "coverage.volumes.read_only": "sha256:ee222522c557abbea2b280c9e2716dbf847eabb0f2351e7fa6138c4e1e9b1eb7"
+    "coverage.custom_images.build_context": "sha256:14ab0b44cf2ad16751a224f404ff31b78b6e2d7c0ec743a9b504379c1e16a622",
+    "coverage.custom_images.defaults.distro_dockerfile": "sha256:e9754ee7cf9aad32614477ed8807d30c23c238972f4d027cfc56db02c8150ce5",
+    "coverage.custom_images.defaults.dockerfile": "sha256:3b448eecd5ed78b644f48caa64fb154748a087daa303e028c0e83f72b476d08f",
+    "coverage.custom_images.defaults.registry": "sha256:a1f0b3d63cc6971a5dc2440f48acaf967072e22f484b40c4a416f2745158b4e5",
+    "coverage.custom_images.direct.oci": "sha256:7ee43edc39d890fad54c4e1d2e6d827c50a44e398780ad8cb0fc8d4444bc5b95",
+    "coverage.custom_images.prepare.delete": "sha256:2b6043575fc74d87e1756e452df7acaaa3251bd19c3effb179e9940fd024c09d",
+    "coverage.custom_images.prepare.dockerfile_context": "sha256:f0e21ced0c4903d7a41764b01de02342a969b4b29f9ee8e55b8cb419f456df79",
+    "coverage.custom_images.prepare.dockerfile_distro": "sha256:0e031f3578e5e994e3e0956ed87f7cd77d2b5beaefbca6dd777ec6196587ed03",
+    "coverage.custom_images.prepare.dockerfile_distro_context": "sha256:b8c6eeb4bcdbee6a0950a84cbaa6b020131b2ca8bf48161405a6784e5434aefa",
+    "coverage.custom_images.prepare.dockerfile_standard_base_context": "sha256:5cc60d792e07a6439e17018c1d4e6f8ce27002e500e68bbd59122fdea7c659d5",
+    "coverage.custom_images.prepare.idempotent": "sha256:8dd26e627ba5186e4903f6bfaed4367d9e716da189a1132e3fdeda6542fb5da4",
+    "coverage.custom_images.prepare.image_config.env": "sha256:cf96b2c371519a2312bf4fc49c9cf81551595db366fa026ceb590f424654d7d8",
+    "coverage.custom_images.prepare.image_config.user": "sha256:18eb884d6572d7965dc6dad385566e08441d46ba8192481b5cc8942780cc02b5",
+    "coverage.custom_images.prepare.image_config.workdir": "sha256:2c648d0cce8f4efb651d1586cb928763994eb37c10674dc689e76c88bced10c4",
+    "coverage.custom_images.prepare.registry": "sha256:d97079a22cd252faf7682d21f50454dced0ee33ffdbd52e80da5bd18da1e3190",
+    "coverage.custom_images.prepare.size": "sha256:86de0df37e55719baefd785cf407cba5919b2d7cd2aed8dab75d011351000491",
+    "coverage.custom_images.prepared_size_without_request": "sha256:9e4587731f282f7e0aef0c5f695903c2032b62f351c8953770a5aa2886d1c3c4",
+    "coverage.custom_images.private_oci": "sha256:14317614fcd7986173ad7d889fb98168da3f84a56997e3a4f97f8cb9c3efc4fa",
+    "coverage.custom_images.runs_entrypoint.false": "sha256:7ff67ea9da6876b0dc037a815c476f14e114a70f60d428a1f65d1e73ce53ad63",
+    "coverage.custom_images.runs_entrypoint.true": "sha256:f9f9936dde0e94e41eb7c1bafc49aa09d7f6955082eafe92e47c6e16358b68bb",
+    "coverage.desktop.control": "sha256:b5fbefcf6d21e1e04f297a4c7d291128cafa74e47a1a3ed17f399a2bdfdeff03",
+    "coverage.desktop.live_view": "sha256:9ca89d5fb10dff97bfbd5d6a34ceeb1ce7d135a70778842543578f1ae647eb4a",
+    "coverage.docker.host": "sha256:f67e3fcb93e65ea61921b238e12156b117be1bed2310034d28838343579fdcf5",
+    "coverage.facts.arch.amd64": "sha256:a5fa4550bfb5614f7f0b83faaf64b54c6c21f5ffac3dc0fe35ab83a8cc602c15",
+    "coverage.facts.arch.arm64": "sha256:7c386dbf81ce2f2ed81fdd6894a21a6b37f2f5ab499d3ffcb2256e2a85621750",
+    "coverage.facts.disk_in_memory.false": "sha256:15bd1b7fee5e4ac078361937a9bc5058fecd731560669ecd18558d20543f1029",
+    "coverage.facts.disk_in_memory.true": "sha256:53aeae07a246bd91c2c566a3a9daf9872e0523f182f5fcb0021a64f708fc622e",
+    "coverage.facts.guest_reserved_tcp_ports.8080": "sha256:7d4393d400856b7d0333e9e2e29c2ec409c5b28437fb54441a29283bb4c706ff",
+    "coverage.facts.ipv4_destination_reach.native": "sha256:304fc55a5b740a6f6762bae13440d12487babe00d86b95c7ac2967f839bf48e7",
+    "coverage.facts.kernel_features.ebpf": "sha256:e6ec4080e2bfb407cc1eb38a0c7483a68b502e6d7e094514a253859869f9090a",
+    "coverage.facts.kernel_features.fuse": "sha256:ac3e148a7a0c72bab08ac5bd75500e8175b322831208061ba951b16608e2856c",
+    "coverage.facts.kernel_features.nested_cgroups": "sha256:f19fc9fa44e09d791193ada7e3091ebcd489b26c4770f6af19a60a155f821caf",
+    "coverage.facts.kernel_features.netfilter": "sha256:92fc990b654b6bf3c732a353598a582cde1e08ec4ab811ebc9b1d07b6ca27537",
+    "coverage.facts.libc.glibc": "sha256:163dc282771dbd374bd52c74daf327aacc14efe93db349d981a505df953e2ab9",
+    "coverage.facts.libc.musl": "sha256:29309739cee967444d9ebe43e5cb0dfe0709fc87f7a76e86d99ff3ef2638c0bc",
+    "coverage.facts.max_lifetime.active": "sha256:6afddf652ab391c329fe714d1b2c5f1a8006cd92a6fc2fce301ac0d49b7f1dd5",
+    "coverage.facts.max_process": "sha256:d9b0258bef924e4c6bcd42e59465f42581ee764087d59ee68a427c2b7c76ba83",
+    "coverage.facts.max_run": "sha256:fa60384e0c70e381b21fd51c603bf847bb8867d0faaef918468ec1e33723d483",
+    "coverage.facts.on_memory_exhausted.process_killed": "sha256:bbcce9088970b1f7f3751ec2fca99bfa96538b83783564bfa68d208a535bc91e",
+    "coverage.facts.on_memory_exhausted.sandbox_ended": "sha256:41c247f48267f56bd272d5a023c7682746bc46df65e3fa5bffb0cb28ee5900e3",
+    "coverage.facts.outbound_ip_families.ipv4": "sha256:eab86f15728a77d203cab807ee009f11ea8e95b72c6cd2070c259d92882b5936",
+    "coverage.facts.outbound_ip_families.ipv6": "sha256:960efd5709724404fbf998042f0f51253688229f3296320f59335d5cdcafd2ab",
+    "coverage.facts.outbound_traffic.any_tcp": "sha256:8b0919afc6723b43e116dc114fc7b10a6073a69bfe6154d7914f6821309d7a1b",
+    "coverage.facts.outbound_traffic.http": "sha256:85f1c6d5c603cf2d81ffdea28923eafba22516f5624b6c151b0104309eff47b2",
+    "coverage.facts.outbound_traffic.udp": "sha256:bcc6d441bc0b045e3fb43876bc97b9019e1047a9487cde91356e6a771aed5b2e",
+    "coverage.facts.package_manager.apk": "sha256:cff80b91bf23c34467d2f01d79856a4ada2c65beeb65109cfc93ddcfa26d0f6a",
+    "coverage.facts.package_manager.apt": "sha256:48fd1fc11aaa475c513dd6af6f34d03bb7283395e28885cc268743b0d86a4996",
+    "coverage.facts.package_manager.dnf": "sha256:d52c1cc4e89b62fb1811ef1e5b6e109f603f7389201a474ed596d6355ceea8d5",
+    "coverage.facts.package_manager.none": "sha256:15be5cc805cbe32a9153e1cfd66542419ba55d7eec02983c685966e976e554bf",
+    "coverage.facts.package_manager.pacman": "sha256:277380618f645ff132ff8e493c207fbf439203b64e47369117340358888f15b5",
+    "coverage.facts.root.by_default": "sha256:2aecac67a485fa542758274144487a2b5556562c3e0e8d90f9f1d1c816f5333a",
+    "coverage.facts.root.per_command": "sha256:23dd5e9173794b5e82de3d06a0943d59ee939e20172d310fd043d993cb2c3ae1",
+    "coverage.facts.root.sudo": "sha256:86de18d285cd81fd1e5a98f43722bbf8d4c69f6755adef9d95467420603f1b53",
+    "coverage.facts.size_is_ceiling.false": "sha256:425bcb320195325779aa1f482950af69b6351d57588fa206e5957beac0b85e99",
+    "coverage.facts.size_is_ceiling.true": "sha256:78b92a65fef123cde277fc72ef65a0f5f0ce70df0608932748b369e2569ea37c",
+    "coverage.facts.sizes.delivered": "sha256:cbbf00d4e6745115ee49d8680d60c3b363d7443055b666aca004ffd61ef24b4c",
+    "coverage.guest_user.selectable": "sha256:48873968918bfe887022c2ad62569fb31e9fa66fad98cbdfa1af4075319e7899",
+    "coverage.hidden_secrets.injection.sets_header": "sha256:fc44e5d2831ea5eddb9f58c91709bc2d36c2abbc6a98c2d5a9827c303cb6c34d",
+    "coverage.hidden_secrets.intercepts.all_https": "sha256:c4dc35962b91bc5beeaed034ba5ec14a726f924b1e1a15de4343ffc8072df5d3",
+    "coverage.hidden_secrets.intercepts.injected_hosts": "sha256:2b742d65c806dc06a289de605fa5d429c90b2bdee5f329d6cf2accb23fc333a9",
+    "coverage.hidden_secrets.max_inject_into": "sha256:95f35ef292cd6935895da4df994ac0fe6f4e65c2917830179acb49020646b2c7",
+    "coverage.hidden_secrets.rotates.false": "sha256:bb553f23eb8d03fc2c897ee243d802fee92ada83cf806a5b998d924d8bdb40ba",
+    "coverage.hidden_secrets.rotates.true": "sha256:aee0866c17fe5f0dca13983080345c7cbab547d0ca93ebea3963e514aed0f5fc",
+    "coverage.hidden_secrets.scrubs_responses.false": "sha256:6e59fa21cb38956fbb292bf71045e183c38298a78f9a6b308c470d0b3b5e33f3",
+    "coverage.hidden_secrets.scrubs_responses.true": "sha256:80242bd22acd3dd28f543abdf9a863254f1fc98c930ea69a2d511db4a2eb3762",
+    "coverage.hidden_secrets.transparent.false": "sha256:2a0aabc8eeb153869516543d0bd305d3b2ffcf85f5e6aac6930c11861b7304c8",
+    "coverage.hidden_secrets.transparent.true": "sha256:e889a09cd416c6bd3a4ee03a6fe8bda3ef699f512d0f6b27b250aba64d0174cf",
+    "coverage.hidden_secrets.wildcards": "sha256:cbd4b7c7bdd508c85a7cf4fe0281a9817f505346af55cca9510ec537f2fdb991",
+    "coverage.network_lockdown.allowlist.mixed": "sha256:3f319471df512e12acd042fc1670cc6e0a0a4cb0d63394042980364d1dbf9971",
+    "coverage.network_lockdown.allowlist.range": "sha256:837178fb7243740dc556535a3f7004b41ce0f7cc3dc0b465d96f0c5757415b52",
+    "coverage.network_lockdown.changeable.false": "sha256:6ff29c911f303011d8f3073e033d755db0d5d67d0096632658dac9aecbe196e0",
+    "coverage.network_lockdown.changeable.true": "sha256:6d777d262b799568dbaca618b97d2554a25a64ced7569fd78ec3e3d33171c359",
+    "coverage.network_lockdown.denylist.addresses": "sha256:27ec5c1c79b4fc945b07b3cedb27d5161ecdb631a5acb73313e4fe977a0cbce6",
+    "coverage.network_lockdown.denylist.mixed": "sha256:f5d9f1ce00f830dde7ea6e11243814f180d97cf2bc8a628559354e6d4def0bb2",
+    "coverage.network_lockdown.denylist.names": "sha256:87b1573c82515abf281bce8902560b99279b6a616baff7af0b7dc4ef71bb4b02",
+    "coverage.network_lockdown.max_deny": "sha256:f0f46095cb44e413271e1ba90d69bf4d852f5032f429198b93a1d889a2d7267a",
+    "coverage.network_lockdown.open": "sha256:ef0844394a3fcd78de012ce0523ffd51c92c55b348cd34e52850330177d06894",
+    "coverage.network_lockdown.policy_transition.denylist": "sha256:f429837a32d2994faa92e01753fad51ef3baf7450cde4819d228a3da5fca5432",
+    "coverage.network_lockdown.switchable.cuts_open_connections.false": "sha256:629b18e2c2fc5899913b010703e97a5bae9b96b82c4fad2a31c93711f3605387",
+    "coverage.network_lockdown.switchable.cuts_open_connections.true": "sha256:5c1665a210fa11cb5a72af0460b58b0771e88b32538fc240b78285c2e46a97a9",
+    "coverage.network_lockdown.switchable.false": "sha256:0cacaff8eccb928660ed0f77f1b4942133909c0841eab2098522a7d2796856c7",
+    "coverage.network_lockdown.switchable.true": "sha256:dea0e47e5998477a15c899a664296da8791ee8ca38d8ccd1c290d88909f25e87",
+    "coverage.previews.any_port": "sha256:3641bcf614068e134d2fc2133a3db945951fcb0f563b272ca9b97db298f68ada",
+    "coverage.previews.loopback": "sha256:30d82732024319881b24609b68b42fa1b0c2e854579782270bb248e33ee7e298",
+    "coverage.previews.reserved_ports": "sha256:9dcddcd7363893a2ca0fd1a48326391bff7a8161ac54b9a5bf41135465fb89e2",
+    "coverage.previews.survives_pause": "sha256:312cf7f4b2b866903f7cdb11e8b0497c2afbf7b1094771f8a69d6139ae4c3b7a",
+    "coverage.previews.websocket": "sha256:3d4af0b434da19480edba9fc8787d4ba067ed5eb2051e836e91b516f499763bb",
+    "coverage.tcp_ports.none": "sha256:acca6b10ab17426b817b9561412badc7e8b3e7c7b17476c48a3a718b19e204e6",
+    "coverage.terminal.end": "sha256:80ccc5baabc25a80e28eb98200780989a4765c0f0d252f2f413de960be599b07",
+    "coverage.terminal.reattach": "sha256:93a75a0072b8f0bb60a40777cf53452adc874d89bd576cfd482fdb9bc489ae19",
+    "coverage.volumes.read_only": "sha256:4f7bf750e7567261937af207108a494c5cc63a6690c05bf618cfa1020d5b2d43"
   },
   "clean": true,
   "driver": {
     "name": "RouterDriver",
-    "version": "0.7.9"
+    "version": "0.9.2"
   },
-  "finished_at": "2026-11-29T13:35:29.789279+00:00",
+  "finished_at": "2026-11-29T23:33:40.684225+00:00",
   "provider": "runcloud",
-  "revision": "3cadb8638d32ca7bd6a6b8361cc8f6a93e7f87e8",
-  "run_id": "public-e9103a062b67c5fcd372",
+  "revision": "27ba90af1836b219cc0e9c9d47455533b3f86a3a",
+  "run_id": "public-590ca220414048a82008",
   "sdk_versions": {
-    "sandbox-provider-spec": "0.7.9"
+    "sandbox-provider-spec": "0.9.2"
   },
   "selected_tests": [
     "coverage.guest_user.selectable",
@@ -199,8 +199,8 @@
     "coverage.facts.guest_reserved_tcp_ports.8080"
   ],
   "spec": "sandbox-provider-spec/0.1",
-  "started_at": "2026-11-29T13:12:36.363864+00:00",
-  "suite_digest": "sha256:b328a6635c4b6742dd87fd5b366ef6f3115bd3696ae2d199488199ebb4c2bc47",
+  "started_at": "2026-11-29T23:10:51.460555+00:00",
+  "suite_digest": "sha256:68f109a04f4e789c0c2da9fd22dfa7becd42c4173e71ef4fd2cb3014f98a7cd9",
   "tests": [
     {
       "class": "default",
@@ -210,7 +210,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4977,
+      "duration_ms": 4722,
       "id": "coverage.guest_user.selectable",
       "proves": [
         {
@@ -311,7 +311,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 8875,
+      "duration_ms": 4906,
       "id": "coverage.facts.arch.amd64",
       "proves": [
         {
@@ -350,7 +350,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4632,
+      "duration_ms": 6102,
       "id": "coverage.facts.arch.arm64",
       "proves": [
         {
@@ -390,7 +390,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 7263,
+      "duration_ms": 7589,
       "id": "coverage.facts.root.by_default",
       "proves": [
         {
@@ -429,7 +429,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5338,
+      "duration_ms": 5778,
       "id": "coverage.facts.root.sudo",
       "proves": [
         {
@@ -468,7 +468,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6902,
+      "duration_ms": 4889,
       "id": "coverage.facts.root.per_command",
       "proves": [
         {
@@ -504,7 +504,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6661,
+      "duration_ms": 6503,
       "id": "coverage.facts.kernel_features.fuse",
       "proves": [
         {
@@ -540,7 +540,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4636,
+      "duration_ms": 4205,
       "id": "coverage.facts.kernel_features.ebpf",
       "proves": [
         {
@@ -576,7 +576,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4561,
+      "duration_ms": 4094,
       "id": "coverage.facts.kernel_features.nested_cgroups",
       "proves": [
         {
@@ -612,7 +612,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4621,
+      "duration_ms": 3809,
       "id": "coverage.facts.kernel_features.netfilter",
       "proves": [
         {
@@ -705,7 +705,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 8196,
+      "duration_ms": 11603,
       "id": "coverage.facts.package_manager.apt",
       "proves": [
         {
@@ -742,7 +742,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6885,
+      "duration_ms": 5990,
       "id": "coverage.facts.package_manager.apk",
       "proves": [
         {
@@ -780,7 +780,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5827,
+      "duration_ms": 6214,
       "id": "coverage.facts.package_manager.dnf",
       "proves": [
         {
@@ -818,7 +818,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6050,
+      "duration_ms": 7930,
       "id": "coverage.facts.package_manager.pacman",
       "proves": [
         {
@@ -856,7 +856,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5448,
+      "duration_ms": 4693,
       "id": "coverage.facts.package_manager.none",
       "proves": [
         {
@@ -894,7 +894,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5372,
+      "duration_ms": 5977,
       "id": "coverage.facts.libc.glibc",
       "proves": [
         {
@@ -931,7 +931,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5646,
+      "duration_ms": 5181,
       "id": "coverage.facts.libc.musl",
       "proves": [
         {
@@ -973,7 +973,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 17760,
+      "duration_ms": 15616,
       "id": "coverage.facts.on_memory_exhausted.process_killed",
       "proves": [
         {
@@ -1014,7 +1014,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 15526,
+      "duration_ms": 15822,
       "id": "coverage.facts.on_memory_exhausted.sandbox_ended",
       "proves": [
         {
@@ -1052,7 +1052,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 9726,
+      "duration_ms": 9366,
       "id": "coverage.facts.disk_in_memory.true",
       "proves": [
         {
@@ -1091,7 +1091,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 9669,
+      "duration_ms": 9330,
       "id": "coverage.facts.disk_in_memory.false",
       "proves": [
         {
@@ -1186,7 +1186,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 606115,
+      "duration_ms": 605503,
       "id": "coverage.facts.max_run",
       "proves": [
         {
@@ -1237,7 +1237,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 606088,
+      "duration_ms": 606055,
       "id": "coverage.facts.max_process",
       "proves": [
         {
@@ -1294,7 +1294,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 0,
+      "duration_ms": 56,
       "id": "coverage.docker.host",
       "proves": [
         {
@@ -1353,7 +1353,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 3,
+      "duration_ms": 67,
       "id": "coverage.desktop.control",
       "proves": [
         {
@@ -1377,7 +1377,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 2,
+      "duration_ms": 38,
       "id": "coverage.desktop.live_view",
       "proves": [
         {
@@ -1577,7 +1577,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 0,
+      "duration_ms": 1,
       "id": "coverage.custom_images.runs_entrypoint.true",
       "proves": [],
       "reason": "fixture_missing",
@@ -1872,7 +1872,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 2,
+      "duration_ms": 58,
       "id": "coverage.hidden_secrets.rotates.true",
       "proves": [
         {
@@ -1902,7 +1902,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 3,
+      "duration_ms": 29,
       "id": "coverage.hidden_secrets.rotates.false",
       "proves": [
         {
@@ -1932,7 +1932,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 3,
+      "duration_ms": 44,
       "id": "coverage.hidden_secrets.scrubs_responses.true",
       "proves": [
         {
@@ -2022,7 +2022,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 2,
+      "duration_ms": 6,
       "id": "coverage.hidden_secrets.intercepts.injected_hosts",
       "proves": [
         {
@@ -2052,7 +2052,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 40,
+      "duration_ms": 4,
       "id": "coverage.hidden_secrets.intercepts.all_https",
       "proves": [
         {
@@ -2139,7 +2139,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 4,
+      "duration_ms": 3,
       "id": "coverage.hidden_secrets.transparent.true",
       "proves": [
         {
@@ -2224,7 +2224,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 3,
+      "duration_ms": 4,
       "id": "coverage.custom_images.direct.oci",
       "proves": [
         {
