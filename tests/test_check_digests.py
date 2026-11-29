@@ -677,3 +677,33 @@ def test_an_earlier_run_of_a_changed_check_stands_under_the_previous_shared_dige
     assert not digests.check_digest_stands(
         test, recorded, "sha256:" + "0" * 64, create_lifetime=300
     )
+
+
+def test_a_history_file_is_parsed_once_until_it_changes(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "conformance").mkdir()
+    history = tmp_path / "conformance" / "historical-once.json"
+    history.write_text('{"a": 1}', encoding="utf-8")
+    monkeypatch.setattr(digests, "suite_path", lambda: tmp_path / "conformance" / "suite.yaml")
+    parses: list[str] = []
+    real_loads = json.loads
+
+    def counting_loads(text: str) -> Any:
+        parses.append(text)
+        return real_loads(text)
+
+    monkeypatch.setattr(json, "loads", counting_loads)
+
+    assert [dict(digests._history("historical-once.json")) for _ in range(5)] == [{"a": 1}] * 5
+    assert len(parses) == 1
+    with pytest.raises(TypeError):
+        digests._history("historical-once.json")["b"] = 2  # type: ignore[index]
+
+    history.write_text('{"a": 1, "b": 2}', encoding="utf-8")
+    assert dict(digests._history("historical-once.json")) == {"a": 1, "b": 2}
+    assert len(parses) == 2
+
+    assert digests._history("historical-missing.json") == {}
+    history.write_text("[1]", encoding="utf-8")
+    assert digests._history("historical-once.json") == {}

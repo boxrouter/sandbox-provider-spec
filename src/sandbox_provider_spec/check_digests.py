@@ -28,6 +28,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
 from sandbox_provider_spec.check import spec_dir
@@ -426,12 +427,28 @@ def check_digest(test: Test, catalog: Mapping[str, Any], shared: str) -> str:
     return _check_digest_with_dependencies(test, catalog, shared, dependencies, file_digests)
 
 
-def _history(name: str) -> Mapping[str, Any]:
+@lru_cache(maxsize=8)
+def _history_at(path: Path, ctime_ns: int, size: int) -> Mapping[str, Any]:
+    del ctime_ns, size
     try:
-        history = json.loads((suite_path().parent / name).read_text(encoding="utf-8"))
+        history = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError):
-        return {}
-    return history if isinstance(history, dict) else {}
+        return MappingProxyType({})
+    return MappingProxyType(history) if isinstance(history, dict) else MappingProxyType({})
+
+
+def _history(name: str) -> Mapping[str, Any]:
+    """A history file next to the suite, read and parsed once per unchanged file.
+
+    A check digest calls this for every report row, so reading it each time cost most of
+    Cloud's start. The file signature in the cache key makes a rewrite visible.
+    """
+    path = suite_path().parent / name
+    try:
+        stat = path.stat()
+    except OSError:
+        return MappingProxyType({})
+    return _history_at(path, stat.st_ctime_ns, stat.st_size)
 
 
 def historical_check_digest(
