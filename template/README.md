@@ -10,10 +10,10 @@ shaped like the standard, so `src/sps_provider_example/__init__.py` shows a real
 translation: a comment above each method names the Example Cloud call it maps.
 It also implements two optional sections: the directory operations and a terminal
 (`terminal_open`, over Example Cloud's own WebSocket), and claims both in discovery.
-It states `spec_version` `1.2`, so it also offers prepared images (`image.prepare`, `image.get`,
-`image.list` and `image.delete`, from a public OCI image), which SPS requires of every Linux class
-from 1.2 on. It does not claim two additions that a provider with the means may add: running as a
-named user (`user_selection`) and exact output bytes (`run.base64`); `docs/implement.md` says how.
+It also offers prepared images (`image.prepare`, `image.get`, `image.list` and `image.delete`,
+from a public OCI image), which SPS requires of every Linux class. It does not claim two additions
+that a provider with the means may add: running as a named user (`user_selection`) and exact output
+bytes (`run.base64`); `docs/implement.md` says how.
 
 Every class an adapter lists is a Linux sandbox (`docs/implement.md` says why): leave out
 machines for other operating systems until the specification defines them.

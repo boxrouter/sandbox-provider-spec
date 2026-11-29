@@ -110,10 +110,10 @@ SNAPSHOT_COST_TEST = "snapshots.v1.cost"
 COST_TESTS = ("contract.cost", SNAPSHOT_COST_TEST)
 
 # From 1.2 every Linux class offers prepared images (contract section 19, rule
-# `provider-api/images-required`): the four operations, a `custom_images` variant that prepares from
-# an OCI source, and `limits.image_context_bytes`. These rows prove it: prepare from an OCI source
-# with its config, read the state, create from the image, delete it, list, and a repeated prepare.
-IMAGE_OPERATIONS = ("image.prepare", "image.get", "image.list", "image.delete")
+# `provider-api/images-required`): the four operations of `IMAGE_OPERATIONS` (below), a
+# `custom_images` variant that prepares from an OCI source, and `limits.image_context_bytes`. These
+# rows prove it: prepare from an OCI source with its config, read the state, create from the image,
+# delete it, list, and a repeated prepare.
 IMAGE_FLOOR_TESTS = (
     "images.v1.prepare_oci",
     "images.v1.idempotent_prepare",
