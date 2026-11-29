@@ -160,6 +160,7 @@ OPERATION_DEPENDENCIES: Mapping[str, tuple[str, ...]] = {
     "fixture.coverage_outbound_traffic": ("coverage_v6.py",),
     "fixture.coverage_policy_change": ("coverage_network.py",),
     "fixture.coverage_private_network": ("coverage_v6.py",),
+    "fixture.sandbox_reach": ("sandbox_reach.py",),
     "fixture.coverage_reserved_ports": ("coverage_ports.py",),
     "fixture.coverage_secret": ("coverage_secrets.py",),
     "fixture.coverage_secret_body": ("coverage_v4.py",),

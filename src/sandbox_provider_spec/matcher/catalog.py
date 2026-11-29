@@ -210,12 +210,15 @@ RESOURCE_ASKS: Final = (
     "file_stream_bytes",
     "data_retention",
     "compliance",
+    "inbound_from_sandboxes",
 )
 SIZE_ASKS: Final = {"cpu_min": "cpu", "memory_min_mib": "memory_mib", "disk_min_mib": "disk_mib"}
 KERNELS: Final = ("shared", "filtered", "dedicated")
 KERNEL_FEATURES: Final = ("fuse", "ebpf", "nested_cgroups", "netfilter")
 #: How long a provider keeps a sandbox's content after it is destroyed, least first.
 DATA_RETENTION: Final = ("none", "safety", "retained")
+#: Which other sandboxes can reach a server in the sandbox, fewest first.
+INBOUND_FROM_SANDBOXES: Final = ("none", "same_account", "any_account")
 #: Independent audits a provider holds; a Type 2 report also lists its general value.
 COMPLIANCE: Final = ("soc2", "soc2_type2", "iso27001")
 #: The ways a command gets root, which a declaration lists and a request picks from.
@@ -232,6 +235,7 @@ PICK_RESOURCES: Final = {
     "on_memory_exhausted": ("process_killed", "sandbox_ended"),
     "egress_ips": ("published_ranges", "dedicated"),
     "data_retention": DATA_RETENTION,
+    "inbound_from_sandboxes": INBOUND_FROM_SANDBOXES,
 }
 OUTBOUND_TRAFFIC: Final = ("http", "any_tcp", "udp")
 OUTBOUND_IP_FAMILIES: Final = ("ipv4", "ipv6")
@@ -313,6 +317,7 @@ DECLARATION_RESOURCES: Final = frozenset(
         "file_stream_max_bytes",
         "data_retention",
         "compliance",
+        "inbound_from_sandboxes",
         "ipv4_destination_reach",
         "needs",
         "unmet_limits",

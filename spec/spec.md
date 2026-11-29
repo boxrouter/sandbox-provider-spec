@@ -191,6 +191,10 @@ declaration never states it: a provider passes the baseline tests or it does not
   `network_lockdown`.
 - Code in a sandbox **MUST NOT** obtain the instance metadata or credentials of the machine <!-- rule: baseline/no-metadata -->
   it runs on, from `169.254.169.254` or any other address the host's cloud serves them at.
+- A server that listens only on a loopback address (`127.0.0.1` or `::1`) in a sandbox **MUST NOT** <!-- rule: baseline/loopback-private -->
+  accept a connection from another sandbox, except through a section the request named, such as
+  a preview with `loopback: true`. Who can reach a server on any other address is the fact
+  `inbound_from_sandboxes`.
 
 A provider whose sandboxes start with outbound HTTPS connections closed meets the outbound rule
 when its SDK opens them at creation; a tool creating a sandbox then opens them
@@ -272,7 +276,7 @@ the request names it.
 | Memory | `on_memory_exhausted` |
 | Time | `max_lifetime_seconds`, `lifetime_timer`, `extendable_lifetime`, `long_running`, `max_run_seconds`, `max_process_seconds`, `paused_retention_seconds` |
 | Place | `regions`, `located_in`, `egress_ips` |
-| Network | `outbound_traffic` |
+| Network | `outbound_traffic`, `inbound_from_sandboxes` |
 | Hardware and isolation | `kernel`, `kernel_features`, `arch`, `gpus`, `max_gpus` |
 | Environment | `default_user`, `default_cwd`, `root`, `package_manager`, `libc`, `files_write_executable_effect` |
 | Files | `file_stream_max_bytes` |
@@ -288,7 +292,7 @@ A request is a JSON or YAML object with these keys, all optional:
 | Key | Meaning |
 | --- | --- |
 | `requirements` | The gates the program relies on, each with the knobs it relies on and the settings for the sandbox. An extension key is `x-` followed by a provider name: lowercase letters or digits in non-empty segments separated by single hyphens, such as `x-acme-cloud`. Other `x-` forms are refused. |
-| `resources` | What the program asks of the facts: `cpu_min`, `memory_min_mib`, `on_memory_exhausted`, `disk_min_mib`, `size_is_ceiling`, `burstable`, `region`, `gpu_model`, `gpu_count`, `kernel`, `kernel_features`, `long_running`, `extendable_lifetime`, `paused_retention_seconds`, `root`, `arch`, `package_manager`, `libc`, `run_seconds`, `process_seconds`, `egress_ips`, `outbound_traffic`, `data_retention`, `compliance` and `file_stream_bytes`. |
+| `resources` | What the program asks of the facts: `cpu_min`, `memory_min_mib`, `on_memory_exhausted`, `disk_min_mib`, `size_is_ceiling`, `burstable`, `region`, `gpu_model`, `gpu_count`, `kernel`, `kernel_features`, `long_running`, `extendable_lifetime`, `paused_retention_seconds`, `root`, `arch`, `package_manager`, `libc`, `run_seconds`, `process_seconds`, `egress_ips`, `outbound_traffic`, `inbound_from_sandboxes`, `data_retention`, `compliance` and `file_stream_bytes`. |
 | `lifetime_seconds` | How long the sandbox must be able to run continuously. `null` asks for a sandbox with no lifetime: it runs until the caller destroys it, so `at_end` must be left out, and only a provider that never ends a sandbox fits it ([matching](matching.md)). |
 | `at_end` | The state the sandbox ends in when its lifetime runs out: `destroyed` or `paused`. |
 | `image` | The environment the program brings. Left out, the sandbox starts from the provider's own default environment. A string is a public OCI image reference; `{"private_oci": "<reference>"}` names an OCI image in a registry requiring a username and password or token. The tool supplies those credentials separately at creation; they never appear in the request. `{"dockerfile": ...}` holds the Dockerfile's text to build, such as `{"dockerfile": "FROM alpine"}`; `{"provider_artifact": ..., "provider": ...}` names an image, template or snapshot that one provider holds. The Dockerfile's build context is supplied by the tool when it creates the image and is not part of the request. `requirements.custom_images.prepared: true` asks the provider to prepare the source before creation and boot the prepared artifact. |
@@ -440,7 +444,7 @@ built on an earlier candidate reads them as words its version does not define.
 - **A durable machine.** A long-lived agent computer is built from these capabilities (pause
   and resume, snapshots, volumes) and is not a primitive here.
 - **Security.** The specification is not a security certification. It states a few
-  isolation facts, and it quotes what a provider says about keeping a sandbox's content
+  isolation facts (`kernel`, `inbound_from_sandboxes` and the loopback baseline rule), and it quotes what a provider says about keeping a sandbox's content
   (`data_retention`) and the audits it holds (`compliance`) without verifying either. Each
   user owns their security model.
 - **Operating systems.** Every sandbox in the specification is Linux today: the baseline

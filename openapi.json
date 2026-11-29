@@ -6446,6 +6446,14 @@
               "unknown"
             ]
           },
+          "inbound_from_sandboxes": {
+            "enum": [
+              "none",
+              "same_account",
+              "any_account",
+              "unknown"
+            ]
+          },
           "compliance": {
             "oneOf": [
               {
@@ -7430,6 +7438,29 @@
                   "enum": [
                     "published_ranges",
                     "dedicated"
+                  ]
+                }
+              }
+            ]
+          },
+          "inbound_from_sandboxes": {
+            "oneOf": [
+              {
+                "enum": [
+                  "none",
+                  "same_account",
+                  "any_account"
+                ]
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "none",
+                    "same_account",
+                    "any_account"
                   ]
                 }
               }

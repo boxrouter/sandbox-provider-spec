@@ -61,6 +61,12 @@ LIFETIME_NOT_CLAIMED = (
 SECTION_NOT_CLAIMED = "discovery does not claim the section that needs this operation"
 SNAPSHOT_COST_NOT_CLAIMED = "the class states snapshot_cost unavailable"
 
+# `facts.inbound_from_sandboxes` checks a class that states `inbound_from_sandboxes: none`. A probe
+# can show a path between sandboxes, never that none exists, so the row has nothing to check on a
+# class that states another value or leaves the fact out (rule `facts/inbound-from-sandboxes`).
+INBOUND_TEST = "facts.inbound_from_sandboxes"
+INBOUND_NOT_STATED = "not_claimed: the class does not state inbound_from_sandboxes none"
+
 # A test that cannot apply to this form of the provider says so with one of these reasons, and
 # then counts for neither its section nor the run: the Python form has no link to reuse.
 DIRECT_OCI_NOT_CLAIMED = "direct_oci_uses_separate_check"
@@ -68,6 +74,7 @@ NOT_APPLICABLE = frozenset(
     {
         "the Python form has no link",
         LIFETIME_NOT_CLAIMED,
+        INBOUND_NOT_STATED,
         DIRECT_OCI_NOT_CLAIMED,
         NO_STATED_FACT,
         NO_STATIC_DISCOVERY,
@@ -345,6 +352,8 @@ def not_claimed_tests(discovery: Discovery | None, class_name: str | None = None
     if chosen is not None:
         if chosen.lifetime_enforced_by == "router":
             omitted[LIFETIME_TEST] = LIFETIME_NOT_CLAIMED
+        if chosen.resources.get("inbound_from_sandboxes") != "none":
+            omitted[INBOUND_TEST] = INBOUND_NOT_STATED
         variants = _variants(chosen.gates, "custom_images")
 
         def offers_oci(variant: Mapping[str, object]) -> bool:

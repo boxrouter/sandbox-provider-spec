@@ -425,6 +425,7 @@ resources:
   kernel_features: {kind: all_of, values: [fuse, ebpf, nested_cgroups, netfilter]}
   outbound_traffic: {kind: all_of, values: [http, any_tcp, udp]}
   outbound_ip_families: {kind: all_of, values: [ipv4, ipv6]}
+  inbound_from_sandboxes: {kind: pick, values: [none, same_account, any_account], list: true}
   long_running: {kind: yes_no}
   size_is_ceiling: {kind: yes_no}
   burstable: {kind: yes_no}
@@ -445,6 +446,7 @@ declaration_resources:
   outbound_traffic: {kind: list, values: [http, any_tcp, udp]}
   outbound_ip_families: {kind: list, values: [ipv4, ipv6]}
   ipv4_destination_reach: {values: [native, nat64, none]}
+  inbound_from_sandboxes: {values: [none, same_account, any_account]}
   long_running: {kind: yes_no}
   max_lifetime_seconds: {kinds: [number, at_least, unlimited], floor: {at_least: 300}}
   sizes: {}
@@ -482,6 +484,7 @@ resource_descriptions:
   kernel_features: "Kernel facilities code in the sandbox can use, as root: mount a FUSE file system (fuse), load an eBPF program (ebpf), create a child cgroup and limit its memory (nested_cgroups), or add netfilter rules that act on the sandbox's own traffic (netfilter). An empty list means none."
   outbound_traffic: "Outbound traffic beyond HTTPS that a sandbox created without network_lockdown can send: plain HTTP to port 80 (http); TCP to any public address and port (any_tcp); UDP to any public address and port (udp). A declaration lists what it offers; [] means HTTPS only."
   outbound_ip_families: "Address families from which a sandbox can open a socket and complete a TCP handshake to a public literal address of the same family: ipv4 or ipv6. An omitted declaration is unknown."
+  inbound_from_sandboxes: "Which other sandboxes can open a connection to a server listening in this sandbox on an address other than loopback, by any path except a section the request named: none (no other sandbox), same_account (only sandboxes of the same account) or any_account (sandboxes of any account, including any reachable from the internet). Omitted means unknown."
   ipv4_destination_reach: "How an IPv4 literal destination is reached: native after an IPv4 handshake, or nat64 after an IPv6 translated-literal handshake and definite native IPv4 absence. none is reserved; this fact is informative and a failed probe remains unknown."
   long_running: "A sandbox is not stopped for being idle or unattended; this is separate from how long it may live (max_lifetime_seconds)."
   max_lifetime_seconds: "The longest a sandbox may run continuously: at least 300, as a number, {at_least: N} or unlimited. Never written unknown; left out, it is unknown."
@@ -538,6 +541,7 @@ evidence:
     - resources.max_run_seconds
     - resources.max_process_seconds
     - resources.egress_ips
+    - resources.inbound_from_sandboxes
     - resources.max_gpus
     - resources.data_retention
     - resources.compliance

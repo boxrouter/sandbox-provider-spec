@@ -697,6 +697,7 @@ map in [catalog.yaml](catalog.yaml).
 | `egress_ips` | Where a sandbox's outbound connections can come from, for a destination that allows addresses: published_ranges (within ranges the sandbox provider itself publishes for this) or dedicated (addresses reserved to the account). A list of what the provider offers; [] means neither. | `egress_ips` (one or a list) | it offers one of them |
 | `outbound_traffic` | Outbound traffic beyond HTTPS that a sandbox created without network_lockdown can send: plain HTTP to port 80 (http); TCP to any public address and port (any_tcp); UDP to any public address and port (udp). A declaration lists what it offers; [] means HTTPS only. | `outbound_traffic`, every kind it needs | it offers all of them |
 | `outbound_ip_families` | Address families from which a sandbox can open a socket and complete a TCP handshake to a public literal address of the same family: ipv4 or ipv6. An omitted declaration is unknown. | `outbound_ip_families`, every family it needs | it offers all of them |
+| `inbound_from_sandboxes` | Which other sandboxes can open a connection to a server listening in this sandbox on an address other than loopback, by any path except a section the request named: none (no other sandbox), same_account (only sandboxes of the same account) or any_account (sandboxes of any account, including any reachable from the internet). Omitted means unknown. | `inbound_from_sandboxes` (one or a list) | it is one of them |
 | `ipv4_destination_reach` | How an IPv4 literal destination is reached: native after an IPv4 handshake, or nat64 after an IPv6 translated-literal handshake and definite native IPv4 absence. none is reserved; this fact is informative and a failed probe remains unknown. |  | not compared |
 | `needs` | Restrictions a provider plan applies to outbound traffic. |  | not compared |
 | `disk_in_memory` | Files written to the sandbox's own filesystem take its memory rather than disk. | (with `memory_min_mib` and `disk_min_mib`) | unless it is `false`, the size chosen has memory for both together |
@@ -726,6 +727,27 @@ written `unknown`, is unknown. Nothing is declared unlimited. A request names th
 move in `file_stream_bytes`, for example `{write: 1073741824}`, and a direction it leaves out
 is not compared.
 
+`inbound_from_sandboxes` says which other sandboxes can reach a server in the sandbox. A server
+listening on an address other than loopback, such as the wildcard address `0.0.0.0` or `::` or an
+address of one of the sandbox's interfaces, may be reachable from sandboxes on the same host or
+network. `none` means that no other sandbox can open a connection to it; `same_account` means that
+only sandboxes of the same account can; `any_account` means that sandboxes of any account can, as
+when the sandbox has an address that the internet reaches. Paths that a request names on purpose
+do not count: a preview URL, a forwarded TCP port, SSH, or a private network that the sandbox
+joins. A server bound only to a loopback address is never reachable from another sandbox, whatever
+this fact says (baseline rule `baseline/loopback-private`).
+
+A connection from a second sandbox can show that a path exists, never that no path does. `none`
+therefore rests on a dated quote of the provider's documentation saying that sandboxes cannot reach
+one another, and is checked by the test `facts.inbound_from_sandboxes`: it creates two sandboxes in
+one account, listens in one on the wildcard addresses and on every address the sandbox finds about
+itself, and fails when the other sandbox reaches any of those servers at any address it can
+discover in either sandbox. `same_account` and `any_account` rest on a quote, or on a run in which
+one sandbox reached another's server; two sandboxes of one account show at least `same_account`. A
+request lists the values it accepts: `inbound_from_sandboxes: none`, or `[none, same_account]` to
+accept neighbours of the same account only. A fact left out is unknown, which no such request
+accepts.
+
 `ipv4_destination_reach` is informative and never affects matching. `native` requires a successful
 IPv4 handshake. `nat64` requires a successful IPv6 handshake to the IPv4 literal translated under
 an explicitly supplied, provenance-bearing NAT64 prefix, plus definite native IPv4 absence. There
@@ -735,7 +757,8 @@ timeouts and failed candidate connections remain unknown.
 A request's resources and lifetime are requirements: matching compares them, and a tool that
 creates the sandbox then provisions them ([principle 5](spec.md#4-principles)). `sizes` and
 `disk_mib` are the allocation the provider sells and reports; a program inside always sees
-a little less. `kernel` says one narrow thing, and nothing about who else runs on the host.
+a little less. `kernel` says one narrow thing, and nothing about who else runs on the host;
+whether other sandboxes can reach the sandbox's servers is `inbound_from_sandboxes`.
 
 `kernel` says what isolates the code. `kernel_features` says what it may do, and a dedicated
 kernel does not imply any of them.
@@ -826,6 +849,10 @@ request lists every audit it needs, such as `compliance: [soc2_type2]`.
 - `ipv4_destination_reach: native` **MUST** have a successful native IPv4 handshake; <!-- rule: facts/outbound-ip-families -->
   `nat64` **MUST** have a successful IPv6 handshake to an explicitly translated IPv4 literal and
   definite native IPv4 absence. This fact never asserts `none` from a failed probe.
+- A sandbox declared with an `inbound_from_sandboxes` value **MUST NOT** accept a connection, on <!-- rule: facts/inbound-from-sandboxes -->
+  any address other than loopback and by any path other than a section its request named, from a
+  sandbox that the value leaves out: any other sandbox for `none`, and a sandbox of another account
+  for `same_account`.
 - A provider declared with a `data_retention` value **MUST** keep a destroyed sandbox's content <!-- rule: facts/data-retention -->
   no more than that value allows, and a value that holds only under a plan or agreement
   **MUST** name it under `resources.needs.data_retention`.

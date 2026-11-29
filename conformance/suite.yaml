@@ -802,6 +802,24 @@ tests:
   rules:
   - baseline/outbound-network
   proves: []
+- id: baseline.loopback_private
+  title: A server on loopback in one sandbox does not answer another sandbox of the same account.
+  rules:
+  - baseline/loopback-private
+  proves: []
+  steps:
+  - op: create
+    as: box
+  - op: create
+    as: neighbour
+  - op: fixture.sandbox_reach
+    target: box
+    in:
+      listen_on: loopback
+      neighbour: $neighbour
+    expect:
+      equals:
+        answered: false
 - id: facts.extendable_lifetime
   title: Observe the native extendable lifetime guarantee.
   rules:
@@ -3914,6 +3932,26 @@ tests:
     expect:
       equals:
         state: active
+- id: facts.inbound_from_sandboxes
+  title: A class stating no inbound reach from sandboxes keeps its servers from another sandbox.
+  rules:
+  - facts/inbound-from-sandboxes
+  proves:
+  - fact: resources.inbound_from_sandboxes
+    value: none
+  steps:
+  - op: create
+    as: box
+  - op: create
+    as: neighbour
+  - op: fixture.sandbox_reach
+    target: box
+    in:
+      listen_on: other
+      neighbour: $neighbour
+    expect:
+      equals:
+        answered: false
 - id: facts.gpus
   title: Observe the native gpus guarantee.
   rules:

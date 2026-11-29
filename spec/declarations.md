@@ -269,7 +269,7 @@ variant written `{}`, `gates.<gate>` for a gate declared `unsupported`, and
   of the provider's documentation, for what no test from inside a sandbox can reach: the
   kernel boundary, a plan's limits and a variant's `needs`, the sizes and disk a plan sells
   (a run creates one of them), where sandboxes run and where their outbound connections
-  come from, whether the provider keeps a sandbox's content and which audits it holds, a time limit longer than a run can wait (such as `max_run_seconds: unlimited`,
+  come from, whether other sandboxes can reach a sandbox's servers, whether the provider keeps a sandbox's content and which audits it holds, a time limit longer than a run can wait (such as `max_run_seconds: unlimited`,
   or whether paused time counts towards the lifetime), a snapshot's `retention_seconds`, `max_gpus`, a gate
   declared `unsupported`, a variant's `conflicts`, and extension keys. The catalog's
   `evidence.quotable_paths` lists exactly which paths a quote may support.

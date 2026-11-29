@@ -688,6 +688,8 @@ def test_preserved_coverage_suite_entry_is_only_the_prior_suite() -> None:
         "fuse_mount.provider_terminal_handover_read_engine_134",
         "fuse_mount.provider_terminal_handover_shared_engine_134",
         "fuse_mount.provider_terminal_branch_fork_engine_134",
+        # A baseline row of the core suite, which every suite selection carries.
+        "baseline.loopback_private",
         *IMAGE_DEFAULTS_ROWS,
     }
     for identifier in set(live) & set(preserved):

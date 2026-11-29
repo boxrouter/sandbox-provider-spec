@@ -1320,6 +1320,7 @@ export type DeclarationResources = {
     disk_in_memory?: DeclarationBooleanOrUnknown;
     egress_ips?: 'unknown' | Array<'published_ranges' | 'dedicated' | (string & {})> | (string & {});
     data_retention?: 'none' | 'safety' | 'retained' | 'unknown' | (string & {});
+    inbound_from_sandboxes?: 'none' | 'same_account' | 'any_account' | 'unknown' | (string & {});
     compliance?: 'unknown' | Array<'soc2' | 'soc2_type2' | 'iso27001' | (string & {})> | (string & {});
     needs?: DeclarationNeeds;
     unmet_limits?: DeclarationUnmetLimits;
@@ -1514,6 +1515,7 @@ export type RequestResources = {
     run_seconds?: number;
     process_seconds?: number;
     egress_ips?: 'published_ranges' | 'dedicated' | Array<'published_ranges' | 'dedicated' | (string & {})> | (string & {});
+    inbound_from_sandboxes?: 'none' | 'same_account' | 'any_account' | Array<'none' | 'same_account' | 'any_account' | (string & {})> | (string & {});
     data_retention?: 'none' | 'safety' | 'retained' | Array<'none' | 'safety' | 'retained' | (string & {})> | (string & {});
     compliance?: Array<'soc2' | 'soc2_type2' | 'iso27001' | (string & {})>;
     file_stream_bytes?: {
