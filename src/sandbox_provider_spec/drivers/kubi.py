@@ -14,7 +14,6 @@ import math
 import os
 import time
 from collections.abc import Mapping
-from importlib.metadata import version
 from typing import cast
 from uuid import uuid4
 
@@ -75,7 +74,6 @@ def _seconds(ms: float) -> int:
 
 class KubiDriver(Driver):
     provider = "kubi"
-    sdk_versions = {"httpx": version("httpx")}
     unsupported = {
         "tcp.link": "Kubi exposes HTTP port links, not raw TCP endpoints",
         "resize": "Kubi screens have one size",
