@@ -11,11 +11,13 @@ export default {
     indexFile: false,
     fileName: { name: "openapi", suffix: null },
     // The package's own files carry an SPDX header in their first lines.
+    // REUSE-IgnoreStart
     header: [
       "// SPDX-FileCopyrightText: BoxRouter, Inc.",
       "// SPDX-License-Identifier: Apache-2.0",
       "// This file is generated from spec/provider-api-1.0.openapi.yaml: run `npm run generate`, never edit it.",
     ],
+    // REUSE-IgnoreEnd
   },
   plugins: [{ name: "@hey-api/typescript", exportFromIndex: false }],
 };
