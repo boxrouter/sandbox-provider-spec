@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.1 — 2026-11-29
+
+- `make check-static` runs every check of `make check` except the full test suite and the build: ruff, mypy, pyright, pylint, the catalog, the OpenAPI bundle, the declarations, the rule accounting, the provider assets and the docs.
+
 ## 0.7.0 — 2026-11-29
 
 - Provider API 1.2: prepared images become part of the baseline of every Linux class. A provider whose
