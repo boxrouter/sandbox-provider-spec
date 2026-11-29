@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.6.4 — 2026-11-29
+
+- The region registry lists Archil's three public regions: `archil:aws-us-east-1` and `archil:aws-us-west-2` (US), and `archil:aws-eu-west-1` (IE). A request that names one of them in `resources.region` now matches a class that lists it, where a tool that lacked the registry entries read the identifier as `unknown`.
+
 ## 0.6.3 — 2026-11-29
 
 - Tester: a provider fault during the end-of-run cleanup sweep no longer crashes the run before
