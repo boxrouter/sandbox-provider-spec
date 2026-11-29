@@ -1,0 +1,145 @@
+{
+  "baseline": "not_run",
+  "check_digests": {
+    "coverage.desktop.control": "sha256:2be1170836dda8a41f74beb1fa0f1638e86d51906f63954411179b983454c3ad",
+    "coverage.desktop.live_view": "sha256:63d301f0ec8ce006dea2ea13086db2e1ccc2691a6383ce3617605d743ea7297d"
+  },
+  "clean": true,
+  "driver": {
+    "name": "KubiDriver",
+    "version": "0.7.9"
+  },
+  "finished_at": "2026-11-29T17:15:55.075343+00:00",
+  "provider": "kubi",
+  "revision": "3e04915d210ef0b186d2a294c33ac5f1d5fa1ed5",
+  "run_id": "run-20261129T171511Z-592b",
+  "sdk_versions": {
+    "sandbox-provider-spec": "0.7.9"
+  },
+  "selected_tests": [
+    "coverage.desktop.control",
+    "coverage.desktop.live_view"
+  ],
+  "spec": "sandbox-provider-spec/0.1",
+  "started_at": "2026-11-29T17:15:11.178953+00:00",
+  "subject": {
+    "package": "sandbox-provider-spec",
+    "package_digest": "sha256:8656256d478852d314e086ace30404de3eb53d105cfaf07f1e1140f632bf7f67",
+    "version": "0.7.9"
+  },
+  "suite_digest": "sha256:b328a6635c4b6742dd87fd5b366ef6f3115bd3696ae2d199488199ebb4c2bc47",
+  "tests": [
+    {
+      "cleanup": [
+        {
+          "kind": "process",
+          "result": "deleted"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 20249,
+      "id": "coverage.desktop.control",
+      "proves": [
+        {
+          "gate": "desktop",
+          "value": true
+        }
+      ],
+      "result": "passed",
+      "rules": [
+        "desktop/control"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "keyboard_received": {
+              "matches": true
+            },
+            "pointer_received": {
+              "matches": true
+            },
+            "screenshot_valid": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.coverage_desktop",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "cleanup": [
+        {
+          "kind": "process",
+          "result": "deleted"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 23636,
+      "id": "coverage.desktop.live_view",
+      "proves": [
+        {
+          "gate": "desktop",
+          "value": true
+        },
+        {
+          "gate": "desktop",
+          "knob": "live_view",
+          "value": true
+        }
+      ],
+      "result": "passed",
+      "rules": [
+        "desktop/control",
+        "desktop/live-view"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "keyboard_received": {
+              "matches": true
+            },
+            "pointer_received": {
+              "matches": true
+            },
+            "screenshot_valid": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.coverage_desktop",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "desktop.live_link",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "desktop_visible": {
+              "matches": true
+            }
+          },
+          "operation": "probe.desktop_browser",
+          "result": "passed"
+        }
+      ]
+    }
+  ]
+}

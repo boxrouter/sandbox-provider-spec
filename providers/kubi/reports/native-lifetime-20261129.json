@@ -1,0 +1,80 @@
+{
+  "baseline": "not_run",
+  "check_digests": {
+    "lifetime_timer.at_end.destroyed": "sha256:f75e2f0bd547d67fac8675b83fcf097fbc02eb103c2251291489d346c7a5cc9d"
+  },
+  "clean": true,
+  "driver": {
+    "name": "KubiDriver",
+    "version": "0.7.9"
+  },
+  "finished_at": "2026-11-29T17:27:37.850189+00:00",
+  "provider": "kubi",
+  "revision": "168ed86b96bb55c44a7da751daa92b1fbb23d184",
+  "run_id": "run-20261129T172225Z-4def",
+  "sdk_versions": {
+    "sandbox-provider-spec": "0.7.9"
+  },
+  "selected_tests": [
+    "lifetime_timer.at_end.destroyed"
+  ],
+  "spec": "sandbox-provider-spec/0.1",
+  "started_at": "2026-11-29T17:22:25.912270+00:00",
+  "subject": {
+    "package": "sandbox-provider-spec",
+    "package_digest": "sha256:18b43fee57f75c8e6ca00c1dbda3de5637a9f6d2a0acfbeb441ec06e4503c475",
+    "version": "0.7.9"
+  },
+  "suite_digest": "sha256:39b29feb344d13f813c997794750676cdf1ec7ef50bec555cd056d56ac630e5a",
+  "tests": [
+    {
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "already_released"
+        }
+      ],
+      "duration_ms": 311934,
+      "id": "lifetime_timer.at_end.destroyed",
+      "proves": [
+        {
+          "fact": "lifetime_timer.at_end",
+          "value": "destroyed"
+        },
+        {
+          "fact": "lifetime_timer.enforced_by",
+          "value": "provider"
+        }
+      ],
+      "result": "passed",
+      "rules": [
+        "facts/lifetime-timer",
+        "provider-api/lifetime-enforced"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "operation": "wait",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "state": {
+              "actual": {
+                "truncated": false,
+                "utf8": "destroyed"
+              },
+              "matches": true
+            }
+          },
+          "operation": "get",
+          "result": "passed"
+        }
+      ]
+    }
+  ]
+}
