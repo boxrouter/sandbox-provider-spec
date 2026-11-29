@@ -222,3 +222,62 @@ def test_only_the_default_class_is_offered(monkeypatch: pytest.MonkeyPatch) -> N
     assert isinstance(native.make_driver(execution_class="default", fixtures={}), native.KubiDriver)
     with pytest.raises(ValueError, match="one execution class"):
         native.make_driver(execution_class="vm", fixtures={})
+
+
+def test_the_api_url_is_fixed_and_tests_pass_a_transport(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("KUBI_API_KEY", "test-key")
+    monkeypatch.setenv("KUBI_API_URL", "https://elsewhere.example/v1")
+    hosts: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        hosts.append(request.url.host)
+        return httpx.Response(200, json={"id": "ex_1", "status": "exited", "exit_code": 0})
+
+    driver = native.KubiDriver(transport=httpx.MockTransport(handler))
+    driver.run(_target(), {"bash_script": "true"})
+    assert hosts == ["api.trykubi.com"]
+
+
+def test_create_applies_its_inputs_or_refuses_them(monkeypatch: pytest.MonkeyPatch) -> None:
+    posted: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            posted.append(json.loads(request.content))
+            return httpx.Response(202, json={"id": "op_1", "screen_id": "scr_1"})
+        return httpx.Response(200, json={"state": "running", "desktop": {"width": 1, "height": 1}})
+
+    driver = _driver(monkeypatch, handler)
+    driver.create(
+        None,
+        {
+            "requirements": {"desktop": {"live_view": True}},
+            "lifetime_seconds": 300,
+            "labels": {"team": "a"},
+        },
+    )
+    assert posted[0]["ends_in_s"] == 300 and posted[0]["labels"] == {"team": "a", "sps": "1"}
+    refused: list[dict[str, Any]] = [
+        {"image": "ubuntu:24.04"},
+        {"resources": {"cpu_min": 2}},
+        {"environment": {"A": "1"}},
+        {"at_end": "paused"},
+        {"lifetime_seconds": 10},
+        {"requirements": {"desktop": {"live_view": False}}},
+        {"requirements": {"desktop": {"resolution": "4k"}}},
+    ]
+    for inputs in refused:
+        with pytest.raises(Unsupported):
+            driver.create(None, inputs)
+    assert len(posted) == 1
+
+
+def test_preview_revoke_is_left_out_not_unsupported() -> None:
+    assert "preview.revoke" not in native.KubiDriver.unsupported
+
+
+def test_a_lost_command_is_a_native_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    reply = {"id": "ex_1", "status": "lost", "stdout": "", "stderr": ""}
+    driver = _driver(monkeypatch, lambda _r: httpx.Response(200, json=reply))
+    with pytest.raises(NativeFailure, match="lost"):
+        driver.run(_target(), {"bash_script": "sleep 5"})

@@ -29,12 +29,14 @@ from sandbox_provider_spec.driver import (
     Unsupported,
     number,
     resource,
+    strings,
     text,
 )
 from sandbox_provider_spec.run_id import native_name, stale
 
-API = os.environ.get("KUBI_API_URL", "https://api.trykubi.com/v1")
+API = "https://api.trykubi.com/v1"  # the key and the run go to Kubi only
 ENDED = {"exited", "killed", "timed_out", "lost"}
+APPLIED = {"requirements", "lifetime_seconds", "labels", "at_end"}  # create's inputs it applies
 KEYS = {"enter": "enter", "return": "enter", "esc": "escape", "escape": "escape", "tab": "tab"}
 WAIT_S = 25  # Kubi's longest long poll on exec
 ATTEMPTS = 4
@@ -78,11 +80,14 @@ class KubiDriver(Driver):
         "tcp.link": "Kubi exposes HTTP port links, not raw TCP endpoints",
         "resize": "Kubi screens have one size",
         "ssh.access": "Kubi has no SSH access to a screen",
-        "preview.revoke": "a Kubi port link lasts until the port is closed",
     }
     unobservable = UNOBSERVABLE_METADATA
 
-    def __init__(self, fixtures: Mapping[str, object] | None = None) -> None:
+    def __init__(
+        self,
+        fixtures: Mapping[str, object] | None = None,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
         super().__init__()
         self.fixtures = dict(fixtures or {})
         key = os.environ.get("KUBI_API_KEY", "")
@@ -92,6 +97,7 @@ class KubiDriver(Driver):
             base_url=API,
             headers={"Authorization": f"Bearer {key}"},
             timeout=httpx.Timeout(WAIT_S + 35, connect=10),
+            transport=transport,
         )
 
     def _call(self, method: str, path: str, **kw: object) -> httpx.Response:
@@ -169,16 +175,39 @@ class KubiDriver(Driver):
             time.sleep(2)
         raise NativeFailure("delete_not_confirmed")
 
-    def create(self, target: object, inputs: Inputs) -> Observation:
-        del target
+    @staticmethod
+    def _create_body(inputs: Inputs) -> dict[str, object]:
+        """Every input create gets is applied or refused: a test never runs on a screen
+        without what it asked for."""
+        unapplied = sorted(k for k, v in inputs.items() if k not in APPLIED and v)
+        if unapplied:
+            raise Unsupported(f"the Kubi driver does not apply {', '.join(unapplied)}")
         requirements = cast(Mapping[str, object], inputs.get("requirements", {}) or {})
-        for need in requirements:
+        for need, settings in requirements.items():
             if need != "desktop":
                 raise Unsupported(
                     f"the Kubi driver covers the desktop tests; {need} is not offered here"
                 )
+            for knob, value in dict(cast(Mapping[str, object], settings or {})).items():
+                if knob != "live_view" or value is not True:
+                    raise Unsupported(f"a Kubi desktop has no desktop.{knob}={value!r}")
+        if inputs.get("at_end", "destroyed") != "destroyed":
+            raise Unsupported("a disposable Kubi screen is deleted at its end")
+        lifetime = (
+            3600
+            if inputs.get("lifetime_seconds") is None
+            else number(inputs, "lifetime_seconds", 0)
+        )
+        if not 60 <= lifetime <= 2_592_000:
+            raise Unsupported("a disposable Kubi screen lives 60 s to 30 days")
+        labels = {**(strings(inputs, "labels") if inputs.get("labels") else {}), "sps": "1"}
+        return {"kind": "disposable", "ends_in_s": lifetime, "labels": labels}
+
+    def create(self, target: object, inputs: Inputs) -> Observation:
+        del target
+        body = self._create_body(inputs)
         name = native_name(16)
-        body = {"name": name, "kind": "disposable", "ends_in_s": 3600, "labels": {"sps": "1"}}
+        body["name"] = name
         made = _body(self._ok(self._call("POST", "/screens", json=body)))
         if not isinstance(made.get("screen_id"), str):
             raise NativeFailure("create_named_no_screen")
@@ -227,6 +256,9 @@ class KubiDriver(Driver):
         )
         if ex.get("status") == "timed_out":
             raise NativeFailure("timeout")
+        if ex.get("status") == "lost":
+            # The screen restarted mid-run, so the command's end is unknown: never a result.
+            raise NativeFailure("lost")
         return {
             "stdout": ex.get("stdout", ""),
             "stderr": ex.get("stderr", ""),
