@@ -3,6 +3,14 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.10 — 2026-11-29
+
+- The template adapter adds a 2 vCPU, 4 GiB size, and a test that a create asking for it is served. A create on BoxRouter that names no size asks for that much, and Cloud prepares its standard image at that size, so a provider copied from the template with only 2 GiB could not serve either.
+
+The template's Example Cloud runs any image. Its exec helper, directory calls, terminal wrapper and machine process ran the image's own `python3`, `sh` and `sleep`, so a prepared Alpine image (the tester's default) failed `images.v1.prepare_oci` on `run`, and the template suite exited 1 on both transports. Example Cloud now copies its own tools (a Python runtime and `sleep`, with their C libraries) from its machine image into a Docker volume and runs them, read-only, in every machine, as section 19 asks of a provider. The implement guide says a prepared image may have no `bash` and no `python3`.
+
+The tester runs `custom_images.oci` on its pinned Alpine image when a run names no image, as the prepared-image tests do. Every Linux class claims `custom_images` `source: oci` from Provider API 1.2, so until now a full run of any 1.2 provider without `--fixture oci_image` ended with that test `not_run` (`fixture_missing`), and exited 1. A run that names an image, its marker or a provider artifact keeps every rule it had.
+
 ## 0.7.9 — 2026-11-29
 
 - A reader leaves out a later minor's resource fact together with its `resources.needs` and `resources.unmet_limits` entries (rule `provider-api/unknown-words-left-out`), so a condition on a new fact no longer makes the whole class unusable to the matcher. A fact that this version defines keeps its entries when an unknown value leaves it out, and a condition on a fact that the class does not state is still kept.
