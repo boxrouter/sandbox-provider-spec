@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.13 — 2026-11-29
+
+- Refreshed provider reports from the prober.
+
 ## 0.7.12 — 2026-11-29
 
 - The template's README, size comment and size test describe the 2 vCPU, 4 GiB size and the prepared-image rule in the specification's own terms (a router, rule `provider-api/images-required`) instead of one product's, so the published distribution passes its neutrality check again. Nothing the template does changes.
