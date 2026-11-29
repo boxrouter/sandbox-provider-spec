@@ -1,0 +1,111 @@
+{
+  "document": {
+    "classes": [
+      {
+        "gates": {},
+        "id": "default",
+        "images": [
+          {
+            "default": true,
+            "description": "Ubuntu 24.04 with bash, python3, node and curl",
+            "id": "runcloud/agent-base"
+          }
+        ],
+        "lifetime_timer": {
+          "at_end": [
+            "destroyed"
+          ],
+          "counts_paused_time": false,
+          "enforced_by": "provider"
+        },
+        "name": "Firecracker microVM",
+        "prices": [
+          {
+            "basis": "max_allocated_used",
+            "item": "cpu",
+            "price_usd": "0.00000246",
+            "unit": "vcpu_second"
+          },
+          {
+            "basis": "allocated",
+            "item": "memory",
+            "price_usd": "0.00000083175",
+            "unit": "gib_second"
+          }
+        ],
+        "ready": true,
+        "resources": {
+          "arch": [
+            "amd64"
+          ],
+          "default_cwd": "/",
+          "default_size": {
+            "cpu": 1,
+            "memory_mib": 2048
+          },
+          "default_user": "root",
+          "disk_mib": 40960,
+          "located_in": "unknown",
+          "long_running": true,
+          "max_lifetime_seconds": 86400,
+          "outbound_traffic": [
+            "http",
+            "any_tcp",
+            "udp"
+          ],
+          "regions": [],
+          "root": [
+            "by_default"
+          ],
+          "sizes": [
+            {
+              "cpu": 0.25,
+              "memory_mib": 512
+            },
+            {
+              "cpu": 0.5,
+              "memory_mib": 1024
+            },
+            {
+              "cpu": 1,
+              "memory_mib": 2048
+            },
+            {
+              "cpu": 2,
+              "memory_mib": 4096
+            },
+            {
+              "cpu": 4,
+              "memory_mib": 8192
+            },
+            {
+              "cpu": 8,
+              "memory_mib": 16384
+            }
+          ]
+        },
+        "unavailable_regions": []
+      }
+    ],
+    "limits": {
+      "cost_final_within_seconds": 600,
+      "file_bytes": 2147483648,
+      "list_limit": 100,
+      "output_bytes": 16777216,
+      "process_output_bytes": 16777216,
+      "process_retention_seconds": 3600,
+      "run_timeout_ms": 3600000,
+      "wait_ms": 30000
+    },
+    "provider": {
+      "docs_url": "https://docs.run.cloud",
+      "id": "runcloud",
+      "name": "run.cloud"
+    },
+    "spec_version": "1.1"
+  },
+  "price_digest": "sha256:886082b857f56df598db15a27d417a4311a4d2b4b6dce5ff232b427e81b40951",
+  "provider": "runcloud",
+  "schema": 1,
+  "source": "https://github.com/boxrouter/sandbox-provider-adapters/releases/download/v0.1.19/sps_provider_runcloud-0.1.0-py3-none-any.whl#discovery"
+}

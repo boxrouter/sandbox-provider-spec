@@ -1,0 +1,2566 @@
+{
+  "baseline": "passed",
+  "check_digests": {
+    "baseline.create_env": "sha256:b70f06c61145aea1edb9f54553ae203eead39b64ce53c925fddcbcf5e98d3d18",
+    "baseline.destroy": "sha256:526413ed6699fa1726dc1f5fa2564bc6fc6f99d10025220a0135923ab98e49b1",
+    "baseline.environment_bash": "sha256:736e85a80a92b440c49553c522adc7b657a1156efe113cdbc3d2664834448c44",
+    "baseline.environment_python3": "sha256:a6bf3110edfbaf0c8ea8fa2ce9c0ed93a49351f05257bf5c1b1463dd66228412",
+    "baseline.files_read": "sha256:3f255e580c75cf0e5e26970861b970c7c1ebf666f647a5dc361eeadb329dbebb",
+    "baseline.files_write": "sha256:c67478c48626f0f3920f8cbd45ef406ee34e58bdbc7b1858b3a2fbd58a069054",
+    "baseline.files_write_binary": "sha256:ecff6840fb0a7098424eddb08fbcf96ed1ba967da39eb36f143925a861883ac8",
+    "baseline.get": "sha256:daf5e657953a952216396c9e6ca22eb4849c29ec8d9546e7ed42634162f1cca2",
+    "baseline.list": "sha256:a56d5929fd88ef0d7a6570986dc31ec3f5d7771aa8c0753040ae0509ea1c175b",
+    "baseline.loopback_private": "sha256:6fffed714259f4de2f9fc927339dddc4f52b36f446af26d59f830fe05dfa5252",
+    "baseline.no_metadata": "sha256:661394a8851c4f18f051779c20bf83ba049045f508a9320e1b45086308c84842",
+    "baseline.outbound_network": "sha256:fde09b225c0e8d87a826d468dc11ad2fff2604e6e6cb2614007e8553c35e5d87",
+    "baseline.process_eof_is_not_exit": "sha256:e57b1c1f37cc0e82a55a8d08963f7102d7e6b7240fb52de36b9930281b8effed",
+    "baseline.process_stream": "sha256:abcb302d25226fd98112d69100597ba351b4c0dc55b2f5f0c0a26c167cd2d074",
+    "baseline.run_cwd": "sha256:033fab064c4826453831b7029cd555da8f3a3bb569fba91ba39a96c84c1e4e97",
+    "baseline.run_env": "sha256:7ec32a78a4e1988c5064310ca6ddfc1a156c79156ef5b3791642839a3cde2a29",
+    "baseline.run_exit_code": "sha256:6202a8f24b6e340b8d19d994ff8a7d8963462862d6bc705064d928d524fbcb5d",
+    "baseline.run_output": "sha256:dc3e5299a5c32b5a57a3d8325608f077b8388e0acca3c49becba607fc8cd8aa1",
+    "baseline.run_separate_streams": "sha256:8f215c96e4cf1193ad775c72bf3970af0271bd7d01b250a6b07cb63b55eb439c",
+    "contract.argv_element_limit": "sha256:b52b102a3e755b26ee679fbf727d1d263598bd1c0d6ef3de2dc927772bec2d11",
+    "contract.cost_final": "sha256:e9e7ecf6d990315a0f9ede4dd5597ef948db6e7bebfbc3d60aa283c0cab211cf",
+    "contract.cost_priced_from_discovery": "sha256:db64d1017d39e26be209d0488052dc46f3dcd9661ede958b71bb3a80feb932af",
+    "contract.create_meets_stated_facts": "sha256:648d2c9fa2b51af06e74e119f845fc1a1387042ee85fb127c6cf1d01f3f8da4e",
+    "contract.create_meets_stated_values": "sha256:2e0bbbd9925affb9725b604427ad083f5ca05bb2e08291822f5c2d1fee3fcb04",
+    "contract.destroy_consistent": "sha256:3702b826acc560c654959f2e63629c25792a939c08433e4ca12a44e7be292ea8",
+    "contract.destroy_repeat": "sha256:f8b3307a97c16972ef0479596d97bf713cbd31c381e4173b9560adf00fdc1c62",
+    "contract.discovery_valid": "sha256:fb7e37c5ff55a6bd6c3a0a184554bcfe989e6407eb4674fcb55ed84ea9e3eaaf",
+    "contract.discovery_within_static": "sha256:0218149c31a6003856740adb6c9f185c12ef515f9923cd5cb37d4fd1207257a9",
+    "contract.environment_limit": "sha256:461633c0991261c3bc72380c2187eb241a8712efd3299f330be283eca00cf864",
+    "contract.files_1gib_roundtrip": "sha256:c3b3ebfb97f54746e0ba8e8b8953a6795a4f088cc0ad6bd07ba78379c64dfb7a",
+    "contract.files_write_directory": "sha256:8e05112e15d21bbc7b4bfa0cc02241419800a31090922ee4c3e80aec69577d5c",
+    "contract.files_write_missing_parent": "sha256:5dff642937169428e2507d9ee15cc3cbdda96ff640f1b8b3faceec6329d1bb3c",
+    "contract.idempotent_create_after_destroy": "sha256:50af2362023298a56a26fbd519a430bdb24b96a877449c1312a99194205b27e1",
+    "contract.idempotent_create_other_body": "sha256:da5398218d9d7aa8ba4018f11537c234d00c7192564b27a5d341bd31c0db2de8",
+    "contract.idempotent_create_same_body": "sha256:4e687b94e6899aa4cb9d65a551bd4dc47ff9dd0c9bfdfe75a9b4406226988ba3",
+    "contract.labels_max": "sha256:ca392086b845bac7c6d4b71a9e7e0a5e53a7c7f32fb83eac42f8e8fd41f12241",
+    "contract.lifetime_ends": "sha256:1f0d2aefbd1731622b1fa46653d20d69e2417847f6e6fd306ccb72d030ed1758",
+    "contract.list_label_filter": "sha256:c1ad308977a90a8b1b006291dca6f0421f20546cc159865814d9c9d1d5dce63f",
+    "contract.not_found_codes": "sha256:b99237a9a696a9742dfd09c55a19eccfecf25959974ef9dc44fe881c3851c590",
+    "contract.output_utf8": "sha256:2232fe3c063600a345baf719c8c09301b386086e2b1f82df40de292c9931f781",
+    "contract.run_output_limit": "sha256:639b048f65bca2b874a3269e11be015612a3d3854f503fcc0c6edebd82cfbc84",
+    "contract.run_timeout_ends_command": "sha256:9726b22bde3615f8571326af87d109ba0963fe6c1b696aa89f686f0479ffb087",
+    "contract.stored_artifacts": "sha256:ae96f37b34f642f42f9be66633d2b2f7897dacca9e78de9d250f7f1c353e76d5",
+    "contract.unclaimed_operations_refused": "sha256:c9547c563ab7639b441cb74c139588b5f600220d5c09f970d7b7d610130844f4",
+    "contract.unclaimed_sections_refused": "sha256:b080c54150bf2656ebe73f4c2ff384f58ee2a3923033931ce82d8f6383c1b2a0",
+    "contract.unsupported_unclaimed": "sha256:8cb718265a8001bda4d8a68d28f7ca2cc7701665b977f0ff06219dfc89873823",
+    "contract.user_selection_unclaimed": "sha256:078e10c20100e131315a829974be03035e07d3bda2e29914dc3d9767e46269f2",
+    "router.account_pin": "sha256:f0d3d3c74c66ee7872533227e37f9259dad41faa1b429d3a34be2fa8a53b6af3",
+    "router.batch2_fields_refused_unrouted": "sha256:e69fe23d9de4f1b33e1fe5e336706d95c43d65b870d5f62dcbddc9bee1d2fb03",
+    "router.build_context_unknown": "sha256:014b19f4e06aa87d2f855257eb1defb34238499f431bcbd64af8ddf6b3359b9c",
+    "router.combination": "sha256:26038257372ef87f48cdae50f841cc7ef4f17b45d5626d29e4bdc17abc22743a",
+    "router.default_linux": "sha256:eb977987eae153473d597f31a72f954735a98bde4018fe3eb6d8bb9b0c5efb04",
+    "router.discard_unsaved_noop": "sha256:5e31d9ac34102244e2736e88f2af3d0ecf4729368e68341d7cea391c4a2808d6",
+    "router.env_secrets_unknown": "sha256:248f6fcdcb03f3ea08a3970d73a21ef4f6b8d08ee5799875661db14793215abc",
+    "router.fields_refused_unrouted": "sha256:3ea8005bb83abd537d28ae29596ec6d42834fc8567c109025c883bfa9e517f4c",
+    "router.grant_unnamed_refused": "sha256:61348e40194b00d6205d3ac1ca0db7f2dbbe59d9202b4238fc936d301ffa8e5c",
+    "router.idempotent_run": "sha256:db191a318e23f6c706146098c4b538fa3044e3208acb16b70623a20012c37f17",
+    "router.match_lists_routes": "sha256:21d078cf3e56fc885070ffc1a5f39c1dee1c9e9a349a7c6b7dd960c66f3ee56b",
+    "router.match_nearest_verified": "sha256:e030083f1901cd8d4ff168378e62083927f575efb44c6354a4e00f92d737aff7",
+    "router.match_route_size": "sha256:b56a444c427df7fb279992b9b92417c2c22b341614bea55a68354a92550c2135",
+    "router.match_unmet_empty": "sha256:45553be1061b10774777ad544a45ec34225a379de39bc92303561b830f47fc66",
+    "router.only_unknown_refused": "sha256:b26c0befe8eb7c3783f7500174924d5dcd5178c2458391b7c781db18508d2ba8",
+    "router.pins_stay_linux": "sha256:62c845befa5eb888c15b8ac62d1e437b14f201ba29fe1e5a585b75279cbcd0a9",
+    "router.preferences_accepted": "sha256:786a5ae9e923fff204404977b59bb52a8331a632b5a924dae91802af29cb689a",
+    "router.prepaid_hold_renewed": "sha256:e171ce16a215f38d8c23795dd66947a80a0b852c6fd9fc3b347c59677442add3",
+    "router.ready_made_images": "sha256:1f3f9379dcf85f25924f35f5932887d6d3a1c666d704a47be00b54f0a73df38c",
+    "router.registry_credentials_pairing": "sha256:ec05300baea249e0ddb61e574491228974aa6099ab8662be3b58f12a7479f770",
+    "router.route_pin": "sha256:20aca9d0781fbc9e048c6799c369b969ffab98b77eab1dbd4c48b0dd23ed811d",
+    "router.route_pin_unknown": "sha256:af7ebfc5c72d7a485b44c53cf8387f263e0f2394ab75a87fe1163d709a02bedc",
+    "router.supply_filter": "sha256:c5a0098cc3cef69f1afb6d2f1f5f4fbd43cc6a0b4d6cee178ef136c143279b5f",
+    "router.transient_accepted": "sha256:d5a696e2af6296a15a6ef3cc8a6907bd9ba351467172f8c9c673d8cc16978562",
+    "router.unmet_details": "sha256:bad0e5104d04d2eb2d9a7d5f78197612817f9e7b8659fb08556ab93fe2f5401f",
+    "router.volume_unknown": "sha256:804eea9226d854c1fe8cd92b8eb1ee4bba0e3c7b8fab6a7f3e69a3b22af173a0"
+  },
+  "clean": true,
+  "driver": {
+    "name": "RouterDriver",
+    "version": "0.7.9"
+  },
+  "finished_at": "2026-11-29T13:12:33.588766+00:00",
+  "provider": "runcloud",
+  "revision": "3cadb8638d32ca7bd6a6b8361cc8f6a93e7f87e8",
+  "run_id": "public-11eba76cf3d5a68d0f55",
+  "sdk_versions": {
+    "sandbox-provider-spec": "0.7.9"
+  },
+  "selected_tests": [
+    "baseline.create_env",
+    "baseline.get",
+    "baseline.list",
+    "baseline.destroy",
+    "baseline.run_output",
+    "baseline.run_exit_code",
+    "baseline.run_separate_streams",
+    "baseline.run_cwd",
+    "baseline.run_env",
+    "baseline.files_write",
+    "baseline.files_read",
+    "baseline.process_stream",
+    "baseline.environment_bash",
+    "baseline.environment_python3",
+    "baseline.outbound_network",
+    "baseline.loopback_private",
+    "baseline.process_eof_is_not_exit",
+    "contract.discovery_valid",
+    "contract.discovery_within_static",
+    "contract.stored_artifacts",
+    "contract.idempotent_create_same_body",
+    "contract.idempotent_create_other_body",
+    "contract.create_meets_stated_facts",
+    "contract.list_label_filter",
+    "contract.not_found_codes",
+    "contract.unsupported_unclaimed",
+    "contract.run_timeout_ends_command",
+    "contract.files_1gib_roundtrip",
+    "contract.destroy_repeat",
+    "contract.lifetime_ends",
+    "contract.cost_final",
+    "contract.files_write_missing_parent",
+    "contract.idempotent_create_after_destroy",
+    "contract.create_meets_stated_values",
+    "contract.unclaimed_sections_refused",
+    "contract.unclaimed_operations_refused",
+    "contract.user_selection_unclaimed",
+    "contract.destroy_consistent",
+    "contract.labels_max",
+    "contract.argv_element_limit",
+    "contract.environment_limit",
+    "contract.run_output_limit",
+    "contract.output_utf8",
+    "contract.files_write_directory",
+    "contract.cost_priced_from_discovery",
+    "router.fields_refused_unrouted",
+    "router.preferences_accepted",
+    "router.only_unknown_refused",
+    "router.combination",
+    "router.grant_unnamed_refused",
+    "router.match_lists_routes",
+    "router.match_unmet_empty",
+    "router.idempotent_run",
+    "router.default_linux",
+    "router.batch2_fields_refused_unrouted",
+    "router.route_pin",
+    "router.route_pin_unknown",
+    "router.supply_filter",
+    "router.account_pin",
+    "router.transient_accepted",
+    "router.prepaid_hold_renewed",
+    "router.ready_made_images",
+    "router.registry_credentials_pairing",
+    "router.build_context_unknown",
+    "router.env_secrets_unknown",
+    "router.volume_unknown",
+    "router.discard_unsaved_noop",
+    "router.match_route_size",
+    "router.match_nearest_verified",
+    "router.unmet_details",
+    "router.pins_stay_linux",
+    "baseline.no_metadata",
+    "baseline.files_write_binary"
+  ],
+  "spec": "sandbox-provider-spec/0.1",
+  "started_at": "2026-11-29T13:01:03.749904+00:00",
+  "suite_digest": "sha256:b328a6635c4b6742dd87fd5b366ef6f3115bd3696ae2d199488199ebb4c2bc47",
+  "tests": [
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5159,
+      "id": "baseline.create_env",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/lifecycle"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "b64": "cHJlc2VudA==",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 4718,
+      "id": "baseline.get",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/lifecycle"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "state": {
+              "actual": {
+                "truncated": false,
+                "utf8": "active"
+              },
+              "matches": true
+            }
+          },
+          "operation": "get",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 4877,
+      "id": "baseline.list",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/lifecycle"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "sandboxes": {
+              "contains": true
+            }
+          },
+          "operation": "list",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "already_released"
+        }
+      ],
+      "duration_ms": 4751,
+      "id": "baseline.destroy",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/lifecycle"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "destroy",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "state": {
+              "actual": {
+                "truncated": false,
+                "utf8": "destroyed"
+              },
+              "matches": true
+            }
+          },
+          "operation": "get",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5102,
+      "id": "baseline.run_output",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/run"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "b64": "b3V0",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5065,
+      "id": "baseline.run_exit_code",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/run"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 7,
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5186,
+      "id": "baseline.run_separate_streams",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/run"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stderr": {
+              "actual": {
+                "b64": "ZXJyCg==",
+                "truncated": false
+              },
+              "matches": true
+            },
+            "stdout": {
+              "actual": {
+                "b64": "b3V0Cg==",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5106,
+      "id": "baseline.run_cwd",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/run"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "b64": "L3RtcAo=",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5032,
+      "id": "baseline.run_env",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/run"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "b64": "Y29tbWFuZA==",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5228,
+      "id": "baseline.files_write",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/files"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "files.write",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "data": {
+              "actual": {
+                "b64": "aGVsbG8=",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "files.read_bytes",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5233,
+      "id": "baseline.files_read",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/files"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "data": {
+              "actual": {
+                "b64": "AP9maWxl",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "files.read_bytes",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "process",
+          "result": "already_released"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 21406,
+      "id": "baseline.process_stream",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/process-output"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "clock.start",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "process.start",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "length": 14,
+                "type": "bytes"
+              },
+              "matches": true
+            }
+          },
+          "operation": "process.output",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "within_window": {
+              "matches": true
+            }
+          },
+          "operation": "clock.observe",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            }
+          },
+          "operation": "process.wait",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5103,
+      "id": "baseline.environment_bash",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/environment"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            },
+            "stdout": "/usr/bin/bash\n"
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5110,
+      "id": "baseline.environment_python3",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/environment"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            },
+            "stdout": "/usr/bin/python3\n"
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5483,
+      "id": "baseline.outbound_network",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/outbound-network"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "served": {
+              "matches": true
+            }
+          },
+          "operation": "probe.http",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "process",
+          "result": "already_released"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 17833,
+      "id": "baseline.loopback_private",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/loopback-private"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "answered": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.sandbox_reach",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "process",
+          "result": "already_released"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 6895,
+      "id": "baseline.process_eof_is_not_exit",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/process-eof-not-exit",
+        "provider-api/process-eof-not-exit"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 7,
+              "matches": true
+            },
+            "exit_code_after_close": {
+              "matches": true
+            },
+            "state_after_close": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.process_eof",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 97,
+      "id": "contract.discovery_valid",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/files-limit-floor"
+      ],
+      "steps": [
+        {
+          "observations": {
+            "file_limit_floor": {
+              "matches": true
+            },
+            "valid": {
+              "matches": true
+            }
+          },
+          "operation": "discovery",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "contract.discovery_within_static",
+      "proves": [],
+      "reason": "the provider states no static discovery",
+      "result": "not_run",
+      "rules": [
+        "provider-api/discovery-within-static"
+      ],
+      "steps": [
+        {
+          "operation": "discovery.within_static",
+          "reason": "the provider states no static discovery",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 3,
+      "id": "contract.stored_artifacts",
+      "proves": [],
+      "reason": "the provider reports no stored_artifacts",
+      "result": "not_run",
+      "rules": [
+        "provider-api/stored-artifacts"
+      ],
+      "steps": [
+        {
+          "operation": "account.stored_artifacts",
+          "reason": "the provider reports no stored_artifacts",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 6787,
+      "id": "contract.idempotent_create_same_body",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/idempotent-create",
+        "provider-api/create-returns-running"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "state": {
+              "actual": {
+                "truncated": false,
+                "utf8": "active"
+              },
+              "matches": true
+            }
+          },
+          "operation": "get",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "b64": "cHJlc2VudA==",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "equal": {
+              "matches": true
+            }
+          },
+          "operation": "bindings.compare",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "count": {
+              "matches": true
+            }
+          },
+          "operation": "list",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5924,
+      "id": "contract.idempotent_create_other_body",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/idempotent-create"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "native_code": "conflict",
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "count": {
+              "matches": true
+            }
+          },
+          "operation": "list",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 3,
+      "id": "contract.create_meets_stated_facts",
+      "proves": [],
+      "reason": "stated_fact_refused",
+      "result": "error",
+      "rules": [
+        "provider-api/create-meets-stated-facts"
+      ],
+      "steps": [
+        {
+          "operation": "create.stated_facts",
+          "reason": "stated_fact_refused",
+          "result": "error"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 11350,
+      "id": "contract.list_label_filter",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/list-labels-exact"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "labels": {
+              "matches": true
+            }
+          },
+          "operation": "get",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "count": {
+              "matches": true
+            },
+            "sandboxes": {
+              "contains": true
+            }
+          },
+          "operation": "list",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "count": {
+              "matches": true
+            },
+            "sandboxes": {
+              "contains": true
+            }
+          },
+          "operation": "list",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "count": {
+              "matches": true
+            }
+          },
+          "operation": "list",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "count": {
+              "matches": true
+            }
+          },
+          "operation": "list",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "count": {
+              "matches": true
+            }
+          },
+          "operation": "list",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5704,
+      "id": "contract.not_found_codes",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/error-fault-fixed"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "native_code": "not_found",
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "native_code": "not_found",
+          "operation": "files.read_bytes",
+          "result": "passed"
+        },
+        {
+          "native_code": "not_found",
+          "operation": "destroy.unknown",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 99,
+      "id": "contract.unsupported_unclaimed",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/error-fault-fixed"
+      ],
+      "steps": [
+        {
+          "native_absence": true,
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "native_absence": true,
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "count": {
+              "matches": true
+            }
+          },
+          "operation": "list",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 11328,
+      "id": "contract.run_timeout_ends_command",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/run-timeout-ends-command"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "length": 7,
+                "type": "bytes"
+              },
+              "matches": true
+            },
+            "timed_out": {
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "b64": "Z29uZQo=",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 283071,
+      "id": "contract.files_1gib_roundtrip",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/files-whole-or-fail",
+        "provider-api/files-limit-floor"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "operation": {
+              "matches": true
+            },
+            "passed": {
+              "matches": true
+            },
+            "size": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.file_stream",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "operation": {
+              "matches": true
+            },
+            "passed": {
+              "matches": true
+            },
+            "size": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.file_stream",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        },
+        {
+          "kind": "sandbox",
+          "result": "already_released"
+        }
+      ],
+      "duration_ms": 11801,
+      "id": "contract.destroy_repeat",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/destroy-repeat",
+        "provider-api/destroy-on-acceptance",
+        "provider-api/ids-not-reused"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "destroy",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "state": {
+              "actual": {
+                "truncated": false,
+                "utf8": "destroyed"
+              },
+              "matches": true
+            }
+          },
+          "operation": "destroy.again",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "state": {
+              "actual": {
+                "truncated": false,
+                "utf8": "destroyed"
+              },
+              "matches": true
+            }
+          },
+          "operation": "get",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "state": {
+              "actual": {
+                "truncated": false,
+                "utf8": "destroyed"
+              },
+              "matches": true
+            }
+          },
+          "operation": "destroy.again",
+          "result": "passed"
+        },
+        {
+          "native_code": "not_found",
+          "operation": "destroy.unknown",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "equal": {
+              "matches": true
+            }
+          },
+          "operation": "bindings.compare",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 65706,
+      "id": "contract.lifetime_ends",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/lifetime-enforced"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "operation": "wait",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "state": {
+              "actual": {
+                "truncated": false,
+                "utf8": "destroyed"
+              },
+              "matches": true
+            }
+          },
+          "operation": "get",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "already_released"
+        }
+      ],
+      "duration_ms": 31100,
+      "id": "contract.cost_final",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/cost-final-within",
+        "provider-api/cost-retained",
+        "provider-api/cost-lines",
+        "provider-api/cost-priced-from-discovery",
+        "provider-api/cost-provider-records"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "b64": "b2s=",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "destroy",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "amounts_match_prices": {
+              "matches": true
+            },
+            "no_open_line": {
+              "matches": true
+            },
+            "quantities_present": {
+              "matches": true
+            },
+            "sandbox_matches": {
+              "matches": true
+            },
+            "stable": {
+              "matches": true
+            },
+            "status": {
+              "matches": true
+            },
+            "total_matches_lines": {
+              "matches": true
+            }
+          },
+          "operation": "cost.final",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5098,
+      "id": "contract.files_write_missing_parent",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/files-write-parents"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "passed": {
+              "matches": true
+            },
+            "stdout": "created_parents"
+          },
+          "operation": "fixture.files_write_missing_parent",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        },
+        {
+          "kind": "sandbox",
+          "result": "already_released"
+        }
+      ],
+      "duration_ms": 8198,
+      "id": "contract.idempotent_create_after_destroy",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/idempotent-create"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "destroy",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "equal": {
+              "matches": true
+            }
+          },
+          "operation": "bindings.compare",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 4,
+      "id": "contract.create_meets_stated_values",
+      "proves": [],
+      "reason": "stated_value_refused",
+      "result": "error",
+      "rules": [
+        "provider-api/create-meets-stated-facts"
+      ],
+      "steps": [
+        {
+          "operation": "create.stated_values",
+          "reason": "stated_value_refused",
+          "result": "error"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 99,
+      "id": "contract.unclaimed_sections_refused",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/unmet-request-refused"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create.unclaimed_sections",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 4699,
+      "id": "contract.unclaimed_operations_refused",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/unclaimed-operations"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "native.unclaimed_ops",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 38900,
+      "id": "contract.user_selection_unclaimed",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/user-selection-unclaimed"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "user.unclaimed",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "process",
+          "result": "already_released"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 6200,
+      "id": "contract.destroy_consistent",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/destroy-state-honest",
+        "provider-api/destroy-on-acceptance"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "process.start",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "destroy.consistent",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5998,
+      "id": "contract.labels_max",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/labels-limit",
+        "provider-api/list-labels-exact"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "labels": {
+              "matches": true
+            }
+          },
+          "operation": "get",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5219,
+      "id": "contract.argv_element_limit",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/argv-element-limit"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "matched": {
+              "matches": true
+            }
+          },
+          "operation": "run.long_arg",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 4930,
+      "id": "contract.environment_limit",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/environment-limit"
+      ],
+      "steps": [
+        {
+          "observations": {
+            "env_bytes": {
+              "matches": true
+            }
+          },
+          "operation": "create.large_environment",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 7093,
+      "id": "contract.run_output_limit",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/output-over-limit"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "truncated": {
+              "matches": true
+            }
+          },
+          "operation": "run.over_limit",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "process",
+          "result": "already_released"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 6668,
+      "id": "contract.output_utf8",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/run-text-utf8",
+        "provider-api/process-output-utf8"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "matched": {
+              "matches": true
+            }
+          },
+          "operation": "run.utf8_output",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "process.start",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "matched": {
+              "matches": true
+            }
+          },
+          "operation": "process.output_utf8",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 8532,
+      "id": "contract.files_write_directory",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/files-directory-invalid"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "refused": {
+              "matches": true
+            }
+          },
+          "operation": "files.write_directory",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "already_released"
+        }
+      ],
+      "duration_ms": 8361,
+      "id": "contract.cost_priced_from_discovery",
+      "proves": [],
+      "reason": "cost_source_reported",
+      "result": "not_run",
+      "rules": [
+        "provider-api/cost-priced-from-discovery"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "destroy",
+          "result": "passed"
+        },
+        {
+          "operation": "cost.lines_priced",
+          "reason": "cost_source_reported",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 306,
+      "id": "router.fields_refused_unrouted",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/router-fields-refused"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "router.fields_refused_unrouted",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.preferences_accepted",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-claims-alone"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.only_unknown_refused",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-claims-alone"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.combination",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-claims-alone"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.grant_unnamed_refused",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-grant"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.match_lists_routes",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/match-creates-nothing"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.match_unmet_empty",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/match-creates-nothing"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.idempotent_run",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-idempotent-mutations"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.default_linux",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-default-linux"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 6596,
+      "id": "router.batch2_fields_refused_unrouted",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/router-create-fields-refused"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "router.batch2_fields_refused_unrouted",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.route_pin",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-pins",
+        "provider-api/match-route-detail",
+        "provider-api/routed-in-class"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.route_pin_unknown",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-pins"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.supply_filter",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-pins"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.account_pin",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-pins"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.transient_accepted",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-content-retention"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.prepaid_hold_renewed",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-prepaid-hold"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.ready_made_images",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-ready-made-image",
+        "provider-api/routed-in-class"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.registry_credentials_pairing",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-registry-credentials"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.build_context_unknown",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-build-context"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.env_secrets_unknown",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-env-secrets"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.volume_unknown",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-volume"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.discard_unsaved_noop",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-discard-unsaved"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.match_route_size",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/match-route-detail"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.match_nearest_verified",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/match-nearest-verified",
+        "provider-api/routed-in-class"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.unmet_details",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-unmet-details"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "router.pins_stay_linux",
+      "proves": [],
+      "reason": "not_claimed: the class is not routed",
+      "result": "not_run",
+      "rules": [
+        "provider-api/routed-in-class"
+      ],
+      "steps": [
+        {
+          "operation": "prepare",
+          "reason": "not_claimed: the class is not routed",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 8793,
+      "id": "baseline.no_metadata",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/no-metadata"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "host_metadata_hidden": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 7617,
+      "id": "baseline.files_write_binary",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "baseline/files"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "files.write",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            },
+            "stdout": {
+              "actual": {
+                "b64": "MDBmZjAwODBmZTY2MDAK",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    }
+  ]
+}
