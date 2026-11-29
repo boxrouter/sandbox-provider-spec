@@ -161,6 +161,10 @@ class ExampleProvider(Provider):
             transport=transport,
             timeout=httpx.Timeout(60.0, connect=10.0),
         )
+        # Create replays this process has answered: key → (body fingerprint, sandbox).
+        # Example Cloud's machine list drops machines that have ended, so a replay after the
+        # first sandbox ended cannot be found by tag; the adapter keeps its own record.
+        self._replays: dict[str, tuple[str, Sandbox]] = {}
 
     # -- transport ------------------------------------------------------------
 
@@ -260,14 +264,27 @@ class ExampleProvider(Provider):
             snapshot_size = (await self.snapshot_get(request.snapshot)).size
         spec, meta = plan_create(request, snapshot_size)
         spec["tags"].update({TAG_IDEM: idempotency_key, TAG_BODY: fingerprint(request)})
-        page = await self._machines((TAG_IDEM, idempotency_key), limit=1)
-        if page["machines"]:
-            same = await self._machines(
-                (TAG_IDEM, idempotency_key), (TAG_BODY, spec["tags"][TAG_BODY]), limit=1
-            )
-            if not same["machines"]:
+        replay = self._replays.get(idempotency_key)
+        if replay is None:
+            page = await self._machines((TAG_IDEM, idempotency_key), limit=1)
+            if page["machines"]:
+                same = await self._machines(
+                    (TAG_IDEM, idempotency_key), (TAG_BODY, spec["tags"][TAG_BODY]), limit=1
+                )
+                if not same["machines"]:
+                    raise SpsError("conflict", "Idempotency-Key was used with a different body")
+                replay = (spec["tags"][TAG_BODY], await self._to_sandbox(same["machines"][0]))
+                self._replays[idempotency_key] = replay
+        if replay is not None:
+            if replay[0] != spec["tags"][TAG_BODY]:
                 raise SpsError("conflict", "Idempotency-Key was used with a different body")
-            return await self._to_sandbox(same["machines"][0])
+            try:
+                # A fresh read reports the first sandbox's state now, which may be `destroyed`.
+                return await self.get(replay[1].id)
+            except SpsError as error:
+                if error.code != "not_found":
+                    raise
+                return replay[1]
         machine = await self._json("POST", "/machines", json=spec)
         try:
             raw = json.dumps(meta).encode()
@@ -281,7 +298,9 @@ class ExampleProvider(Provider):
         except SpsError as error:
             if error.code != "not_found":
                 raise
-        return await self._to_sandbox(machine)
+        sandbox = await self._to_sandbox(machine)
+        self._replays[idempotency_key] = (spec["tags"][TAG_BODY], sandbox)
+        return sandbox
 
     async def get(self, sandbox_id: str) -> Sandbox:
         # GET /machines/{id}, with the meta file (or the usage record) for the rest.
@@ -320,6 +339,10 @@ class ExampleProvider(Provider):
     async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
         # POST /machines/{id}/exec. A missing workdir is a generic failure there,
         # so a cwd is probed first to give the standard's not_found.
+        if request.user is not None:
+            raise SpsError("unsupported", "Example Cloud runs every command as root")
+        if request.output != "text":
+            raise SpsError("unsupported", "Example Cloud reports exec output as text")
         if request.cwd is not None:
             probe = [
                 "python3",
@@ -376,9 +399,17 @@ class ExampleProvider(Provider):
         return FileStream(size=int(length) if length else None, chunks=chunks())
 
     async def files_write(
-        self, sandbox_id: str, path: str, data: AsyncIterable[bytes], *, size: int
+        self,
+        sandbox_id: str,
+        path: str,
+        data: AsyncIterable[bytes],
+        *,
+        size: int,
+        user: str | None = None,
     ) -> FileInfo:
         # PUT /machines/{id}/fs?path= streams the body with the declared length.
+        if user is not None:
+            raise SpsError("unsupported", "Example Cloud writes files as root")
         resp = await self._req(
             "PUT",
             f"/machines/{sandbox_id}/fs",
@@ -434,6 +465,8 @@ class ExampleProvider(Provider):
         # POST /machines/{id}/jobs; a job is a detached exec with a retained log.
         if request.stdin:
             raise SpsError("unsupported", "Example Cloud jobs take no stdin")
+        if request.user is not None:
+            raise SpsError("unsupported", "Example Cloud runs every process as root")
         body: dict[str, Any] = {"cmd": list(request.argv), "env": dict(request.env)}
         if request.cwd is not None:
             body["dir"] = request.cwd

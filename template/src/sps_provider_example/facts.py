@@ -22,6 +22,8 @@ REGION = "local"
 IMAGE = "base"
 SIZES = (Size(cpu=1, memory_mib=512), Size(cpu=2, memory_mib=2048))
 DEFAULT_SIZE = SIZES[0]
+ROOT_WAYS = ("by_default",)  # every machine runs commands as root
+OUTBOUND = ("any_tcp", "udp")  # outbound traffic a machine can send past HTTPS
 HOURS_PER_MONTH = 730  # the standard's month
 MAX_LIFETIME_S = 86400
 MAX_RUN_S = 3600  # Example Cloud's exec timeout ceiling
@@ -59,8 +61,8 @@ def build_discovery(provider_id: str, provider_name: str) -> Discovery:
             "max_lifetime_seconds": MAX_LIFETIME_S,
             "default_cwd": "/",
             "default_user": "root",
-            "root": ["by_default"],
-            "outbound_traffic": ["any_tcp", "udp"],
+            "root": list(ROOT_WAYS),
+            "outbound_traffic": list(OUTBOUND),
         },
         lifetime_timer={
             "enforced_by": "provider",

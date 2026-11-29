@@ -20,8 +20,14 @@ from sandbox_provider_spec.runner import now
 from sandbox_provider_spec.suite import Suite, Test, read_suite, suite_path
 from sandbox_provider_spec.v1.provider import Provider
 from sandbox_provider_spec.v1.suite_driver import NO_STATIC_DISCOVERY, ProviderDriver
-from sandbox_provider_spec.v1.suite_driver_allocation import AllocationDriver
+from sandbox_provider_spec.v1.suite_driver_consistent import ConsistentDriver
 from sandbox_provider_spec.v1.suite_driver_stated_facts import NO_STATED_FACT
+from sandbox_provider_spec.v1.suite_driver_stated_values import NO_STATED_VALUE
+from sandbox_provider_spec.v1.suite_driver_unclaimed import (
+    ALL_OPS_CLAIMED,
+    ALL_SECTIONS_CLAIMED,
+    ALL_USER_KNOBS_CLAIMED,
+)
 from sandbox_provider_spec.v1.two_instances import two_instances
 from sandbox_provider_spec.v1.types import CreateRequest, Discovery, SandboxClass
 
@@ -72,6 +78,16 @@ NOT_APPLICABLE = frozenset(
         "the provider reports no stored_artifacts",
         "the provider does not state cost_final_within_seconds",
         "the provider does not state cost_batch_max",
+        # The cost's lines are not `calculated`, so no line can be checked against the
+        # discovery prices (`cost.lines_priced`).
+        "cost_source_reported",
+        "cost_source_usage",
+        # The class states or claims everything the step probes, so no unclaimed or
+        # unstated form of the request exists to send.
+        NO_STATED_VALUE,
+        ALL_SECTIONS_CLAIMED,
+        ALL_OPS_CLAIMED,
+        ALL_USER_KNOBS_CLAIMED,
         # The 1.0 driver cannot express the request to the provider.
         "SPS 1.0 has no user selection for file links",
         "a create input that SPS 1.0 does not define",
@@ -842,7 +858,7 @@ def _class_line(name: str, results: Sequence[Mapping[str, Any]]) -> str:
 
 
 def _run_by_class(
-    driver: AllocationDriver,
+    driver: ConsistentDriver,
     suite: Suite,
     discovery: Discovery | None,
     fixtures: dict[str, object],
@@ -863,6 +879,8 @@ def _run_by_class(
         driver.not_claimed = not_claimed_tests(discovery, name)
         item = next(item for item in discovery.classes if item.id == name)
         driver.class_resources = item.resources
+        driver.class_gates = item.gates or {}
+        driver.class_prices = item.prices
         keeps = snapshot_keeps(item)
         own = {**fixtures, "snapshot_keeps": keeps} if keeps else fixtures
         for row in run_suite(driver, Suite(suite.digest, tuple(tests), suite.baseline_ids), own):
@@ -882,7 +900,7 @@ def run_tests(provider: Provider, options: TestOptions | None = None) -> Report:
         provider = two_instances(provider, options.new_client())
     # The run id the report records and every cleanup sweep lists by (`SPS_RUN_ID` when set): a
     # driver left to pick its own labelled each sandbox with a random id no sweep could find.
-    driver = AllocationDriver(provider, new_client=options.new_client, run=run_id())
+    driver = ConsistentDriver(provider, new_client=options.new_client, run=run_id())
     started = now()
     try:
         discovery: Discovery | None

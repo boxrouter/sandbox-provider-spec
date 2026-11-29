@@ -10,17 +10,17 @@ under the server's state directory and outlive their container.
 
 from __future__ import annotations
 
+import codecs
 import contextlib
 import io
 import json
 import queue
 import sqlite3
-import stat as statmod
 import tarfile
 import threading
 import time
 import uuid
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -270,6 +270,26 @@ def _drain(incoming: queue.Queue[bytes | object]) -> Iterator[bytes]:
         if item is _CANCEL:
             raise _CancelledError("upload cancelled")
         yield item  # type: ignore[misc]
+
+
+def _stat_is_dir(stat: Mapping[str, Any]) -> bool:
+    """Whether a `get_archive` stat is a directory: Docker answers a Go FileMode, whose
+    directory bit is the top bit, not the POSIX layout `stat.S_ISDIR` reads."""
+    return bool(int(stat.get("mode", 0)) & (1 << 31))
+
+
+def _utf8_hold(data: bytes | bytearray) -> int:
+    """Bytes at the end of `data` that are an incomplete UTF-8 character: a page of a live
+    stream must not serve them, or a caller joining pages would see the character twice."""
+    if not data:
+        return 0
+    decoder = codecs.getincrementaldecoder("utf-8")("strict")
+    try:
+        decoder.decode(bytes(data), final=False)
+    except UnicodeDecodeError:
+        return 0  # genuinely invalid bytes decode to U+FFFD; nothing is held back
+    state = decoder.getstate()
+    return len(state[0]) if isinstance(state, tuple) else 0
 
 
 def _untar(chunks: Iterator[bytes]) -> Iterator[bytes]:
@@ -817,7 +837,7 @@ class ExampleCloud:
             if _removing(exc):
                 raise ApiError(404, "not_found", f"unknown machine {machine_id}") from None
             raise
-        if statmod.S_ISDIR(int(stat.get("mode", 0))):
+        if _stat_is_dir(stat):
             raise ApiError(400, "invalid_request", f"{path} is a directory")
         return int(stat.get("size", 0))
 
@@ -831,7 +851,7 @@ class ExampleCloud:
             if _removing(exc):
                 raise ApiError(404, "not_found", f"unknown machine {machine_id}") from None
             raise
-        if statmod.S_ISDIR(int(stat.get("mode", 0))):
+        if _stat_is_dir(stat):
             close = getattr(chunks, "close", None)
             if close is not None:
                 close()
@@ -847,6 +867,16 @@ class ExampleCloud:
         name = destination.name
         if not name:
             raise ApiError(400, "invalid_request", f"bad file path: {path}")
+        try:
+            _, stat = native.get_archive(path)
+            if _stat_is_dir(stat):
+                raise ApiError(400, "invalid_request", f"{path} is a directory")
+        except NotFound:
+            pass  # the file is not there yet: the write creates it
+        except APIError as exc:
+            if _removing(exc):
+                raise ApiError(404, "not_found", f"unknown machine {machine_id}") from None
+            raise ApiError(502, "provider_error", f"write failed: {exc}") from exc
 
         def tar_stream() -> Iterator[bytes]:
             out: queue.Queue[bytes | Exception | None] = queue.Queue(maxsize=32)
@@ -997,15 +1027,29 @@ class ExampleCloud:
 
         def collect() -> dict[str, Any]:
             with job.cond:
-                job.cond.wait_for(lambda: job.done or job.has_new(out_pos, err_pos), wait_s)
+
+                def ready() -> bool:
+                    # The tail of a live stream can cut a multi-byte UTF-8 character; those
+                    # bytes are not served yet, so they do not count as new for the waiter.
+                    if job.done:
+                        return True
+                    out_hold = _utf8_hold(job.out[max(out_pos - job.out_start, 0) :])
+                    err_hold = _utf8_hold(job.err[max(err_pos - job.err_start, 0) :])
+                    return (
+                        job.out_start + len(job.out) - out_hold > out_pos
+                        or job.err_start + len(job.err) - err_hold > err_pos
+                    )
+
+                job.cond.wait_for(ready, wait_s)
                 out_from = max(out_pos - job.out_start, 0)
                 err_from = max(err_pos - job.err_start, 0)
-                out_data = bytes(job.out[out_from:])
-                err_data = bytes(job.err[err_from:])
+                out_hold = 0 if job.done else _utf8_hold(job.out[out_from:])
+                err_hold = 0 if job.done else _utf8_hold(job.err[err_from:])
+                out_end, err_end = len(job.out) - out_hold, len(job.err) - err_hold
                 return {
-                    "out": out_data.decode("utf-8", "replace"),
-                    "err": err_data.decode("utf-8", "replace"),
-                    "offset": f"{job.out_start + len(job.out)}.{job.err_start + len(job.err)}",
+                    "out": bytes(job.out[out_from:out_end]).decode("utf-8", "replace"),
+                    "err": bytes(job.err[err_from:err_end]).decode("utf-8", "replace"),
+                    "offset": f"{job.out_start + out_end}.{job.err_start + err_end}",
                     "done": job.done,
                     "code": job.code,
                 }

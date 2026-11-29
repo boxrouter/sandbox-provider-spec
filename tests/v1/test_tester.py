@@ -170,6 +170,9 @@ class LocalProvider(Provider, manifest=False):
 
     async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
         await self.get(sandbox_id)
+        if request.output == "base64":
+            # No example class lists `run.base64`; the operation answers `unsupported`.
+            raise SpsError("unsupported", "base64 output is not claimed")
         process = await asyncio.create_subprocess_exec(
             *request.argv,
             cwd=request.cwd,
@@ -1056,6 +1059,12 @@ class ContractProvider(LocalProvider, manifest=False):
     Each flag turns one promise off, so a test can show that its `contract.` test notices.
     """
 
+    #: The `requirements` sections the served class's gates claim; a create naming another
+    #: section asks for a knob no class here has.
+    claimed_sections: ClassVar[frozenset[str]] = frozenset(
+        example(Discovery).classes[0].gates or {}
+    )
+
     def __init__(self, credentials: Mapping[str, str] | None = None) -> None:
         super().__init__(credentials)
         self.keys: dict[str, tuple[str, str]] = {}
@@ -1067,7 +1076,11 @@ class ContractProvider(LocalProvider, manifest=False):
         self.timeout_child = Path(self._timeout_directory.name) / "sps-timeout-child"
 
     async def create(self, request: CreateRequest, *, idempotency_key: str) -> Sandbox:
-        if request.image not in (None, "base") or float(request.resources.get("cpu_min", 0)) > 4:  # type: ignore[arg-type]
+        if (
+            set(request.requirements) - set(self.claimed_sections)
+            or request.image not in (None, "base")
+            or float(request.resources.get("cpu_min", 0)) > 4  # type: ignore[arg-type]
+        ):
             raise SpsError("unsupported", "no class meets the request")
         body = json.dumps(
             [dict(request.env), dict(request.labels), request.image, dict(request.resources)],
@@ -1099,6 +1112,11 @@ class ContractProvider(LocalProvider, manifest=False):
 
     async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
         await self.get(sandbox_id)
+        if request.output == "base64":
+            # No example class lists `run.base64`; the operation answers `unsupported`.
+            raise SpsError("unsupported", "base64 output is not claimed")
+        if request.user is not None:
+            raise SpsError("unsupported", "user selection is not claimed")
         if request.cwd is not None and not Path(request.cwd).is_dir():
             raise SpsError("not_found", "no such directory")
         process = await asyncio.create_subprocess_exec(
@@ -1142,21 +1160,65 @@ class ContractProvider(LocalProvider, manifest=False):
                 with contextlib.suppress(TimeoutError):
                     await asyncio.wait_for(process.wait(), 1)
             timed_out = True
+
+        def decode(data: bytes, cut: bool) -> str:
+            text = data.decode("utf-8", "replace")
+            # The limit cut can split a character; its bytes decode to a trailing U+FFFD.
+            return text.removesuffix("�") if cut else text
+
+        limit = request.output_limit_bytes
+        wrote, wrote_err = bytes(out), bytes(err)
+        stdout_cut, stderr_cut = len(wrote) > limit, len(wrote_err) > limit
         return RunResult(
             exit_code=None if timed_out else process.returncode,
-            stdout=out.decode(),
-            stderr=err.decode(),
+            stdout=decode(wrote[:limit], stdout_cut),
+            stderr=decode(wrote_err[:limit], stderr_cut),
+            stdout_truncated=stdout_cut,
+            stderr_truncated=stderr_cut,
             timed_out=timed_out,
         )
+
+    async def files_write(
+        self,
+        sandbox_id: str,
+        path: str,
+        data: AsyncIterable[bytes],
+        *,
+        size: int,
+        user: str | None = None,
+    ) -> FileInfo:
+        if user is not None:
+            raise SpsError("unsupported", "user selection is not claimed")
+        if Path(path).is_dir():
+            raise SpsError("invalid_request", "the path is a directory")
+        return await super().files_write(sandbox_id, path, data, size=size, user=user)
+
+    async def process_start(self, sandbox_id: str, request: ProcessStartRequest) -> Process:
+        if request.user is not None:
+            raise SpsError("unsupported", "user selection is not claimed")
+        return await super().process_start(sandbox_id, request)
 
 
 CONTRACT_TESTS = (
     "contract.discovery_valid",
     "contract.idempotent_create_same_body",
     "contract.idempotent_create_other_body",
+    "contract.idempotent_create_after_destroy",
     "contract.list_label_filter",
     "contract.not_found_codes",
     "contract.unsupported_unclaimed",
+    "contract.create_meets_stated_values",
+    "contract.unclaimed_sections_refused",
+    "contract.unclaimed_operations_refused",
+    "contract.user_selection_unclaimed",
+    "contract.destroy_consistent",
+    "contract.labels_max",
+    "contract.argv_element_limit",
+    "contract.environment_limit",
+    "contract.run_output_limit",
+    "contract.output_utf8",
+    "contract.files_write_directory",
+    "contract.cost_priced_from_discovery",
     "contract.run_timeout_ends_command",
     "contract.destroy_repeat",
     "contract.cost_final",
@@ -1168,7 +1230,7 @@ def results(provider: Provider, tests: tuple[str, ...] = CONTRACT_TESTS) -> dict
     return {str(row["id"]): str(row["result"]) for row in report["tests"]}
 
 
-def test_there_are_sixteen_contract_tests_and_the_tester_selects_each_by_default() -> None:
+def test_the_contract_tests_are_the_ones_the_tester_selects_by_default() -> None:
     suite = shared_suite()
     ids = {test.id for test in suite.tests if test.id.startswith("contract.")}
     assert ids == {
@@ -1204,7 +1266,11 @@ def test_contract_providers_have_distinct_timeout_directories() -> None:
     [
         (
             "replay_creates",
-            ["contract.idempotent_create_same_body", "contract.idempotent_create_other_body"],
+            [
+                "contract.idempotent_create_same_body",
+                "contract.idempotent_create_other_body",
+                "contract.idempotent_create_after_destroy",
+            ],
         ),
         ("filter_labels", ["contract.list_label_filter"]),
         ("repeat_destroy", ["contract.destroy_repeat"]),
