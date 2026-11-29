@@ -20,8 +20,8 @@ META_PATH = "/etc/sps-sandbox.json"  # the create-time facts, inside the machine
 CLASS = "default"
 REGION = "local"
 IMAGE = "base"
-# A router asks for a size when a create names none; BoxRouter asks for at least 2 vCPU and 4 GiB
-# and prepares its standard image at that size, so a class needs one that meets it.
+# A router asks for a size when a create names none, commonly at least 2 vCPU and 4 GiB, and may
+# prepare its image at that size, so a class needs a size that meets it.
 SIZES = (Size(cpu=1, memory_mib=512), Size(cpu=2, memory_mib=2048), Size(cpu=2, memory_mib=4096))
 DEFAULT_SIZE = SIZES[0]
 ROOT_WAYS = ("by_default",)  # every machine runs commands as root

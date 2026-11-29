@@ -535,10 +535,9 @@ def test_create_picks_the_first_size_that_meets_the_floors() -> None:
     assert box.size.cpu == 2 and box.size.memory_mib == 2048
 
 
-def test_a_create_at_boxrouters_size_less_default_is_served() -> None:
-    # BoxRouter's create that names no size asks for this (`x-boxrouter-default-resources` in its
-    # OpenAPI) and prepares its standard image at it; Cloud's go-live gate reads the asks from
-    # there and holds a provider whose classes cannot meet them.
+def test_a_create_at_a_routers_usual_size_is_served() -> None:
+    # A router's create that names no size commonly asks for 2 vCPU and 4 GiB and prepares its
+    # image at that size, so a class that cannot meet it cannot serve that router.
     box = call(
         make_provider(FakeCloud()),
         "create",
