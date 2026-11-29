@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.6 — 2026-11-29
+
+- The tester defines `IMAGE_OPERATIONS` once (it was assigned twice), and the template README states no version in its lead: either stopped the standalone check of the SPS sync.
+
 ## 0.7.5 — 2026-11-29
 
 - Tooling: the development dependency pylint moves from 4.0.8 to 4.1.4 (current stable), which fixes GHSA-22qq-2fwx-7p67 (arbitrary code execution through the pickled stats cache in `PYLINT_HOME`, fixed in 4.0.9). `HttpProvider` states why pylint's new abstract-method finding does not apply: `static_discovery` is optional.
