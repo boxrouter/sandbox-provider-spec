@@ -802,6 +802,24 @@ tests:
   rules:
   - baseline/outbound-network
   proves: []
+- id: baseline.loopback_private
+  title: A server on loopback in one sandbox does not answer another sandbox of the same account.
+  rules:
+  - baseline/loopback-private
+  proves: []
+  steps:
+  - op: create
+    as: box
+  - op: create
+    as: neighbour
+  - op: fixture.sandbox_reach
+    target: box
+    in:
+      listen_on: loopback
+      neighbour: $neighbour
+    expect:
+      equals:
+        answered: false
 - id: facts.extendable_lifetime
   title: Observe the native extendable lifetime guarantee.
   rules:
@@ -3914,6 +3932,26 @@ tests:
     expect:
       equals:
         state: active
+- id: facts.inbound_from_sandboxes
+  title: A class stating no inbound reach from sandboxes keeps its servers from another sandbox.
+  rules:
+  - facts/inbound-from-sandboxes
+  proves:
+  - fact: resources.inbound_from_sandboxes
+    value: none
+  steps:
+  - op: create
+    as: box
+  - op: create
+    as: neighbour
+  - op: fixture.sandbox_reach
+    target: box
+    in:
+      listen_on: other
+      neighbour: $neighbour
+    expect:
+      equals:
+        answered: false
 - id: facts.gpus
   title: Observe the native gpus guarantee.
   rules:
@@ -6059,4 +6097,209 @@ tests:
     target: box
   rules:
   - provider-api/cost-priced-from-discovery
+  proves: []
+- id: router.fields_refused_unrouted
+  title: A create that carries preferences on a class that is not routed is refused, and makes nothing.
+  steps:
+  - op: router.fields_refused_unrouted
+  rules:
+  - provider-api/router-fields-refused
+  proves: []
+- id: router.preferences_accepted
+  title: A create that carries preferences on a routed class returns a running sandbox.
+  steps:
+  - op: create
+    in:
+      preferences: {allow_fallbacks: true}
+    as: box
+  - op: get
+    target: box
+    expect:
+      equals:
+        state: active
+  rules:
+  - provider-api/routed-claims-alone
+  proves: []
+- id: router.only_unknown_refused
+  title: A create whose `only` names a provider no route has is refused with unsupported, and makes nothing.
+  steps:
+  - op: router.only_unknown_refused
+  rules:
+  - provider-api/routed-claims-alone
+  proves: []
+- id: router.combination
+  title: A create that names every section a routed class claims, each at its first claimed variant, runs or is refused with unsupported and makes nothing.
+  steps:
+  - op: router.combination
+  rules:
+  - provider-api/routed-claims-alone
+  proves: []
+- id: router.grant_unnamed_refused
+  title: On a sandbox of a routed class, an operation of a section its create did not name answers unsupported.
+  steps:
+  - op: create
+    as: box
+  - op: router.grant_unnamed_refused
+    target: box
+  rules:
+  - provider-api/routed-grant
+  proves: []
+- id: router.match_lists_routes
+  title: A match with an empty body lists the routes create would try, and creates nothing.
+  steps:
+  - op: router.match_lists_routes
+  rules:
+  - provider-api/match-creates-nothing
+  proves: []
+- id: router.match_unmet_empty
+  title: A match whose `only` names a provider no route has is a 200 with empty routes.
+  steps:
+  - op: router.match_unmet_empty
+  rules:
+  - provider-api/match-creates-nothing
+  proves: []
+- id: router.idempotent_run
+  title: Two run calls under one Idempotency-Key repeat no effect.
+  steps:
+  - op: create
+    as: box
+  - op: router.idempotent_run
+    target: box
+    in:
+      bash_script: echo x >> /tmp/sps-idem
+  rules:
+  - provider-api/routed-idempotent-mutations
+  proves: []
+- id: router.default_linux
+  title: A sandbox of a routed class named `default` runs Linux.
+  steps:
+  - op: create
+    as: box
+  - op: router.default_linux
+    target: box
+  rules:
+  - provider-api/routed-default-linux
+  proves: []
+- id: router.batch2_fields_refused_unrouted
+  title: A create that carries a router field on a class that is not routed is refused, and makes nothing; a destroy with discard_unsaved on a provider with no routed class is refused.
+  steps:
+  - op: router.batch2_fields_refused_unrouted
+  rules:
+  - provider-api/router-create-fields-refused
+  proves: []
+- id: router.route_pin
+  title: A route pin from `match` lists only that route, and a create with it runs a Linux sandbox.
+  steps:
+  - op: router.route_pin
+  rules:
+  - provider-api/routed-pins
+  - provider-api/match-route-detail
+  - provider-api/routed-in-class
+  proves: []
+- id: router.route_pin_unknown
+  title: A route pin that names no route is a 200 with empty routes from `match`, and an unsupported create that makes nothing.
+  steps:
+  - op: router.route_pin_unknown
+  rules:
+  - provider-api/routed-pins
+  proves: []
+- id: router.supply_filter
+  title: A supply preference keeps only the routes with that supply value.
+  steps:
+  - op: router.supply_filter
+  rules:
+  - provider-api/routed-pins
+  proves: []
+- id: router.account_pin
+  title: An account preference keeps only the routes with that account.
+  steps:
+  - op: router.account_pin
+  rules:
+  - provider-api/routed-pins
+  proves: []
+- id: router.transient_accepted
+  title: 'A create with `router_content_retention: transient` runs, or is refused with unsupported and makes nothing.'
+  steps:
+  - op: router.transient_accepted
+  rules:
+  - provider-api/routed-content-retention
+  proves: []
+- id: router.prepaid_hold_renewed
+  title: 'A create with `prepaid_hold: renewed` runs with an `ends_at` inside the requested lifetime, or is refused with unsupported and makes nothing.'
+  steps:
+  - op: router.prepaid_hold_renewed
+  rules:
+  - provider-api/routed-prepaid-hold
+  proves: []
+- id: router.ready_made_images
+  title: Each non-default image of the routed class creates a running Linux sandbox whose `get` reports that image.
+  steps:
+  - op: router.ready_made_images
+  rules:
+  - provider-api/routed-ready-made-image
+  - provider-api/routed-in-class
+  proves: []
+- id: router.registry_credentials_pairing
+  title: '`registry_credentials` without a private OCI image, or the image without it, is invalid_request and makes nothing.'
+  steps:
+  - op: router.registry_credentials_pairing
+  rules:
+  - provider-api/routed-registry-credentials
+  proves: []
+- id: router.build_context_unknown
+  title: 'A `build_context_id` that names no stored context is not_found and makes nothing.'
+  steps:
+  - op: router.build_context_unknown
+  rules:
+  - provider-api/routed-build-context
+  proves: []
+- id: router.env_secrets_unknown
+  title: An `env_from_secrets` entry that names no saved secret is not_found, and a variable in both `env` and `env_from_secrets` is invalid_request; nothing is created.
+  steps:
+  - op: router.env_secrets_unknown
+  rules:
+  - provider-api/routed-env-secrets
+  proves: []
+- id: router.volume_unknown
+  title: A `router_volume` that names no volume is not_found and makes nothing.
+  steps:
+  - op: router.volume_unknown
+  rules:
+  - provider-api/routed-volume
+  proves: []
+- id: router.discard_unsaved_noop
+  title: A destroy with discard_unsaved on a sandbox that has no volume ends it like a plain destroy.
+  steps:
+  - op: router.discard_unsaved_noop
+  rules:
+  - provider-api/routed-discard-unsaved
+  proves: []
+- id: router.match_route_size
+  title: The routes `match` lists state a size that meets the request's memory floor and a lifetime inside their maximum.
+  steps:
+  - op: router.match_route_size
+  rules:
+  - provider-api/match-route-detail
+  proves: []
+- id: router.match_nearest_verified
+  title: A `match` nothing meets names the smallest changes that admit a route, and applying each lists at least the routes it names.
+  steps:
+  - op: router.match_nearest_verified
+  rules:
+  - provider-api/match-nearest-verified
+  - provider-api/routed-in-class
+  proves: []
+- id: router.unmet_details
+  title: A create `match` cannot meet is refused with unsupported, and its error details decode as ExcludedRoute and NearestChange lists.
+  steps:
+  - op: router.unmet_details
+  rules:
+  - provider-api/routed-unmet-details
+  proves: []
+- id: router.pins_stay_linux
+  title: A create with a route pin and no sandbox_class runs a Linux sandbox.
+  steps:
+  - op: router.pins_stay_linux
+  rules:
+  - provider-api/routed-in-class
   proves: []

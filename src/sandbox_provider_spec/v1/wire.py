@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: BoxRouter, Inc.
 # SPDX-License-Identifier: Apache-2.0
+# pylint: disable=too-many-lines
 """The JSON form of every 1.0 type: `to_json` and `from_json`.
 
 Money and quantities are decimal strings, times are RFC 3339 in UTC with a `Z` suffix, and both
@@ -11,7 +12,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any, TypeVar, cast
@@ -20,6 +21,7 @@ from jsonschema.exceptions import ValidationError
 
 from sandbox_provider_spec.v1._spec_files import validator
 from sandbox_provider_spec.v1.errors import ERROR_TABLE, Outcome, SpsError
+from sandbox_provider_spec.v1.reading import known_only
 from sandbox_provider_spec.v1.types import (
     AccountCapacity,
     AccountCost,
@@ -33,6 +35,8 @@ from sandbox_provider_spec.v1.types import (
     DirectoryPage,
     Discovery,
     DockerfileSource,
+    ExcludedRoute,
+    ExclusionCheck,
     FileInfo,
     FileLink,
     FileLinkRequest,
@@ -43,10 +47,14 @@ from sandbox_provider_spec.v1.types import (
     ImageRequest,
     ImageResources,
     Limits,
+    MatchedRoute,
+    MatchResult,
+    NearestChange,
     OciSource,
     OutputChunk,
     OutputPage,
     PathInfo,
+    Preferences,
     Prepaid,
     PreparedImage,
     PreviewLink,
@@ -57,6 +65,8 @@ from sandbox_provider_spec.v1.types import (
     ProviderInfo,
     ProviderTime,
     RegistryCredentials,
+    RouteName,
+    RouterVolume,
     RunRequest,
     RunResult,
     Sandbox,
@@ -125,6 +135,12 @@ def _number(value: float) -> float | int:
     return int(value) if float(value).is_integer() else value
 
 
+def _fields(cls: Callable[..., T], data: Mapping[str, Any]) -> T:
+    """`cls` built from the fields of `data` that it has: a field of a later minor is left out."""
+    names = {item.name for item in fields(cast(Any, cls))}
+    return cls(**{key: value for key, value in data.items() if key in names})
+
+
 def _put(out: Json, key: str, value: Any) -> None:
     """Add an optional field only when it has a value."""
     if value is not None:
@@ -182,10 +198,10 @@ def _enc_sandbox(value: Sandbox) -> Json:
 
 def _enc_create_request(value: CreateRequest) -> Json:
     out: Json = {
-        "sandbox_class": value.sandbox_class,
         "resources": dict(value.resources),
         "requirements": dict(value.requirements),
     }
+    _put(out, "sandbox_class", value.sandbox_class)
     if value.image is not None:
         out["image"] = value.image if isinstance(value.image, str) else dict(value.image)
     out["lifetime_seconds"] = value.lifetime_seconds
@@ -196,6 +212,120 @@ def _enc_create_request(value: CreateRequest) -> Json:
     _put(out, "snapshot", value.snapshot)
     if value.secrets:
         out["secrets"] = [_enc_secret(item) for item in value.secrets]
+    if value.preferences is not None:
+        out["preferences"] = _enc_preferences(value.preferences)
+    _put(out, "prepaid_hold", value.prepaid_hold)
+    if value.registry_credentials is not None:
+        out["registry_credentials"] = _enc_registry_credentials(value.registry_credentials)
+    _put(out, "build_context_id", value.build_context_id)
+    if value.env_from_secrets:
+        out["env_from_secrets"] = {
+            name: {"secret_name": entry["secret_name"]}
+            for name, entry in value.env_from_secrets.items()
+        }
+    if value.router_volume is not None:
+        out["router_volume"] = _enc_router_volume(value.router_volume)
+    return out
+
+
+def _enc_preferences(value: Preferences) -> Json:
+    out: Json = {}
+    if value.order:
+        out["order"] = list(value.order)
+    if value.only:
+        out["only"] = list(value.only)
+    if value.ignore:
+        out["ignore"] = list(value.ignore)
+    _put(out, "sort", value.sort)
+    if value.allow_fallbacks is not True:
+        out["allow_fallbacks"] = value.allow_fallbacks
+    _put(out, "data_collection", value.data_collection)
+    if value.zdr is not None:
+        out["zdr"] = value.zdr
+    _put(out, "route", value.route)
+    _put(out, "account", value.account)
+    _put(out, "supply", value.supply)
+    _put(out, "router_content_retention", value.router_content_retention)
+    return out
+
+
+def _enc_registry_credentials(value: RegistryCredentials) -> Json:
+    return {"username": value.username, "password": value.password}
+
+
+def _enc_router_volume(value: RouterVolume) -> Json:
+    out: Json = {"id": value.id}
+    if value.path != "/workspace":
+        out["path"] = value.path
+    _put(out, "checkpoint", value.checkpoint)
+    if value.access != "write":
+        out["access"] = value.access
+    return out
+
+
+def _enc_matched_route(value: MatchedRoute) -> Json:
+    out: Json = {
+        "provider": value.provider,
+        "class": value.sandbox_class,
+        "region": value.region,
+    }
+    _put(out, "route", value.route)
+    _put(out, "account", value.account)
+    _put(out, "supply", value.supply)
+    if value.size is not None:
+        out["size"] = _enc_size(value.size)
+    _put(out, "lifetime_seconds", value.lifetime_seconds)
+    _put(out, "max_lifetime_seconds", value.max_lifetime_seconds)
+    _put(out, "reason", value.reason)
+    _put(out, "explanation", value.explanation)
+    if value.hourly_price_usd is not None:
+        out["hourly_price_usd"] = _dec(value.hourly_price_usd)
+    _put(out, "price_basis", value.price_basis)
+    return out
+
+
+def _enc_excluded_route(value: ExcludedRoute) -> Json:
+    out: Json = {
+        "provider": value.provider,
+        "class": value.sandbox_class,
+        "reasons": list(value.reasons),
+    }
+    _put(out, "route", value.route)
+    _put(out, "account", value.account)
+    if value.checks:
+        out["checks"] = [_enc_exclusion_check(item) for item in value.checks]
+    return out
+
+
+def _enc_exclusion_check(value: ExclusionCheck) -> Json:
+    out: Json = {"reason": value.reason}
+    if value.fields:
+        out["fields"] = list(value.fields)
+    _put(out, "asked", value.asked)
+    _put(out, "offered", value.offered)
+    _put(out, "explanation", value.explanation)
+    _put(out, "fix", value.fix)
+    return out
+
+
+def _enc_route_name(value: RouteName) -> Json:
+    return {"provider": value.provider, "class": value.sandbox_class}
+
+
+def _enc_nearest_change(value: NearestChange) -> Json:
+    return {
+        "change": dict(value.change),
+        "routes": [_enc_route_name(item) for item in value.routes],
+    }
+
+
+def _enc_match_result(value: MatchResult) -> Json:
+    out: Json = {
+        "routes": [_enc_matched_route(item) for item in value.routes],
+        "excluded": [_enc_excluded_route(item) for item in value.excluded],
+    }
+    if value.nearest:
+        out["nearest"] = [_enc_nearest_change(item) for item in value.nearest]
     return out
 
 
@@ -394,6 +524,8 @@ def _enc_class(value: SandboxClass) -> Json:
     _put(out, "gates", _opt(value.gates, dict))
     if value.lifetime_enforced_by != "provider":
         out["lifetime_enforced_by"] = value.lifetime_enforced_by
+    if value.routed:
+        out["routed"] = True
     if value.ordered_sessions:
         out["ordered_sessions"] = True
     if value.memory_totals_untrusted:
@@ -536,6 +668,103 @@ def _dec_create_request(data: Json) -> CreateRequest:
         labels=dict(data.get("labels", {})),
         snapshot=data.get("snapshot"),
         secrets=tuple(_dec_secret(item) for item in data.get("secrets", ())),
+        preferences=_opt(data.get("preferences"), _dec_preferences),
+        prepaid_hold=data.get("prepaid_hold"),
+        registry_credentials=_opt(data.get("registry_credentials"), _dec_registry_credentials),
+        build_context_id=data.get("build_context_id"),
+        env_from_secrets={
+            name: {"secret_name": entry["secret_name"]}
+            for name, entry in data.get("env_from_secrets", {}).items()
+        },
+        router_volume=_opt(data.get("router_volume"), _dec_router_volume),
+    )
+
+
+def _dec_preferences(data: Json) -> Preferences:
+    return Preferences(
+        order=tuple(data.get("order", ())),
+        only=tuple(data.get("only", ())),
+        ignore=tuple(data.get("ignore", ())),
+        sort=data.get("sort"),
+        allow_fallbacks=data.get("allow_fallbacks", True),
+        data_collection=data.get("data_collection"),
+        zdr=data.get("zdr"),
+        route=data.get("route"),
+        account=data.get("account"),
+        supply=data.get("supply"),
+        router_content_retention=data.get("router_content_retention"),
+    )
+
+
+def _dec_registry_credentials(data: Json) -> RegistryCredentials:
+    return RegistryCredentials(username=data["username"], password=data["password"])
+
+
+def _dec_router_volume(data: Json) -> RouterVolume:
+    return RouterVolume(
+        id=data["id"],
+        path=data.get("path", "/workspace"),
+        checkpoint=data.get("checkpoint"),
+        access=data.get("access", "write"),
+    )
+
+
+def _dec_matched_route(data: Json) -> MatchedRoute:
+    return MatchedRoute(
+        provider=data["provider"],
+        sandbox_class=data["class"],
+        region=data["region"],
+        route=data.get("route"),
+        account=data.get("account"),
+        supply=data.get("supply"),
+        size=_opt(data.get("size"), _dec_size),
+        lifetime_seconds=data.get("lifetime_seconds"),
+        max_lifetime_seconds=data.get("max_lifetime_seconds"),
+        reason=data.get("reason"),
+        explanation=data.get("explanation"),
+        hourly_price_usd=_opt(data.get("hourly_price_usd"), _decimal),
+        price_basis=data.get("price_basis"),
+    )
+
+
+def _dec_excluded_route(data: Json) -> ExcludedRoute:
+    return ExcludedRoute(
+        provider=data["provider"],
+        sandbox_class=data["class"],
+        reasons=tuple(data["reasons"]),
+        route=data.get("route"),
+        account=data.get("account"),
+        checks=tuple(_dec_exclusion_check(item) for item in data.get("checks", ())),
+    )
+
+
+def _dec_exclusion_check(data: Json) -> ExclusionCheck:
+    return ExclusionCheck(
+        reason=data["reason"],
+        fields=tuple(data.get("fields", ())),
+        asked=data.get("asked"),
+        offered=data.get("offered"),
+        explanation=data.get("explanation"),
+        fix=data.get("fix"),
+    )
+
+
+def _dec_route_name(data: Json) -> RouteName:
+    return RouteName(provider=data["provider"], sandbox_class=data["class"])
+
+
+def _dec_nearest_change(data: Json) -> NearestChange:
+    return NearestChange(
+        change=dict(data["change"]),
+        routes=tuple(_dec_route_name(item) for item in data["routes"]),
+    )
+
+
+def _dec_match_result(data: Json) -> MatchResult:
+    return MatchResult(
+        routes=tuple(_dec_matched_route(item) for item in data["routes"]),
+        excluded=tuple(_dec_excluded_route(item) for item in data["excluded"]),
+        nearest=tuple(_dec_nearest_change(item) for item in data.get("nearest", ())),
     )
 
 
@@ -683,15 +912,17 @@ def _dec_account_cost(data: Json) -> AccountCost:
 def _dec_account_capacity(data: Json) -> AccountCapacity:
     return AccountCapacity(
         as_of=_time(data["as_of"]),
-        starts=tuple(StartWindow(**item) for item in data["starts"]),
+        starts=tuple(_fields(StartWindow, item) for item in data["starts"]),
         can_start=data["can_start"],
         paid_overage_enabled=data["paid_overage_enabled"],
-        concurrency=_opt(data["concurrency"], lambda item: Concurrency(**item)),
+        concurrency=_opt(data["concurrency"], lambda item: _fields(Concurrency, item)),
         prepaid=_opt(
             data["prepaid"],
             lambda item: Prepaid(_decimal(item["balance_usd"]), item["past_due"]),
         ),
-        stored_artifacts=_opt(data.get("stored_artifacts"), lambda item: StoredArtifacts(**item)),
+        stored_artifacts=_opt(
+            data.get("stored_artifacts"), lambda item: _fields(StoredArtifacts, item)
+        ),
     )
 
 
@@ -707,6 +938,7 @@ def _dec_class(data: Json) -> SandboxClass:
         gates=_opt(data.get("gates"), dict),
         unavailable_regions=tuple(data.get("unavailable_regions", ())),
         lifetime_enforced_by=data.get("lifetime_enforced_by", "provider"),
+        routed=data.get("routed", False),
         ordered_sessions=data.get("ordered_sessions", False),
         memory_totals_untrusted=data.get("memory_totals_untrusted", False),
         operations=tuple(data.get("operations", ())),
@@ -723,7 +955,7 @@ def _dec_discovery(data: Json) -> Discovery:
     return Discovery(
         spec_version=data["spec_version"],
         provider=ProviderInfo(provider["id"], provider["name"], provider.get("docs_url")),
-        limits=Limits(**data["limits"]),
+        limits=_fields(Limits, data["limits"]),
         classes=tuple(_dec_class(item) for item in data["classes"]),
     )
 
@@ -845,7 +1077,7 @@ _CODECS: dict[type, _Codec] = {
                 else {}
             ),
         },
-        lambda d: RunResult(**d),
+        lambda d: _fields(RunResult, d),
     ),
     FileInfo: _Codec(
         "FileInfo",
@@ -972,7 +1204,7 @@ _CODECS: dict[type, _Codec] = {
             id=d.get("id"),
         ),
     ),
-    Limits: _Codec("Limits", _enc_limits, lambda d: Limits(**d)),
+    Limits: _Codec("Limits", _enc_limits, lambda d: _fields(Limits, d)),
     ProviderInfo: _Codec(
         "ProviderInfo",
         _enc_provider_info,
@@ -981,16 +1213,30 @@ _CODECS: dict[type, _Codec] = {
     Image: _Codec("Image", _enc_image, lambda d: Image(d["id"], d["default"], d["description"])),
     SandboxClass: _Codec("SandboxClass", _enc_class, _dec_class),
     Discovery: _Codec("Discovery", _enc_discovery, _dec_discovery),
+    MatchResult: _Codec("MatchResult", _enc_match_result, _dec_match_result),
+    MatchedRoute: _Codec("MatchedRoute", _enc_matched_route, _dec_matched_route),
+    ExcludedRoute: _Codec("ExcludedRoute", _enc_excluded_route, _dec_excluded_route),
+    ExclusionCheck: _Codec("ExclusionCheck", _enc_exclusion_check, _dec_exclusion_check),
+    RouteName: _Codec("RouteName", _enc_route_name, _dec_route_name),
+    NearestChange: _Codec("NearestChange", _enc_nearest_change, _dec_nearest_change),
+    RegistryCredentials: _Codec(
+        "RegistryCredentials", _enc_registry_credentials, _dec_registry_credentials
+    ),
+    RouterVolume: _Codec("RouterVolume", _enc_router_volume, _dec_router_volume),
 }
 
 
 def _secret_values(data: Any) -> list[str]:
-    """The `secrets[].value` strings of a create body (or of one secret), for redaction."""
+    """The write-only strings of a create body (or of one secret), for redaction:
+    `secrets[].value` and `registry_credentials`'s username and password."""
     items = data.get("secrets") if isinstance(data, dict) else None
     if isinstance(items, list):
         found = [item.get("value") for item in items if isinstance(item, dict)]
     else:
         found = [data.get("value")] if isinstance(data, dict) else []
+    credentials = data.get("registry_credentials") if isinstance(data, dict) else None
+    if isinstance(credentials, dict):
+        found += [credentials.get("username"), credentials.get("password")]
     return [value for value in found if isinstance(value, str) and value]
 
 
@@ -1002,7 +1248,9 @@ def _error_text(schema: str, error: ValidationError, values: Sequence[str]) -> s
     message has every secret value cut out of it, in plain, `repr` and JSON spelling.
     """
     path = list(error.path)
-    if schema == "Secret" or (schema == "CreateRequest" and path[:1] == ["secrets"]):
+    if schema == "Secret" or (
+        schema == "CreateRequest" and path[:1] in (["secrets"], ["registry_credentials"])
+    ):
         return f"does not satisfy {error.validator}"
     text = error.message
     for value in values:
@@ -1057,6 +1305,12 @@ def _linux_only(cls: type, data: object) -> object:
     classes = data.get("classes")
     if not isinstance(classes, list) or all(_runs_linux(item) for item in classes):
         return data
+    for item in classes:
+        if not _runs_linux(item) and item.get("id") == "default":
+            raise WireError(
+                "not a valid Discovery: classes: `default` names an operating system other than "
+                "Linux, which this version does not define"
+            )
     kept = [item for item in classes if _runs_linux(item)]
     if not kept:
         raise WireError(
@@ -1066,17 +1320,56 @@ def _linux_only(cls: type, data: object) -> object:
     return {**data, "classes": kept}
 
 
-def from_json(cls: type[T], data: object) -> T:
+#: The schemas that a provider reads. They stay strict (rule `provider-api/unknown-fields-refused`):
+#: a field or word that this version does not define refuses the request.
+_REQUESTS = frozenset(
+    codec.schema
+    for codec in _CODECS.values()
+    if codec.schema.endswith("Request") or codec.schema == "Secret"
+)
+
+
+def from_json(cls: type[T], data: object, *, strict: bool = False) -> T:
     """The 1.0 value of a JSON document. Raises `WireError` when the document does not fit the
-    schema of `cls`; an unknown field of a result is accepted and dropped, and so is a discovery
-    class that names an operating system other than Linux."""
+    schema of `cls`.
+
+    A discovery class that names an operating system other than Linux is left out (rule
+    `provider-api/other-systems-left-out`). A result is read as a later minor may write it (rule
+    `provider-api/unknown-words-left-out`): a field that this version does not define is left
+    out, and so is the narrowest unit that holds a word that it does not define. A request is
+    always read strictly, and so is every document when `strict` is true, as the tester reads a
+    provider's results: there an unknown field or word refuses the document."""
     codec = _CODECS.get(cls)
     if codec is None:
         raise TypeError(f"{cls.__name__} has no JSON form")
     data = _linux_only(cls, data)
-    _check(codec.schema, data)
+    if strict or codec.schema in _REQUESTS:
+        _check(codec.schema, data)
+    else:
+        read, fits = known_only(codec.schema, data)
+        if not fits:
+            _check(codec.schema, data)  # raises, naming what is wrong with the document as sent
+        data = read
     assert isinstance(data, dict)
     return cast(T, codec.decode(data))
+
+
+def as_this_version(value: T) -> T:
+    """`value` as a reader of this version reads it (rule `provider-api/unknown-words-left-out`).
+
+    For a value that a package made in this process, which may have been built against a later
+    minor: it is read again through its JSON form, so a word that this version does not define is
+    left out as it is from a document, and what no unit can hold raises `WireError`, as
+    `from_json` does. A value that has no JSON form (None, bytes, a stream) is returned as it is.
+    """
+    codec = _CODECS.get(type(value))
+    if codec is None:
+        return value
+    try:
+        data = codec.encode(value)
+    except (TypeError, ValueError, AttributeError, KeyError) as error:
+        raise WireError(f"not a valid {codec.schema}: {type(error).__name__}") from None
+    return from_json(type(value), data)
 
 
 # --- errors ------------------------------------------------------------------------------
@@ -1091,6 +1384,12 @@ def _enc_error_body(error: SpsError) -> Json:
     }
     _put(body, "failed_step", error.failed_step)
     _put(body, "field", error.field)
+    _put(body, "detail_code", error.detail_code)
+    _put(body, "request_id", error.request_id)
+    _put(body, "fix", error.fix)
+    _put(body, "doc_url", error.doc_url)
+    _put(body, "operation_id", error.operation_id)
+    _put(body, "details", error.details)
     return body
 
 
@@ -1111,6 +1410,12 @@ def _dec_error_body(body: Mapping[str, Any]) -> SpsError:
         retry_after_seconds=body.get("retry_after_seconds"),
         failed_step=body.get("failed_step"),
         field=body.get("field"),
+        detail_code=body.get("detail_code"),
+        request_id=body.get("request_id"),
+        fix=body.get("fix"),
+        doc_url=body.get("doc_url"),
+        operation_id=body.get("operation_id"),
+        details=body.get("details"),
     )
 
 

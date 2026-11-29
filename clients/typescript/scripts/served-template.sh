@@ -5,8 +5,12 @@
 # Serve the template adapter over the SPS HTTP API, as docs/implement.md "Get Started" steps 1 and 3
 # show, and run a round trip with SpsClient. Not part of `npm test`. It needs Docker, uv and Node,
 # exits 0 on success, and stops every process that it started, by PID.
+#
+# With no argument the round trip runs the build of this checkout. With one, a tarball or a
+# `name@version` of this package, it installs that into a clean directory and runs it there.
 set -euo pipefail
 
+release=${1:-}
 client=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 package=$(cd "$client/../.." && pwd)
 work=$(mktemp -d)
@@ -78,5 +82,9 @@ export SPS_TOKEN
 export SPS_BASE_URL="http://127.0.0.1:$spec_port"
 wait_until_ready "the served template" "${pids[1]}" -H "Authorization: Bearer $SPS_TOKEN" "$SPS_BASE_URL/v1/discovery"
 
-(cd "$client" && npm run --silent build)
-node "$client/scripts/round-trip.mjs"
+if [ -n "$release" ]; then
+  bash "$client/scripts/in-clean-directory.sh" "$release" "$client/scripts/round-trip.mjs"
+else
+  (cd "$client" && npm run --silent build)
+  node "$client/scripts/round-trip.mjs"
+fi

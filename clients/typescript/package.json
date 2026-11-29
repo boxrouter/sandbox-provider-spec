@@ -1,9 +1,16 @@
 {
-  "name": "sandbox-provider-spec-client",
+  "name": "@boxrouter/sandbox-provider-spec-client",
   "version": "0.0.0",
-  "private": true,
-  "description": "A TypeScript client for any Sandbox Provider Spec (SPS) server. Built from a checkout, not published.",
+  "description": "A TypeScript client for any Sandbox Provider Spec (SPS) server (alpha).",
   "license": "Apache-2.0",
+  "author": "BoxRouter, Inc.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boxrouter/sandbox-provider-spec.git",
+    "directory": "clients/typescript"
+  },
+  "homepage": "https://github.com/boxrouter/sandbox-provider-spec/tree/main/clients/typescript#readme",
+  "bugs": "https://github.com/boxrouter/sandbox-provider-spec/issues",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -13,6 +20,15 @@
       "default": "./dist/index.js"
     }
   },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "engines": {
     "node": ">=22"
   },
@@ -21,7 +37,8 @@
     "check-generated": "node scripts/check-generated.mjs",
     "build": "tsc -p tsconfig.json",
     "test": "tsc -p tsconfig.test.json && node --test \"build-test/test/*.test.js\"",
-    "served-template": "bash scripts/served-template.sh"
+    "served-template": "bash scripts/served-template.sh",
+    "pack-release": "node scripts/pack-release.mjs"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "0.99.0",

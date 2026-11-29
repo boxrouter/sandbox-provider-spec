@@ -1,0 +1,22 @@
+{
+  "provider": "example-b",
+  "class": "default",
+  "reasons": [
+    "preferences.ignore",
+    "requirements.network_lockdown"
+  ],
+  "route": "example-b:default",
+  "account": "acct_example",
+  "checks": [
+    {
+      "reason": "preferences.ignore"
+    },
+    {
+      "reason": "requirements.network_lockdown",
+      "fields": [
+        "requirements.network_lockdown"
+      ],
+      "explanation": "The route does not offer a deny-all network policy."
+    }
+  ]
+}

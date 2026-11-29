@@ -24,7 +24,10 @@ from sandbox_provider_spec.runner import http
 from sandbox_provider_spec.suite import Test as Scenario
 from sandbox_provider_spec.v1 import Discovery, SandboxClass, from_json
 from sandbox_provider_spec.v1.suite_driver import _without_credential
+from sandbox_provider_spec.v1.suite_driver_router import NOT_ROUTED, ROUTED_ONLY_TESTS
 from sandbox_provider_spec.v1.tester import (
+    INBOUND_NOT_STATED,
+    INBOUND_TEST,
     LIFETIME_NOT_CLAIMED,
     LIFETIME_TEST,
     TestOptions,
@@ -222,11 +225,22 @@ def _discovery(*classes: tuple[str, str]) -> Discovery:
 
 
 def test_the_lifetime_claim_is_read_from_the_class_that_runs_the_test() -> None:
+    # No class here states `inbound_from_sandboxes: none`, so its row is left out throughout.
+    inbound = {INBOUND_TEST: INBOUND_NOT_STATED}
+    unrouted = {test: NOT_ROUTED for test in ROUTED_ONLY_TESTS}
     only_vm = _discovery(("vm", "router"))  # `--class vm` leaves one class, not named `default`
-    assert not_claimed_tests(only_vm) == {LIFETIME_TEST: LIFETIME_NOT_CLAIMED}
+    assert not_claimed_tests(only_vm) == {
+        LIFETIME_TEST: LIFETIME_NOT_CLAIMED,
+        **inbound,
+        **unrouted,
+    }
     both = _discovery(("default", "provider"), ("vm", "router"))
-    assert not_claimed_tests(both) == {}
-    assert not_claimed_tests(both, "vm") == {LIFETIME_TEST: LIFETIME_NOT_CLAIMED}
+    assert not_claimed_tests(both) == {**inbound, **unrouted}
+    assert not_claimed_tests(both, "vm") == {
+        LIFETIME_TEST: LIFETIME_NOT_CLAIMED,
+        **inbound,
+        **unrouted,
+    }
 
 
 def _snapshots(keeps: object) -> SandboxClass:

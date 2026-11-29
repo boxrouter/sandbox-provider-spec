@@ -36,6 +36,7 @@ from sandbox_provider_spec import (
     coverage_v6,
     process_eof,
     protocol_probe,
+    sandbox_reach,
     snapshot_ticker,
 )
 from sandbox_provider_spec.driver import (
@@ -557,6 +558,8 @@ class Runner:
             return coverage_v6.outbound_traffic(self.driver, target, inputs)
         if operation == "fixture.coverage_private_network":
             return coverage_v6.private_network(self.driver, inputs)
+        if operation == "fixture.sandbox_reach":
+            return sandbox_reach.sandbox_reach(self.driver, target, inputs)
         if operation == "fixture.coverage_allowlist":
             return coverage_v2.allowlist(self.driver, target, inputs)
         if operation == "fixture.coverage_deny_wins":

@@ -7,15 +7,21 @@
  * The wire shapes come from `./generated/openapi.ts`, which `npm run generate` writes from the
  * package's OpenAPI file. The client needs no runtime dependency: it calls the global `fetch`.
  * It checks what it sends, not what it receives: a response is parsed as JSON and typed, not
- * validated against the schema.
+ * validated against the schema. So a word that a later 1.x minor adds reaches the caller, and every
+ * generated word list is open (`'a' | 'b' | (string & {})`). The one exception is a class for
+ * another operating system, which `discovery()` leaves out.
  */
 
 import type * as Api from "./generated/openapi.js";
 
 export type * as Api from "./generated/openapi.js";
 
-export type ErrorCode = Api.Error["code"];
-export type Outcome = Api.Error["outcome"];
+/** The words that this version of the spec names in a generated open word list. */
+type Defined<Word> = Word extends string ? (string extends Word ? never : Word) : never;
+
+// Both lists are fixed for 1.x, and `SpsError` holds only these words.
+export type ErrorCode = Defined<Api.Error["code"]>;
+export type Outcome = Defined<Api.Error["outcome"]>;
 export type Fault = "caller" | "provider";
 
 /** Each error code with the HTTP status that mirrors it and the party at fault (provider-api.md section 11). */
@@ -181,6 +187,12 @@ async function readText(response: Response, limit: number): Promise<string> {
   return new TextDecoder().decode(bytes);
 }
 
+/** Whether a discovery class is one that this version reads: it runs Linux, which is the default. */
+function runsLinux(sandboxClass: unknown): boolean {
+  const os = (sandboxClass as { os?: unknown } | null)?.os;
+  return os === undefined || os === "linux";
+}
+
 /** A stream that passes `source` through and fails unless it carries exactly `size` bytes. */
 function exactly(source: ReadableStream<Uint8Array>, size: number): ReadableStream<Uint8Array> {
   let seen = 0;
@@ -304,7 +316,7 @@ export class SpsClient {
     ) {
       return unreadable;
     }
-    const code = error.code;
+    const code = error.code as ErrorCode;
     // The fault is fixed by the code: only a provider fault, or a streamed upload of the wrong
     // size (`invalid_request`), may have an unknown outcome.
     const outcome =
@@ -354,9 +366,14 @@ export class SpsClient {
 
   // --- required operations --------------------------------------------------------------------
 
-  /** `GET /v1/discovery`: what this account can create, and the prices. */
+  /**
+   * `GET /v1/discovery`: what this account can create, and the prices. A class for another operating
+   * system than Linux is left out (rule `provider-api/other-systems-left-out`).
+   */
   async discovery(): Promise<Api.Discovery> {
-    return this.#json("GET", "/v1/discovery");
+    const discovery = await this.#json<Api.Discovery>("GET", "/v1/discovery");
+    if (!Array.isArray(discovery?.classes)) return discovery;
+    return { ...discovery, classes: discovery.classes.filter(runsLinux) };
   }
 
   /**

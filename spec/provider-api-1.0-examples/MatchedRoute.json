@@ -1,0 +1,18 @@
+{
+  "provider": "example-a",
+  "class": "default",
+  "region": "example:us-east",
+  "route": "example-a:default",
+  "supply": "router_account",
+  "size": {
+    "cpu": 2,
+    "memory_mib": 2048,
+    "disk_mib": 10240
+  },
+  "lifetime_seconds": 300,
+  "max_lifetime_seconds": 2592000,
+  "reason": "lowest_price",
+  "explanation": "The route with the lowest hourly price.",
+  "hourly_price_usd": "0.0504",
+  "price_basis": "The router's price for one hour at size."
+}

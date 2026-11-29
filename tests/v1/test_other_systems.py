@@ -85,13 +85,18 @@ def test_a_single_other_system_class_is_refused() -> None:
     )
 
 
-def test_a_linux_class_with_a_new_resource_fact_is_still_refused() -> None:
-    """The guard is for other systems only: a Linux class keeps the declaration schema's check."""
+@pytest.mark.rule("provider-api/unknown-words-left-out")
+def test_a_linux_class_with_a_new_resource_fact_keeps_the_class_without_the_fact() -> None:
+    """A Linux class is read whole except the words this version does not define."""
     document = discovery_document()
     document["classes"][1]["resources"]["xcode_versions"] = ["16.4"]
 
+    found = from_json(Discovery, document)
+
+    assert [item.id for item in found.classes] == ["default", "linux-vm"]
+    assert "xcode_versions" not in found.classes[0].resources
     with pytest.raises(WireError):
-        from_json(Discovery, document)
+        from_json(Discovery, document, strict=True)
 
 
 def test_the_http_client_reads_only_the_linux_classes() -> None:

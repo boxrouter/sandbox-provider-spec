@@ -20,7 +20,15 @@ from sandbox_provider_spec.runner import now
 from sandbox_provider_spec.suite import Suite, Test, read_suite, suite_path
 from sandbox_provider_spec.v1.provider import Provider
 from sandbox_provider_spec.v1.suite_driver import NO_STATIC_DISCOVERY, ProviderDriver
-from sandbox_provider_spec.v1.suite_driver_consistent import ConsistentDriver
+from sandbox_provider_spec.v1.suite_driver_router import (
+    GRANT_SECTIONS,
+    IS_ROUTED,
+    NO_GRANT_SECTION,
+    NOT_DEFAULT,
+    NOT_ROUTED,
+    ROUTED_ONLY_TESTS,
+    RouterDriver,
+)
 from sandbox_provider_spec.v1.suite_driver_stated_facts import NO_STATED_FACT
 from sandbox_provider_spec.v1.suite_driver_stated_values import NO_STATED_VALUE
 from sandbox_provider_spec.v1.suite_driver_unclaimed import (
@@ -61,6 +69,12 @@ LIFETIME_NOT_CLAIMED = (
 SECTION_NOT_CLAIMED = "discovery does not claim the section that needs this operation"
 SNAPSHOT_COST_NOT_CLAIMED = "the class states snapshot_cost unavailable"
 
+# `facts.inbound_from_sandboxes` checks a class that states `inbound_from_sandboxes: none`. A probe
+# can show a path between sandboxes, never that none exists, so the row has nothing to check on a
+# class that states another value or leaves the fact out (rule `facts/inbound-from-sandboxes`).
+INBOUND_TEST = "facts.inbound_from_sandboxes"
+INBOUND_NOT_STATED = "not_claimed: the class does not state inbound_from_sandboxes none"
+
 # A test that cannot apply to this form of the provider says so with one of these reasons, and
 # then counts for neither its section nor the run: the Python form has no link to reuse.
 DIRECT_OCI_NOT_CLAIMED = "direct_oci_uses_separate_check"
@@ -68,6 +82,7 @@ NOT_APPLICABLE = frozenset(
     {
         "the Python form has no link",
         LIFETIME_NOT_CLAIMED,
+        INBOUND_NOT_STATED,
         DIRECT_OCI_NOT_CLAIMED,
         NO_STATED_FACT,
         NO_STATIC_DISCOVERY,
@@ -88,6 +103,11 @@ NOT_APPLICABLE = frozenset(
         ALL_SECTIONS_CLAIMED,
         ALL_OPS_CLAIMED,
         ALL_USER_KNOBS_CLAIMED,
+        # The class a router row ran on is not one the row applies to.
+        NOT_ROUTED,
+        IS_ROUTED,
+        NO_GRANT_SECTION,
+        NOT_DEFAULT,
         # The 1.0 driver cannot express the request to the provider.
         "SPS 1.0 has no user selection for file links",
         "a create input that SPS 1.0 does not define",
@@ -101,6 +121,17 @@ NOT_APPLICABLE = frozenset(
 # `cost_final_within_seconds`. From 1.1 `cost` is required, so a run keeps them and they fail.
 SNAPSHOT_COST_TEST = "snapshots.v1.cost"
 COST_TESTS = ("contract.cost", SNAPSHOT_COST_TEST)
+
+# From 1.2 every Linux class offers prepared images (contract section 19, rule
+# `provider-api/images-required`): the four operations of `IMAGE_OPERATIONS` (below), a
+# `custom_images` variant that prepares from an OCI source, and `limits.image_context_bytes`. These
+# rows prove it: prepare from an OCI source with its config, read the state, create from the image,
+# delete it, list, and a repeated prepare.
+IMAGE_FLOOR_TESTS = (
+    "images.v1.prepare_oci",
+    "images.v1.idempotent_prepare",
+    "images.v1.get_and_list",
+)
 
 # `contract.cost_batch` needs an offered `cost.batch`: a provider that states no
 # `limits.cost_batch_max` has the operation `unsupported` and a run leaves the test out.
@@ -334,6 +365,23 @@ def not_claimed_tests(discovery: Discovery | None, class_name: str | None = None
     if chosen is not None:
         if chosen.lifetime_enforced_by == "router":
             omitted[LIFETIME_TEST] = LIFETIME_NOT_CLAIMED
+        if chosen.resources.get("inbound_from_sandboxes") != "none":
+            omitted[INBOUND_TEST] = INBOUND_NOT_STATED
+        # The router rows (Provider API section 27) apply to a routed class; on one that is
+        # not routed every one of them but `router.fields_refused_unrouted` is left out,
+        # as that row is the refusal the unrouted class itself owes. On a routed class that
+        # refusal is the row left out, the grant row goes when no grant section is claimed,
+        # and the `default` rule needs the class under test to be `default`.
+        if not chosen.routed:
+            for test_id in ROUTED_ONLY_TESTS:
+                omitted[test_id] = NOT_ROUTED
+        else:
+            omitted["router.fields_refused_unrouted"] = IS_ROUTED
+            omitted["router.batch2_fields_refused_unrouted"] = IS_ROUTED
+            if not any(section in (chosen.gates or {}) for section in GRANT_SECTIONS):
+                omitted["router.grant_unnamed_refused"] = NO_GRANT_SECTION
+            if chosen.id != "default":
+                omitted["router.default_linux"] = NOT_DEFAULT
         variants = _variants(chosen.gates, "custom_images")
 
         def offers_oci(variant: Mapping[str, object]) -> bool:
@@ -443,6 +491,59 @@ def cost_required(discovery: Discovery | None) -> bool:
         return int(discovery.spec_version.split(".", 1)[1]) >= 1
     except (IndexError, ValueError):
         return True
+
+
+def images_required(discovery: Discovery | None) -> bool:
+    """Whether discovery states a `spec_version` of 1.2 or later, which requires prepared images on
+    every Linux class (contract sections 13 and 19). A version that does not parse is held to the
+    newest rules."""
+    if discovery is None:
+        return False
+    try:
+        return int(discovery.spec_version.split(".", 1)[1]) >= 2
+    except (IndexError, ValueError):
+        return True
+
+
+def images_missing(discovery: Discovery | None) -> tuple[str, ...]:
+    """What each Linux class of a provider that must offer prepared images lacks, one entry per
+    class: `<class>: <what>`. Empty when nothing is required or nothing is missing."""
+    if discovery is None or not images_required(discovery):
+        return ()
+    missing: list[str] = []
+    for item in discovery.classes:
+        if getattr(item, "os", None) not in (None, "linux"):
+            continue
+        lacks = [name for name in IMAGE_OPERATIONS if name not in item.operations]
+        variants = (item.gates or {}).get("custom_images")
+        if not any(
+            isinstance(variant, Mapping)
+            and variant.get("source") == "oci"
+            and variant.get("prepared") is True
+            for variant in (variants if isinstance(variants, list) else ())
+        ):
+            lacks.append("custom_images {source: oci, prepared: true}")
+        if discovery.limits.image_context_bytes is None:
+            lacks.append("limits.image_context_bytes")
+        if lacks:
+            missing.append(f"{item.id}: {', '.join(lacks)}")
+    return tuple(missing)
+
+
+def images_status(discovery: Discovery | None, results: Sequence[Mapping[str, Any]]) -> str | None:
+    """The `operation images` verdict of a provider that must offer prepared images: `differs`
+    when a Linux class does not claim them, else the worst of the rows that prove them (`not_run`
+    when none ran). None for a provider of an earlier minor, which may leave them out."""
+    if not images_required(discovery):
+        return None
+    if images_missing(discovery):
+        return "differs"
+    rows = [
+        str(row["result"])
+        for row in results
+        if str(row["id"]) in IMAGE_FLOOR_TESTS and _applies(row)
+    ]
+    return _worst(rows) if rows else "not_run"
 
 
 _UNRESOLVED = object()
@@ -622,7 +723,18 @@ def class_for_test(
     test: Test, discovery: Discovery, fixtures: Mapping[str, object] | None = None
 ) -> str:
     """The class that runs a test: the default class when the test claims nothing, else the first
-    class in discovery order that claims what it needs (the default class when none does alone)."""
+    class in discovery order that claims what it needs (the default class when none does alone).
+
+    A `router.` row runs on the class kind it checks: `router.fields_refused_unrouted` on the
+    first class that is not routed, `router.default_linux` on the baseline's class, and every
+    other router row on the first routed class. When no class of that kind exists the row lands
+    on the baseline's class, where `not_claimed` leaves it out."""
+    if test.id == "router.fields_refused_unrouted":
+        unrouted = next((item.id for item in discovery.classes if not item.routed), None)
+        return unrouted or default_class(discovery)
+    if test.id.startswith("router.") and test.id != "router.default_linux":
+        routed = next((item.id for item in discovery.classes if item.routed), None)
+        return routed or default_class(discovery)
     if _needs_a_claim(test, discovery):
         for item in discovery.classes:
             if _claims(discovery, item, test, fixtures):
@@ -684,7 +796,7 @@ def select_tests(suite: Suite, discovery: Discovery | None, options: TestOptions
         elif test.id in OPERATION_CLAIMS:
             # A test named for an operation that a claim turns on runs only when it is claimed.
             wanted = discovery is not None and test.id not in unsupported
-        elif head in {"baseline", "contract"}:
+        elif head in {"baseline", "contract", "router"}:
             wanted = True
         else:
             # A direct OCI variant needs its own check even though custom_images also has
@@ -772,6 +884,10 @@ def _shown(row: Mapping[str, Any]) -> str:
             SECTION_NOT_CLAIMED,
             SNAPSHOT_COST_NOT_CLAIMED,
             "discovery does not claim the directory operations",
+            NOT_ROUTED,
+            IS_ROUTED,
+            NO_GRANT_SECTION,
+            NOT_DEFAULT,
         }
         else str(row["result"])
     )
@@ -828,6 +944,7 @@ def _summary(
     discovery_status: str,
     cost_status: str,
     gates: Mapping[str, object],
+    images: str | None = None,
 ) -> list[str]:
     lines = [f"{row['id']} {_shown(row)}" for row in results]
     by_operation: dict[str, list[str]] = {name: [] for name in OPERATIONS}
@@ -848,6 +965,8 @@ def _summary(
         str(row["result"]) for row in results if str(row["id"]).startswith("contract.cost")
     ]
     lines += [f"operation {name} {_worst(by_operation[name])}" for name in OPERATIONS]
+    if images is not None:
+        lines.append(f"operation images {images}")
     lines += [f"section {name} {_worst(by_section[name])}" for name in by_section]
     return lines
 
@@ -858,7 +977,7 @@ def _class_line(name: str, results: Sequence[Mapping[str, Any]]) -> str:
 
 
 def _run_by_class(
-    driver: ConsistentDriver,
+    driver: RouterDriver,
     suite: Suite,
     discovery: Discovery | None,
     fixtures: dict[str, object],
@@ -881,6 +1000,7 @@ def _run_by_class(
         driver.class_resources = item.resources
         driver.class_gates = item.gates or {}
         driver.class_prices = item.prices
+        driver.class_images = item.images
         keeps = snapshot_keeps(item)
         own = {**fixtures, "snapshot_keeps": keeps} if keeps else fixtures
         for row in run_suite(driver, Suite(suite.digest, tuple(tests), suite.baseline_ids), own):
@@ -900,7 +1020,7 @@ def run_tests(provider: Provider, options: TestOptions | None = None) -> Report:
         provider = two_instances(provider, options.new_client())
     # The run id the report records and every cleanup sweep lists by (`SPS_RUN_ID` when set): a
     # driver left to pick its own labelled each sandbox with a random id no sweep could find.
-    driver = ConsistentDriver(provider, new_client=options.new_client, run=run_id())
+    driver = RouterDriver(provider, new_client=options.new_client, run=run_id())
     started = now()
     try:
         discovery: Discovery | None
@@ -979,12 +1099,15 @@ def run_tests(provider: Provider, options: TestOptions | None = None) -> Report:
             # that names its class accepts only a report of that class as evidence.
             document["class"] = options.sandbox_class
         sections: dict[str, list[str]] = {name: [] for name in claimed_sections(discovery)}
-        document.lines = _summary(results, discovery_status, cost_status, sections)
+        images = images_status(discovery, results)
+        document.lines = _summary(results, discovery_status, cost_status, sections, images)
+        document.lines += [f"images missing {entry}" for entry in images_missing(discovery)]
         if len(used) > 1 or options.sandbox_class is not None:
             document.lines += [_class_line(name, results) for name in used]
         document.all_passed = (
             discovery_status == "passed"
             and cost_status in ("passed", "unsupported", "not_run")
+            and images in (None, "passed", "not_run")
             and document["clean"] is True
             and all(row["result"] == "passed" for row in results if _applies(row))
         )

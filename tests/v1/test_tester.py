@@ -163,12 +163,12 @@ class LocalProvider(Provider, manifest=False):
         ]
         return SandboxPage(sandboxes=found, next_cursor=None)
 
-    async def destroy(self, sandbox_id: str) -> DestroyResult:
+    async def destroy(self, sandbox_id: str) -> DestroyResult:  # type: ignore[override]  # pylint: disable=arguments-differ
         box = await self.get(sandbox_id)
         self.boxes[sandbox_id] = dataclasses.replace(box, state="destroyed")
         return DestroyResult(sandbox_id=sandbox_id, state="destroyed")
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
         await self.get(sandbox_id)
         if request.output == "base64":
             # No example class lists `run.base64`; the operation answers `unsupported`.
@@ -727,7 +727,7 @@ def test_selection_is_the_baseline_plus_claimed_sections() -> None:
     suite = shared_suite()
     plain = {test.id for test in select_tests(suite, with_gates({}), TestOptions()).tests}
     assert plain
-    assert all(test_id.startswith(("baseline.", "contract.")) for test_id in plain)
+    assert all(test_id.startswith(("baseline.", "contract.", "router.")) for test_id in plain)
     assert "baseline.destroy" in plain
 
     claimed = with_gates({"processes": [{"input": True, "cancel": False}]})
@@ -782,7 +782,7 @@ def test_run_tests_passes_reports_and_cleans_up() -> None:
 
 def test_a_failing_test_fails_the_run() -> None:
     class Wrong(LocalProvider, manifest=False):
-        async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+        async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
             return RunResult(exit_code=0, stdout="", stderr="")
 
     report = run_tests(Wrong(), TestOptions(tests=["baseline.run_output"]))
@@ -797,7 +797,7 @@ def test_run_tests_deletes_what_a_failed_test_left_behind() -> None:
 
         refused = False
 
-        async def destroy(self, sandbox_id: str) -> DestroyResult:
+        async def destroy(self, sandbox_id: str) -> DestroyResult:  # type: ignore[override]  # pylint: disable=arguments-differ
             if not self.refused:
                 type(self).refused = True
                 raise SpsError("unavailable", "try again")
@@ -821,7 +821,7 @@ def test_the_tester_labels_its_sandboxes_with_the_run_id_a_sweep_lists_by(
     monkeypatch.setattr(suite_driver_cleanup_module, "CLEANUP_BUDGET_SECONDS", 0)
 
     class Undeletable(LocalProvider, manifest=False):
-        async def destroy(self, sandbox_id: str) -> DestroyResult:
+        async def destroy(self, sandbox_id: str) -> DestroyResult:  # type: ignore[override]  # pylint: disable=arguments-differ
             raise SpsError("unavailable", "refused")
 
     provider = Undeletable()
@@ -1008,7 +1008,7 @@ def test_a_failed_command_step_reports_its_command_and_the_first_kib_of_stderr(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     class Failing(LocalProvider, manifest=False):
-        async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+        async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
             return RunResult(exit_code=6, stdout="", stderr="e" * 3000)
 
     report = run_tests(Failing(), TestOptions(tests=("baseline.run_exit_code",)))
@@ -1173,12 +1173,12 @@ class ContractProvider(LocalProvider, manifest=False):
         kept = labels if self.filter_labels else {RUN_LABEL: (labels or {})[RUN_LABEL]}
         return await super().list(labels=kept, cursor=cursor, limit=limit)
 
-    async def destroy(self, sandbox_id: str) -> DestroyResult:
+    async def destroy(self, sandbox_id: str) -> DestroyResult:  # type: ignore[override]  # pylint: disable=arguments-differ
         if not self.repeat_destroy and (await self.get(sandbox_id)).state == "destroyed":
             raise SpsError("conflict", "already destroyed")
         return await super().destroy(sandbox_id)
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
         await self.get(sandbox_id)
         if request.output == "base64":
             # No example class lists `run.base64`; the operation answers `unsupported`.
@@ -1381,7 +1381,7 @@ def test_a_provider_that_creates_on_an_unsupported_request_fails_its_test() -> N
 
 def test_a_provider_that_answers_not_found_with_another_code_fails_its_test() -> None:
     class Wrong(ContractProvider, manifest=False):
-        async def destroy(self, sandbox_id: str) -> DestroyResult:
+        async def destroy(self, sandbox_id: str) -> DestroyResult:  # type: ignore[override]  # pylint: disable=arguments-differ
             try:
                 return await super().destroy(sandbox_id)
             except SpsError:
@@ -1939,7 +1939,7 @@ class Base64Provider(ContractProvider, manifest=False):
     async def discovery(self) -> Discovery:
         return with_claims(operations=("run.base64",))
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
         if request.output != "base64":
             return await super().run(sandbox_id, request)
         await self.get(sandbox_id)
@@ -1965,7 +1965,7 @@ def test_a_provider_that_claims_run_base64_passes_its_test_with_the_exact_bytes(
 
 def test_a_provider_that_claims_run_base64_but_returns_text_fails_its_test() -> None:
     class Lossy(Base64Provider, manifest=False):
-        async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+        async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
             out = await super().run(sandbox_id, request)
             text = base64.b64decode(out.stdout_base64 or "").decode(errors="replace")
             return dataclasses.replace(out, stdout_base64=base64.b64encode(text.encode()).decode())
@@ -2134,7 +2134,9 @@ def test_discovery_within_static_over_http_is_not_applicable_and_the_run_passes(
     ceiling, so the row is `not_run` with a reason the run does not count, and the `test`
     command's all-passed gate (its exit-0 condition) holds."""
     app = create_app(ContractProvider)
-    provider = HttpProvider("https://provider.test", "k", transport=httpx.ASGITransport(app))
+    provider = HttpProvider(
+        "https://provider.test", "k", transport=httpx.ASGITransport(app), strict=True
+    )
     report = run_tests(provider, TestOptions(tests=("contract.discovery_within_static",)))
     assert [(r["result"], r.get("reason")) for r in report["tests"]] == [
         ("not_run", NO_STATIC_DISCOVERY)
@@ -2271,3 +2273,95 @@ def test_a_1_1_provider_without_cost_fails_the_run(
     report = run_tests(Stated(), TestOptions(tests=COMMAND_TESTS))
     assert f"operation cost {status}" in report.lines
     assert report.all_passed is passes
+
+
+def _images_discovery(spec_version: str, *, images: bool) -> Discovery:
+    """The example discovery at `spec_version`; with `images` its class offers prepared images
+    from an OCI source (contract section 19)."""
+    discovery = example(Discovery)
+    if not images:
+        return dataclasses.replace(discovery, spec_version=spec_version)
+    classes = tuple(
+        dataclasses.replace(
+            item,
+            operations=(*item.operations, *tester_module.IMAGE_OPERATIONS),
+            gates={**(item.gates or {}), "custom_images": [{"source": "oci", "prepared": True}]},
+        )
+        for item in discovery.classes
+    )
+    limits = dataclasses.replace(discovery.limits, image_context_bytes=512 * 1024 * 1024)
+    return dataclasses.replace(discovery, spec_version=spec_version, classes=classes, limits=limits)
+
+
+@pytest.mark.rule("provider-api/images-required")
+@pytest.mark.parametrize(
+    ("spec_version", "required"), [("1.0", False), ("1.1", False), ("1.2", True), ("1.12", True)]
+)
+def test_a_provider_that_states_1_2_or_later_must_offer_prepared_images(
+    spec_version: str, required: bool
+) -> None:
+    discovery = _images_discovery(spec_version, images=False)
+    assert tester_module.images_required(discovery) is required
+    assert bool(tester_module.images_missing(discovery)) is required
+    assert tester_module.images_missing(_images_discovery(spec_version, images=True)) == ()
+
+
+@pytest.mark.rule("provider-api/images-required")
+def test_what_a_1_2_class_lacks_is_named_one_class_at_a_time() -> None:
+    discovery = _images_discovery("1.2", images=False)
+    assert tester_module.images_missing(discovery) == (
+        "default: image.prepare, image.get, image.list, image.delete, "
+        "custom_images {source: oci, prepared: true}, limits.image_context_bytes",
+    )
+    # A class that prepares only from a Dockerfile does not prepare BoxRouter's kind of image.
+    dockerfile = _images_discovery("1.2", images=True)
+    dockerfile = dataclasses.replace(
+        dockerfile,
+        classes=tuple(
+            dataclasses.replace(
+                item,
+                gates={
+                    **(item.gates or {}),
+                    "custom_images": [{"source": "dockerfile", "prepared": True}],
+                },
+            )
+            for item in dockerfile.classes
+        ),
+    )
+    assert tester_module.images_missing(dockerfile) == (
+        "default: custom_images {source: oci, prepared: true}",
+    )
+
+
+@pytest.mark.rule("provider-api/images-required")
+@pytest.mark.parametrize(
+    ("spec_version", "line", "passes"),
+    [("1.1", None, True), ("1.2", "operation images differs", False)],
+)
+def test_a_1_2_provider_without_prepared_images_fails_the_run(
+    spec_version: str, line: str | None, passes: bool
+) -> None:
+    class Stated(LocalProvider, manifest=False):
+        async def discovery(self) -> Discovery:
+            return _images_discovery(spec_version, images=False)
+
+    report = run_tests(Stated(), TestOptions(tests=COMMAND_TESTS))
+    shown = [
+        entry for entry in report.lines if entry.startswith(("operation images", "images missing"))
+    ]
+    if line is None:
+        assert shown == []
+    else:
+        assert line in shown
+        assert any(entry.startswith("images missing default: image.prepare") for entry in shown)
+    assert report.all_passed is passes
+
+
+@pytest.mark.rule("provider-api/images-required")
+def test_the_images_verdict_of_a_1_2_provider_is_its_floor_rows() -> None:
+    discovery = _images_discovery("1.2", images=True)
+    row = {"id": "images.v1.prepare_oci", "result": "passed", "steps": []}
+    assert tester_module.images_status(discovery, [row]) == "passed"
+    assert tester_module.images_status(discovery, [{**row, "result": "differs"}]) == "differs"
+    assert tester_module.images_status(discovery, []) == "not_run"
+    assert tester_module.images_status(_images_discovery("1.1", images=False), [row]) is None

@@ -30,6 +30,7 @@ from sandbox_provider_spec.v1 import (
     FileLink,
     FileLinkRequest,
     FileStream,
+    MatchResult,
     OutputPage,
     PathInfo,
     PreviewAccess,
@@ -113,13 +114,17 @@ class Recorder(Provider, manifest=False):
         self._note("list", labels, cursor, limit)
         return example(SandboxPage)
 
-    async def destroy(self, sandbox_id: str) -> DestroyResult:
+    async def destroy(self, sandbox_id: str) -> DestroyResult:  # type: ignore[override]  # pylint: disable=arguments-differ
         self._note("destroy", sandbox_id)
         return example(DestroyResult)
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
         self._note("run", sandbox_id, request)
         return example(RunResult)
+
+    async def match(self, request: CreateRequest) -> MatchResult:
+        self._note("match", request)
+        return example(MatchResult)
 
     async def files_read(self, sandbox_id: str, path: str) -> FileStream:
         self._note("files_read", sandbox_id, path)
@@ -366,6 +371,7 @@ def request_json(name: str) -> dict[str, Any]:
 ROUTES: list[tuple[str, str, str, Any, str]] = [
     # (operation, method, path, body or query marker, Provider method that must be called)
     ("discovery", "GET", "/v1/discovery", None, "discovery"),
+    ("match", "POST", "/v1/match", request_json("CreateRequest"), "match"),
     ("create", "POST", "/v1/sandboxes", request_json("CreateRequest"), "create"),
     ("list", "GET", "/v1/sandboxes", None, "list"),
     ("get", "GET", "/v1/sandboxes/sbx-1", None, "get"),
@@ -488,7 +494,7 @@ async def drive(app: Any, method: str, path: str, body: Any) -> Reply:
 
 
 def test_the_route_table_covers_all_operations() -> None:
-    assert len({operation for operation, *_ in ROUTES}) == 34
+    assert len({operation for operation, *_ in ROUTES}) == 35
 
 
 @pytest.mark.parametrize(("operation", "method", "path", "body", "called"), ROUTES)
@@ -784,8 +790,8 @@ def test_a_directory_operation_that_the_provider_lacks_is_unsupported() -> None:
         async def list(
             self, *, labels: Any = None, cursor: Any = None, limit: int = 100
         ) -> Any: ...
-        async def destroy(self, sandbox_id: str) -> Any: ...
-        async def run(self, sandbox_id: str, request: Any) -> Any: ...
+        async def destroy(self, sandbox_id: str) -> Any: ...  # type: ignore[override]  # pylint: disable=arguments-differ
+        async def run(self, sandbox_id: str, request: Any) -> Any: ...  # type: ignore[override]  # an older provider: no idempotency_key
         async def files_read(self, sandbox_id: str, path: str) -> Any: ...
         async def files_write(
             self,

@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
+import inspect
 import sys
 from abc import ABC, abstractmethod
-from collections.abc import AsyncIterable, Mapping, Sequence
+from collections.abc import AsyncIterable, Callable, Mapping, Sequence
 from datetime import datetime
 from importlib.metadata import entry_points
 from importlib.resources import as_file, files
@@ -35,6 +36,7 @@ from sandbox_provider_spec.v1.types import (
     ImageDeleteResult,
     ImagePage,
     ImageRequest,
+    MatchResult,
     OutputPage,
     PathInfo,
     PreparedImage,
@@ -93,6 +95,107 @@ def read_manifest(package: str) -> dict[str, Any]:
     return manifest
 
 
+#: The router-only `create` fields besides `preferences` (Provider API section 27): a routed
+#: class takes them, a class that is not routed refuses them.
+ROUTER_CREATE_FIELDS: tuple[str, ...] = (
+    "prepaid_hold",
+    "registry_credentials",
+    "build_context_id",
+    "env_from_secrets",
+    "router_volume",
+)
+
+
+def _router_create_fields(request: CreateRequest) -> str | None:
+    """The name of the router-only field `request` carries, or None when it carries none
+    (rules `provider-api/router-fields-refused` and `provider-api/router-create-fields-refused`)."""
+    if request.preferences is not None:
+        return "preferences"
+    for name in ROUTER_CREATE_FIELDS:
+        if getattr(request, name):
+            return name
+    return None
+
+
+def _router_fields_refused(cls: type[Provider]) -> None:
+    """Give `cls.create` the router-fields refusal (rules `provider-api/router-fields-refused`
+    and `provider-api/router-create-fields-refused`): a `create` that carries `preferences`,
+    `prepaid_hold`, `registry_credentials`, `build_context_id`, `env_from_secrets` or
+    `router_volume`, on a class that is not routed, answers `unsupported` before the adapter's
+    own `create` runs, so every path that calls the adapter — the reference server, the
+    in-process tester — sees the one refusal."""
+    create = cls.create
+    if getattr(create, "_refuses_router_fields", False):
+        return
+
+    async def checked(self: Provider, request: CreateRequest, *, idempotency_key: str) -> Sandbox:
+        name = _router_create_fields(request)
+        if name is not None and not await _routed(self, request.sandbox_class):
+            provider = getattr(type(self), "provider_id", type(self).__name__)
+            raise SpsError(
+                "unsupported",
+                f"{provider} does not take {name} on a class that is not routed",
+            )
+        return await create(self, request, idempotency_key=idempotency_key)
+
+    checked._refuses_router_fields = True  # type: ignore[attr-defined]  # pylint: disable=protected-access
+    cls.create = checked  # type: ignore[method-assign]
+
+
+async def _routed(provider: Provider, class_id: str | None) -> bool:
+    """Whether the class `class_id` is a routed one (Provider API section 27). A `class_id`
+    of None means the class a `create` that names none lands on: `default`, else the first."""
+    classes = (await provider.discovery()).classes
+    if class_id is None:
+        class_id = (
+            "default"
+            if any(item.id == "default" for item in classes)
+            else (classes[0].id if classes else None)
+        )
+    return any(item.id == class_id and item.routed for item in classes)
+
+
+async def has_routed(provider: Provider) -> bool:
+    """Whether the provider's discovery lists any routed class (`routed: true`, section 27)."""
+    return any(item.routed for item in (await provider.discovery()).classes)
+
+
+def _takes(method: Callable[..., Any], name: str) -> bool:
+    """True when `method`'s signature can express a `name` argument."""
+    try:
+        params = inspect.signature(method).parameters.values()
+    except (TypeError, ValueError):
+        return True
+    return any(p.name == name or p.kind == p.VAR_KEYWORD for p in params)
+
+
+def _discard_unsaved_refused(cls: type[Provider]) -> None:
+    """Give `cls.destroy` the `discard_unsaved` refusal (rule
+    `provider-api/router-create-fields-refused`): a `destroy` with `discard_unsaved` true on a
+    provider with no routed class answers `unsupported` before the adapter's own `destroy` runs.
+    When the provider has a routed class, the flag reaches the adapter only where its own
+    `destroy` takes it."""
+    destroy = cls.destroy
+    if getattr(destroy, "_refuses_discard_unsaved", False):
+        return
+
+    async def checked(
+        self: Provider, sandbox_id: str, *, discard_unsaved: bool = False
+    ) -> DestroyResult:
+        if discard_unsaved and not await has_routed(self):
+            provider = getattr(type(self), "provider_id", type(self).__name__)
+            raise SpsError(
+                "unsupported",
+                f"{provider} has no routed class, so it does not take discard_unsaved",
+            )
+        if _takes(destroy, "discard_unsaved"):
+            return await destroy(self, sandbox_id, discard_unsaved=discard_unsaved)
+        return await destroy(self, sandbox_id)
+
+    checked._refuses_discard_unsaved = True  # type: ignore[attr-defined]  # pylint: disable=protected-access
+    cls.destroy = checked  # type: ignore[method-assign]
+
+
 class Provider(ABC):  # pylint: disable=too-many-public-methods
     """A sandbox provider, as the 1.0 standard sees it.
 
@@ -119,6 +222,8 @@ class Provider(ABC):  # pylint: disable=too-many-public-methods
 
     def __init_subclass__(cls, *, manifest: bool = True, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
+        _router_fields_refused(cls)
+        _discard_unsaved_refused(cls)
         if not manifest:
             return
         data = read_manifest(_package_of(cls))
@@ -225,10 +330,27 @@ class Provider(ABC):  # pylint: disable=too-many-public-methods
     ) -> SandboxPage: ...
 
     @abstractmethod
-    async def destroy(self, sandbox_id: str) -> DestroyResult: ...
+    async def destroy(self, sandbox_id: str, *, discard_unsaved: bool = False) -> DestroyResult:
+        """End the sandbox; returns once accepted.
+
+        `discard_unsaved` (rule `provider-api/router-create-fields-refused`): destroy without
+        first saving the sandbox's `write` router volume. A provider with no routed class
+        refuses it — the `Provider` base answers `unsupported` before this runs. A router's own
+        `destroy` takes it as an optional keyword; a provider written before the argument may
+        keep the shorter signature `(sandbox_id)`: the flag reaches it only when it takes it.
+        """
 
     @abstractmethod
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult: ...
+    async def run(
+        self,
+        sandbox_id: str,
+        request: RunRequest,
+        *,
+        idempotency_key: str | None = None,
+    ) -> RunResult:
+        """`idempotency_key` is honoured on a routed class (section 27) and may be ignored on
+        another. A provider written before it may keep the shorter signature
+        `(sandbox_id, request)`: the server passes it only when a caller sets it."""
 
     @abstractmethod
     async def files_read(self, sandbox_id: str, path: str) -> FileStream: ...
@@ -450,6 +572,13 @@ class Provider(ABC):  # pylint: disable=too-many-public-methods
         `network_lockdown` variant does not allow (`switches_to`, `changeable`) are refused with
         `unsupported`."""
         raise self._unsupported("network.update")
+
+    async def match(self, request: CreateRequest) -> MatchResult:
+        """What `create` with the same body would use, in the order it would try the routes, and
+        why the other routes were ruled out (section 27). It creates, reserves and records
+        nothing. A request that no route meets is a `MatchResult` with empty `routes`. A provider
+        that is not a router answers `unsupported`."""
+        raise self._unsupported("match")
 
     async def aclose(self) -> None:
         """Release HTTP clients; the host calls it once when it is done with the adapter."""

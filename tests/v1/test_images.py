@@ -368,7 +368,7 @@ class ImageProvider(LocalProvider, manifest=False):
         self.box_files[box.id] = files
         return box
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
         files = self.box_files.get(sandbox_id)
         if (
             files

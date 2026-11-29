@@ -41,6 +41,7 @@ from sandbox_provider_spec.v1.types import (
     ImageDeleteResult,
     ImagePage,
     ImageRequest,
+    MatchResult,
     OutputPage,
     PathInfo,
     PreparedImage,
@@ -198,8 +199,11 @@ _TERMINAL_CLOSE_SECONDS = 5.0
 class _WebSocketTerminal(Terminal):
     """A `Terminal` on one WebSocket: each message of provider-api.md section 16 is one call."""
 
-    def __init__(self, socket: websockets.asyncio.client.ClientConnection) -> None:
+    def __init__(
+        self, socket: websockets.asyncio.client.ClientConnection, *, strict: bool = False
+    ) -> None:
         self._socket = socket
+        self._strict = strict
         self.exit_code: int | None = None
 
     async def write(self, data: bytes) -> None:
@@ -225,6 +229,9 @@ class _WebSocketTerminal(Terminal):
                 kind, error = self._control(message)
                 if kind == "exit":
                     return
+                if kind == "unknown" and not self._strict:
+                    # A message type of a later minor (provider-api/unknown-words-left-out).
+                    continue
                 assert error is not None
                 raise error
         except websockets.exceptions.ConnectionClosedOK:
@@ -235,7 +242,13 @@ class _WebSocketTerminal(Terminal):
             ) from None
 
     def _control(self, text: str) -> tuple[str, SpsError | None]:
-        """What a control message says: the program exited (`exit_code` is set), or an error."""
+        """What a control message says: the program exited (`exit_code` is set), an error, or
+        `unknown` for a well-formed message of a type that this version does not define."""
+        unknown = SpsError(
+            "provider_error",
+            "The terminal sent a message that is not in the 1.0 schema",
+            outcome="unknown",
+        )
         try:
             document = json.loads(text)
             kind = document["type"]
@@ -247,13 +260,11 @@ class _WebSocketTerminal(Terminal):
                 return "exit", None
             if kind == "error":
                 return "error", error_from_json({"error": document["error"]})
+            if isinstance(kind, str) and kind:
+                return "unknown", unknown
         except (ValueError, KeyError, TypeError):
             pass
-        return "error", SpsError(
-            "provider_error",
-            "The terminal sent a message that is not in the 1.0 schema",
-            outcome="unknown",
-        )
+        return "error", unknown
 
     async def close(self) -> None:
         try:
@@ -298,13 +309,18 @@ def _refusal(status: int, body: bytes | bytearray | None) -> SpsError:
     )
 
 
-class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-public-methods
+# `static_discovery` is optional (it raises NotImplementedError by design), and a server
+# reached over HTTP states none, so pylint's abstract-method does not apply.
+# pylint: disable-next=too-many-public-methods,abstract-method
+class HttpProvider(Provider, manifest=False):
     """A native provider, reached at `base_url` with the account's bearer `token`.
 
     `transport` lets the caller supply its own `httpx` async transport (for example one that
     refuses private addresses). Plain `http://` is accepted only for a loopback host unless
     `allow_plain_http` is true. The token is sent only in the `Authorization` header and never
-    appears in an exception's text.
+    appears in an exception's text. A result is read as a consumer reads it: what a later minor
+    adds is left out (rule `provider-api/unknown-words-left-out`). With `strict`, as the tester
+    reads a provider, a field or word that this version does not define refuses the result.
     """
 
     def __init__(  # pylint: disable=super-init-not-called
@@ -314,6 +330,7 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-public
         *,
         transport: httpx.AsyncBaseTransport | None = None,
         allow_plain_http: bool = False,
+        strict: bool = False,
     ) -> None:
         parts = urlsplit(base_url)
         if parts.scheme not in ("http", "https") or not parts.hostname:
@@ -333,6 +350,7 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-public
             raise SpsError("unauthenticated", "The token is empty or not a valid bearer token")
         self._token = token
         self._plain_http_ok = allow_plain_http
+        self._strict = strict
         self.base_url = base_url.rstrip("/")
         self.credentials = MappingProxyType({})
         self._client = provider_client(
@@ -436,6 +454,11 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-public
             self._scrub(parsed.message),
             outcome=parsed.outcome,
             retry_after_seconds=retry,
+            detail_code=parsed.detail_code,
+            request_id=parsed.request_id,
+            fix=parsed.fix,
+            doc_url=parsed.doc_url,
+            operation_id=parsed.operation_id,
         )
 
     async def _json(
@@ -455,7 +478,7 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-public
 
     def _parse(self, cls: type[T], raw: bytes) -> T:
         try:
-            return from_json(cls, json.loads(raw))
+            return from_json(cls, json.loads(raw), strict=self._strict)
         except (ValueError, WireError):
             # WireError is a ValueError; its text is ours, but the document may quote anything.
             raise SpsError(
@@ -466,10 +489,12 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-public
         response = await self._send(method, path, **kwargs)
         raw = await self._read(response, _MAX_JSON_BYTES)
         try:
-            ok = json.loads(raw) == {}
+            document = json.loads(raw)
         except ValueError:
-            ok = False
-        if not ok:
+            document = None
+        # A field of a later minor is left out (provider-api/unknown-words-left-out); strictly
+        # read, the body is `{}`.
+        if not isinstance(document, dict) or (self._strict and document):
             raise SpsError(
                 "provider_error", "The response was not the empty object", outcome="unknown"
             )
@@ -518,17 +543,35 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-public
         params.append(("limit", str(limit)))
         return await self._json(SandboxPage, "GET", "/v1/sandboxes", params=params)
 
-    async def destroy(self, sandbox_id: str) -> DestroyResult:
-        return await self._json(DestroyResult, "DELETE", self._sandbox_path(sandbox_id))
+    async def destroy(self, sandbox_id: str, *, discard_unsaved: bool = False) -> DestroyResult:
+        params = [("discard_unsaved", "true")] if discard_unsaved else None
+        return await self._json(
+            DestroyResult, "DELETE", self._sandbox_path(sandbox_id), params=params
+        )
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(
+        self,
+        sandbox_id: str,
+        request: RunRequest,
+        *,
+        idempotency_key: str | None = None,
+    ) -> RunResult:
+        headers = None
+        if idempotency_key is not None:
+            if not _IDEMPOTENCY_KEY.fullmatch(idempotency_key):
+                raise SpsError("invalid_request", "idempotency_key is not a valid key")
+            headers = {"Idempotency-Key": idempotency_key}
         return await self._json(
             RunResult,
             "POST",
             self._sandbox_path(sandbox_id, "/run"),
             body=to_json(request),
+            headers=headers,
             read_seconds=request.timeout_ms / 1000 + _SLACK_SECONDS,
         )
+
+    async def match(self, request: CreateRequest) -> MatchResult:
+        return await self._json(MatchResult, "POST", "/v1/match", body=to_json(request))
 
     async def files_read(self, sandbox_id: str, path: str) -> FileStream:
         response = await self._send(
@@ -902,7 +945,7 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-public
             raise SpsError("timeout", "The terminal link did not answer in time") from None
         except (websockets.exceptions.WebSocketException, OSError):
             raise SpsError("unavailable", "Could not connect to the terminal link") from None
-        return _WebSocketTerminal(socket)
+        return _WebSocketTerminal(socket, strict=self._strict)
 
     async def terminal_open(self, sandbox_id: str, request: TerminalRequest) -> Terminal:
         return await self.terminal_connect(await self.terminal_link(sandbox_id, request))

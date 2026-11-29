@@ -49,6 +49,7 @@ OPERATION_IDS = [
     "labels_update",
     "lifetime_extend",
     "list",
+    "match",
     "network_update",
     "pause",
     "preview_link",
@@ -137,7 +138,7 @@ def refs(value: Any) -> list[str]:
 
 def test_header_and_servers() -> None:
     assert DOCUMENT["openapi"].startswith("3.1")
-    assert DOCUMENT["info"]["version"] == "1.1.0"
+    assert DOCUMENT["info"]["version"] == "1.2.0"
     assert [server["url"] for server in DOCUMENT["servers"]] == ["{base_url}"]
     assert DOCUMENT["security"] == [{"bearerAuth": []}]
     assert DOCUMENT["components"]["securitySchemes"]["bearerAuth"] == {
@@ -371,9 +372,13 @@ def test_request_schema_refuses_unknown_fields(name: str) -> None:
     assert validator(name).is_valid({**example, "no_such_field": 1}) is False
 
 
-def test_create_request_is_an_sps_request_plus_three_fields() -> None:
+def test_create_request_is_an_sps_request_plus_nine_fields() -> None:
     example = json.loads((EXAMPLES / "CreateRequest.json").read_text(encoding="utf-8"))
-    sps = {k: v for k, v in example.items() if k not in {"sandbox_class", "env", "labels"}}
+    sps = {
+        k: v
+        for k, v in example.items()
+        if k not in {"sandbox_class", "env", "labels", "preferences"}
+    }
     assert schema_errors(sps, "request-schema.json") == []
     assert set(SCHEMAS["CreateRequest"]["properties"]) == {
         "sandbox_class",
@@ -386,6 +391,12 @@ def test_create_request_is_an_sps_request_plus_three_fields() -> None:
         "labels",
         "snapshot",
         "secrets",
+        "preferences",
+        "prepaid_hold",
+        "registry_credentials",
+        "build_context_id",
+        "env_from_secrets",
+        "router_volume",
     }
 
 
@@ -450,3 +461,31 @@ def test_the_discovery_schema_refuses_a_1_1_discovery_without_a_cost_limit() -> 
     assert check.is_valid(document)
     assert not check.is_valid({**without, "spec_version": "1.1"})
     assert check.is_valid({**without, "spec_version": "1.0"})
+
+
+@pytest.mark.rule("provider-api/images-required")
+def test_the_discovery_schema_refuses_a_1_2_linux_class_without_the_image_operations() -> None:
+    document = json.loads((EXAMPLES / "Discovery.json").read_text(encoding="utf-8"))
+    check = validator("Discovery")
+    stated = {**document, "spec_version": "1.2"}
+    assert check.is_valid(document) and check.is_valid({**document, "spec_version": "1.1"})
+    assert not check.is_valid(stated)
+    item = dict(document["classes"][0])
+    item["operations"] = [
+        *item["operations"],
+        "image.prepare",
+        "image.get",
+        "image.list",
+        "image.delete",
+    ]
+    with_images = {**stated, "classes": [item]}
+    # The four operations alone are not enough: the class also states the context limit.
+    assert not check.is_valid(with_images)
+    limits = {**document["limits"], "image_context_bytes": 536870912}
+    assert check.is_valid({**with_images, "limits": limits})
+    # Three of the four are not the section either.
+    item_three = {**item, "operations": [op for op in item["operations"] if op != "image.delete"]}
+    assert not check.is_valid({**with_images, "classes": [item_three], "limits": limits})
+    # A class of another operating system is read by no 1.x consumer, so the rule leaves it out.
+    other = {"id": "mac", "os": "macos"}
+    assert check.is_valid({**with_images, "classes": [item, other], "limits": limits})

@@ -69,10 +69,10 @@ def verify(wheel: Path, manifest: dict[str, Any], tag: str) -> None:
             r"dependency-[a-z0-9]+(?:-[a-z0-9]+)*-(\d+\.\d+\.\d+)-(\d{8})",
             tag,
         )
-        require(
-            match is not None,
-            "release tag must be vVERSION or dependency-<purpose>-VERSION-YYYYMMDD",
-        )
+        if match is None:
+            raise ValueError(
+                "release tag must be vVERSION or dependency-<purpose>-VERSION-YYYYMMDD"
+            )
         try:
             datetime.strptime(match.group(2), "%Y%m%d")
         except ValueError as error:

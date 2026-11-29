@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 from jsonschema.exceptions import SchemaError
 
-TOOL = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/check_docs.py"))
+TOOL = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/check_docs.py"))
 
 
 def test_links_follow_github_headings_references_and_explicit_anchors(tmp_path: Path) -> None:
@@ -60,7 +60,8 @@ def _transcripts(tmp_path: Path) -> Path:
         encoding="utf-8",
     )
     executable.chmod(0o755)
-    (tmp_path / "README.md").write_text(
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "overview.md").write_text(
         "<!-- sps:example exit=0 stream=stdout -->\n\n```console\n"
         "$ printf 'requirements: {}\\n' > request.yaml\n```\n\n"
         "<!-- sps:example exit=0 stream=stdout -->\n\n```console\n"
@@ -102,18 +103,19 @@ def test_transcript_drift_in_output_status_or_stream_fails(
     tmp_path: Path, before: str, after: str
 ) -> None:
     executable = _transcripts(tmp_path)
-    readme = tmp_path / "README.md"
-    readme.write_text(readme.read_text().replace(before, after), encoding="utf-8")
+    page = tmp_path / "docs" / "overview.md"
+    page.write_text(page.read_text().replace(before, after), encoding="utf-8")
     errors = TOOL["check_examples"](tmp_path, str(executable))
     assert len(errors) == 1
-    assert errors[0].startswith("README.md: sandbox-provider-spec ")
+    assert errors[0].startswith("docs/overview.md: sandbox-provider-spec ")
     assert "expected" in errors[0] and "received" in errors[0]
 
 
 def test_transcripts_require_check_and_match_examples(tmp_path: Path) -> None:
-    (tmp_path / "README.md").write_text("# No examples\n", encoding="utf-8")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "overview.md").write_text("# No examples\n", encoding="utf-8")
     assert TOOL["check_examples"](tmp_path, "sandbox-provider-spec") == [
-        "README.md: mark at least one check and one match transcript"
+        "docs/overview.md: mark at least one check and one match transcript"
     ]
 
 
@@ -133,3 +135,30 @@ def test_formats_validate_schemas_and_exact_catalog_generation(tmp_path: Path) -
     schema.write_text('{"type": 7}', encoding="utf-8")
     with pytest.raises(SchemaError):
         TOOL["check_formats"](tmp_path)
+
+
+def test_versions_in_headings_and_leads_fail_but_literals_and_sections_pass(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "README.md").write_text(
+        "# Sandbox Provider Spec\n\n"
+        "Implement SPS once. It is an OpenAPI 3.1 document under Apache-2.0.\n\n"
+        "**Status:** `spec_version` `1.1` is the newest.\n\n"
+        "## Versioning\n\nA provider that states 1.1 implements `cost`.\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "CHANGELOG.md").write_text(
+        "# Changelog\n\n## 0.5.205\n\nFixed.\n", encoding="utf-8"
+    )
+    assert TOOL["check_versions"](tmp_path) == []
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text(
+        "# Implement Provider API 1.1\n\nIntro.\n\n## Steps\n\nBody.\n", encoding="utf-8"
+    )
+    (tmp_path / "docs" / "lead.md").write_text(
+        "# Guide\n\nThe [Provider API\n1.x](x.md) promise.\n\n## Body\n", encoding="utf-8"
+    )
+    assert TOOL["check_versions"](tmp_path) == [
+        "docs/guide.md:1: version number '1.1' in a heading; say SPS without a version",
+        "docs/lead.md:3: version number '1.x' in a lead; say SPS without a version",
+    ]

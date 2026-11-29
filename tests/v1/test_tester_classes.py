@@ -47,7 +47,7 @@ class ClassedProvider(LocalProvider, manifest=False):
 
     def __init__(self) -> None:
         super().__init__()
-        self.created_in: list[str] = []
+        self.created_in: list[str | None] = []
 
     async def discovery(self) -> Discovery:
         return self.discovery_document

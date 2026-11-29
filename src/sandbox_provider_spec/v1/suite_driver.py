@@ -46,7 +46,7 @@ from sandbox_provider_spec.driver import (
 )
 from sandbox_provider_spec.v1 import idempotency, suite_driver_cleanup
 from sandbox_provider_spec.v1.errors import SpsError
-from sandbox_provider_spec.v1.provider import Provider
+from sandbox_provider_spec.v1.provider import ROUTER_CREATE_FIELDS, Provider
 from sandbox_provider_spec.v1.suite_driver_account import AccountSteps
 from sandbox_provider_spec.v1.suite_driver_images import ImageSteps, image_reference
 from sandbox_provider_spec.v1.suite_driver_processes import ProcessHandle, ProcessSteps
@@ -54,7 +54,10 @@ from sandbox_provider_spec.v1.two_instances import provider_class
 from sandbox_provider_spec.v1.types import (
     CreateRequest,
     FileLinkRequest,
+    Preferences,
     ProcessStartRequest,
+    RegistryCredentials,
+    RouterVolume,
     RunRequest,
     Sandbox,
     Secret,
@@ -113,8 +116,78 @@ CREATE_INPUTS = frozenset(
         "labels",
         "idempotency_key",
         "secret",
+        "preferences",
     }
+    | set(ROUTER_CREATE_FIELDS)
 )
+
+
+def _request_preferences(value: object) -> Preferences | None:
+    """The `preferences` create input as a `Preferences`, or None when the input is absent."""
+    if value is None:
+        return None
+    if not isinstance(value, Mapping):
+        raise ValueError("preferences must be a mapping")
+    return Preferences(
+        order=cast("tuple[str, ...]", value.get("order", ())),
+        only=cast("tuple[str, ...]", value.get("only", ())),
+        ignore=cast("tuple[str, ...]", value.get("ignore", ())),
+        sort=cast(Any, value.get("sort")),
+        allow_fallbacks=cast(bool, value.get("allow_fallbacks", True)),
+        data_collection=cast(Any, value.get("data_collection")),
+        zdr=cast("bool | None", value.get("zdr")),
+        route=cast("str | None", value.get("route")),
+        account=cast("str | None", value.get("account")),
+        supply=cast(Any, value.get("supply")),
+        router_content_retention=cast(Any, value.get("router_content_retention")),
+    )
+
+
+def _registry_credentials(value: object) -> RegistryCredentials | None:
+    """The `registry_credentials` create input as a `RegistryCredentials`, or None."""
+    if value is None:
+        return None
+    if not isinstance(value, Mapping):
+        raise ValueError("registry_credentials must be a mapping")
+    username, password = value.get("username"), value.get("password")
+    if not isinstance(username, str) or not isinstance(password, str):
+        raise ValueError("registry_credentials needs username and password text")
+    return RegistryCredentials(username=username, password=password)
+
+
+def _router_volume(value: object) -> RouterVolume | None:
+    """The `router_volume` create input as a `RouterVolume`, or None."""
+    if value is None:
+        return None
+    if not isinstance(value, Mapping) or not isinstance(value.get("id"), str):
+        raise ValueError("router_volume must be a mapping with an id")
+    checkpoint = value.get("checkpoint")
+    if checkpoint is not None and not isinstance(checkpoint, int):
+        raise ValueError("router_volume.checkpoint must be an integer")
+    return RouterVolume(
+        id=cast(str, value["id"]),
+        path=cast(str, value.get("path", "/workspace")),
+        checkpoint=checkpoint,
+        access=cast(Any, value.get("access", "write")),
+    )
+
+
+def _env_from_secrets(value: object) -> Mapping[str, Mapping[str, str]]:
+    """The `env_from_secrets` create input: each variable names the saved secret to read."""
+    if value is None:
+        return {}
+    if not isinstance(value, Mapping):
+        raise ValueError("env_from_secrets must be a mapping")
+    out: dict[str, Mapping[str, str]] = {}
+    for name, entry in value.items():
+        if not isinstance(name, str) or not isinstance(entry, Mapping):
+            raise ValueError("env_from_secrets maps a variable to a secret entry")
+        secret_name = entry.get("secret_name")
+        if not isinstance(secret_name, str):
+            raise ValueError("env_from_secrets entries need secret_name text")
+        out[name] = {"secret_name": secret_name}
+    return out
+
 
 SECRET_PLACEHOLDER_ENV = "SPS_SECRET_PLACEHOLDER"
 """The environment variable through which the tests read a sandbox's secret placeholder."""
@@ -285,9 +358,9 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
             return asyncio.run_coroutine_threadsafe(guarded(), self._loop).result()
         except SpsError as error:
             if error.code == "unsupported":
-                raise Unsupported(
-                    "the provider reports that it does not support the operation"
-                ) from None
+                refused = Unsupported("the provider reports that it does not support the operation")
+                refused.details = error.details
+                raise refused from None
             raise ProviderFailure(
                 error.code, retry_after_seconds=error.retry_after_seconds, outcome=error.outcome
             ) from None
@@ -377,6 +450,12 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps):  # pylint:
             labels={**strings(inputs, "labels"), RUN_LABEL: self.run_id},
             lifetime_seconds=cast("int | None", inputs.get("lifetime_seconds", 300)),
             snapshot=None if snapshot is None else snapshot.id,
+            preferences=_request_preferences(inputs.get("preferences")),
+            prepaid_hold=cast(Any, inputs.get("prepaid_hold")),
+            registry_credentials=_registry_credentials(inputs.get("registry_credentials")),
+            build_context_id=cast("str | None", inputs.get("build_context_id")),
+            env_from_secrets=_env_from_secrets(inputs.get("env_from_secrets")),
+            router_volume=_router_volume(inputs.get("router_volume")),
         )
         key = self._key(inputs)
         with self._sending(key):

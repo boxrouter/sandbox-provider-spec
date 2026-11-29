@@ -3,6 +3,122 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.9 — 2026-11-29
+
+- A reader leaves out a later minor's resource fact together with its `resources.needs` and `resources.unmet_limits` entries (rule `provider-api/unknown-words-left-out`), so a condition on a new fact no longer makes the whole class unusable to the matcher. A fact that this version defines keeps its entries when an unknown value leaves it out, and a condition on a fact that the class does not state is still kept.
+
+## 0.7.8 — 2026-11-29
+
+- The READMEs say that the TypeScript client is not on npm yet, and how to build it from a release tag. A release of the client can be packed only when its README gives the npm install command.
+
+## 0.7.7 — 2026-11-29
+
+- The router profile gains its second batch of fields and rules. A `create` on a routed class
+takes `prepaid_hold`, `registry_credentials` (paired with a `private_oci` image),
+`build_context_id`, `env_from_secrets` and `router_volume`, and its `preferences` take
+`route`, `account`, `supply` and `router_content_retention` pins; a class that is not routed
+refuses every one of them, and a provider with no routed class refuses `discard_unsaved` on
+`destroy`. A `match` route reports the detail a pin names (`route`, `account`, `supply`,
+size, lifetimes, rank reason and hourly price), an excluded route reports the checks that
+ruled it out, and an empty answer names the `nearest` changes that would admit routes; a
+refused `create` may carry the same lists in the error's `details`. Every way to select a
+route stays behind the class the request names, so `sandbox_class` remains the only way to
+name another system. Seventeen shared conformance tests check the batch: the refusals, the
+pins and filters, the pairing and unknown-name codes, the no-op `discard_unsaved`, the
+`match` detail, the verified `nearest` changes, the `details` shapes and Linux behind every
+route selector.
+- The router profile is now testable. A discovery class may state `routed: true`: on such a class,
+`create` takes an optional `preferences` object (route ordering, `only`/`ignore`, ranking and
+data-retention asks), a `match` operation lists the routes a `create` would try without creating
+anything, every mutation honours an optional `Idempotency-Key` header, and a section's operation
+serves only on a sandbox whose `create` named the section. Errors may carry `detail_code`,
+`request_id`, `operation_id`, `fix` and `doc_url`. Nine shared conformance tests check the profile:
+the refusal of `preferences` on a class that is not routed, the `only`-names-nothing refusal, a
+create that names every claimed section, the unnamed-section refusal, both `match` shapes, the
+idempotent `run`, and Linux on a `default` routed class. `provider-api/routed-cost` and
+`provider-api/routed-cost-final` get waivers in `untested.yaml`: what a router charges and when it
+closes a cost are figures of the router's own records that no run can set.
+
+## 0.7.6 — 2026-11-29
+
+- The tester defines `IMAGE_OPERATIONS` once (it was assigned twice), and the template README states no version in its lead: either stopped the standalone check of the SPS sync.
+
+## 0.7.5 — 2026-11-29
+
+- Tooling: the development dependency pylint moves from 4.0.8 to 4.1.4 (current stable), which fixes GHSA-22qq-2fwx-7p67 (arbitrary code execution through the pickled stats cache in `PYLINT_HOME`, fixed in 4.0.9). `HttpProvider` states why pylint's new abstract-method finding does not apply: `static_discovery` is optional.
+
+## 0.7.4 — 2026-11-29
+
+- Spec: every object of a discovery (`Discovery`, `ProviderInfo`, `Limits`, `SandboxClass`, `Image`, `Size` and a price's `allowance`) now refuses a field that the contract does not define unless the field has the provider's `x-<provider_id>-` prefix. A strict reader, such as the tester, therefore fails a misspelled class field such as `lifetime_enforcd_by` that a reader would otherwise read as its default, and a consumer still leaves out such a field of a later minor (rule `provider-api/unknown-words-left-out`). New `as_this_version(value)` reads a typed value, made in the consumer's process by a package that may be built against a later minor, as `from_json` reads a document.
+
+## 0.7.3 — 2026-11-29
+
+- The adapter template states `spec_version` `1.2` and offers prepared images on its Linux class: `image.prepare`, `image.get`, `image.list` and `image.delete` from a public OCI image at a digest, with the caller's environment, directory and user applied, `custom_images` `{source: oci, prepared: true}` and `limits.image_context_bytes`. A `create` that names `{"provider_artifact": "<id>"}` starts from a ready image. Example Cloud gains `POST /images`, which builds an image from a registry image, and its exec, jobs and terminals use the machine's own working directory when a call names none.
+
+## 0.7.2 — 2026-11-29
+
+- Sandbox isolation from neighbours. A new baseline rule, `baseline/loopback-private`, says that a
+server listening only on a loopback address in a sandbox never accepts a connection from another
+sandbox, except through a section the request named (such as a preview with `loopback: true`). A new
+resource fact, `inbound_from_sandboxes`, says which other sandboxes can reach a server listening on
+any other address: `none`, `same_account` or `any_account` (which includes a sandbox reachable from
+the internet). A request lists the values it accepts, a fact left out is unknown and fits no such
+request, and a declaration states it from a dated documentation quote (rule
+`facts/inbound-from-sandboxes`). Two conformance tests check them with a new step,
+`fixture.sandbox_reach`: `baseline.loopback_private`, and `facts.inbound_from_sandboxes`, which runs
+only on a class that states `none`. Each creates two sandboxes in one account, listens in one on the
+loopback, wildcard and interface addresses it finds, and tries every listener from the other at every
+address it can discover in either sandbox; an answer proves a path, and no answer proves nothing, so
+`none` also needs the documentation quote. A reader of an earlier version leaves the fact out
+(`provider-api/unknown-words-left-out`).
+
+## 0.7.1 — 2026-11-29
+
+- `make check-static` runs every check of `make check` except the full test suite and the build: ruff, mypy, pyright, pylint, the catalog, the OpenAPI bundle, the declarations, the rule accounting, the provider assets and the docs.
+
+## 0.7.0 — 2026-11-29
+
+- Provider API 1.2: prepared images become part of the baseline of every Linux class. A provider whose
+discovery states `spec_version` 1.2 or later lists `image.prepare`, `image.get`, `image.list` and
+`image.delete` on every Linux class, claims a `custom_images` variant with `source: oci` and
+`prepared: true`, states `limits.image_context_bytes`, prepares from an OCI source (an image at a
+digest in a public registry, or the OCI image layout), and starts a sandbox from the prepared image
+(rule `provider-api/images-required`). `image.cost` is required only of a provider that charges for
+images. 1.0 and 1.1 providers are unaffected, and a class of another operating system is left out.
+The Discovery schema refuses a 1.2 document whose Linux class lacks the four operations or the
+context limit; the tester prints `operation images` for a 1.2 provider, `differs` (and `images
+missing <class>: <what>`) when a Linux class lacks them, and fails the run. The guide moves Prepared
+Images out of the optional sections.
+
+## 0.6.10 — 2026-11-29
+
+- The reading of a later minor's result (rule `provider-api/unknown-words-left-out`) moved from `v1/wire.py` to its own module, `v1/reading.py`, and passes the package's own type and lint checks; `from_json` behaves as before.
+
+## 0.6.9 — 2026-11-29
+
+- The TypeScript client is prepared for npm as `@boxrouter/sandbox-provider-spec-client` (alpha), with a workflow that publishes the client of a release tag. Every word list in its generated types is now open (`(string & {})`), so a word of a later minor reaches a `switch` that handles it, and `discovery()` leaves out a class for an operating system other than Linux.
+
+## 0.6.8 — 2026-11-29
+
+- Repository front page: `openapi.yaml` and `openapi.json` at the root hold the whole provider API
+in one OpenAPI 3.1 file with no outside references, so any OpenAPI generator can read it. They are
+generated from `spec/provider-api-1.0.openapi.yaml` by `make write`, `make check` fails when they
+are out of date, and the TypeScript client's types are generated from `openapi.yaml`. The README is
+now a short front page (get the specification, make a call, implement it, report a problem, and the
+compatibility promise); the longer explanation of the vocabulary and matching moved to
+`docs/overview.md`. Request examples moved to `docs/examples/requests/`, the Code of Conduct to
+`docs/`, the documentation scripts from `tools/` to `scripts/`, and the Markdown lint settings into
+`pyproject.toml`. A new documentation check fails on a version number in a heading or in the lead of
+a page; headings and leads say SPS. No rule, schema or declaration changed.
+
+## 0.6.7 — 2026-11-29
+
+- Docs: the implementation guide tells providers that words of a later minor are safe to state, because a client of an older minor leaves out each one it does not define (rule `provider-api/unknown-words-left-out`).
+
+## 0.6.6 — 2026-11-29
+
+- Spec: new rule `provider-api/unknown-words-left-out` says how a consumer reads a result from a provider of a later 1.x minor. It leaves out a field that its version does not define, and the narrowest unit that holds a word its version does not define: one resource fact, one section, one variant of a section, one optional operation, one price, one provider time, one discovery class, the lines of one cost, or one terminal message. A result with an unknown word in no unit, such as a new sandbox `state`, is refused. Provider API section 13 now lists what needs a 2.0: an error code or outcome, a new value of a record's state and the other fields that no unit holds, a request field every provider must accept, and a new meaning for an existing word. `from_json` reads results this way; `from_json(..., strict=True)` and `HttpProvider(..., strict=True)` keep the strict reading, which `sandbox-provider-spec test` uses, so a provider that misspells a word still fails. Requests stay strict. A `Price` now refuses a field that the contract does not define unless the field has the provider's `x-` prefix, and a consumer leaves such a price out. A `limits` or `run` result field of a later minor no longer makes `from_json` raise `TypeError`, an acknowledgement with an added field is accepted, and the HTTP client skips a terminal message of a type it does not define.
+
 ## 0.6.5 — 2026-11-29
 
 - Docs: a sandbox is defined without an operating system. The README, the implementation guide, spec.md section 13 and Provider API section 13 now say that every sandbox in the specification is Linux today and that the specification is built so other operating systems can be added without changing anything a Linux provider or client relies on. The Linux-only baseline (a POSIX system with `bash` and `python3`) and the rules `scope/linux-is-the-default`, `scope/other-systems-are-additive` and `provider-api/other-systems-left-out` are unchanged.

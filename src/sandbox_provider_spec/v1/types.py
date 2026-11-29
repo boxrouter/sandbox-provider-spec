@@ -42,6 +42,18 @@ PreviewCredential = Literal["link", "header"]
 PriceBasis = Literal["allocated", "used", "max_allocated_used", "fixed", "count"]
 # What a prepared image can be tied to: a size or a place (`classes[].image_binds`).
 ImageBind = Literal["cpu_min", "memory_min_mib", "disk_min_mib", "region", "kernel"]
+# How a router ranks the routes of a provider (`preferences.sort`).
+PreferenceSort = Literal["price", "time"]
+# What data handling a route must meet (`preferences.data_collection`).
+DataCollection = Literal["allow", "deny"]
+# Whose provider account serves the sandbox (`preferences.supply`, `MatchedRoute.supply`).
+Supply = Literal["own_account", "router_account"]
+# What the router itself keeps of the sandbox's content (`preferences.router_content_retention`).
+RouterContentRetention = Literal["ordinary", "transient"]
+# How a routed class's prepaid route holds its charge (`CreateRequest.prepaid_hold`).
+PrepaidHold = Literal["lifetime", "renewed"]
+# How a sandbox attaches to a router volume (`RouterVolume.access`).
+RouterVolumeAccess = Literal["write", "read", "shared", "branch"]
 
 
 @dataclass(frozen=True)
@@ -136,8 +148,38 @@ class Secret:
 
 
 @dataclass(frozen=True)
+class Preferences:
+    """Routing preferences of a `create` on a routed class (`routed: true`, provider-api.md
+    section 27). They only steer the router's choice; they never relax `resources`,
+    `requirements` or `image`."""
+
+    order: Sequence[str] = ()  # providers to try first, in this order
+    only: Sequence[str] = ()  # the only providers that may serve the sandbox
+    ignore: Sequence[str] = ()  # providers that never serve the sandbox
+    sort: PreferenceSort | None = None  # how the router ranks routes within a provider
+    allow_fallbacks: bool = True  # may the router try the next route after a refusal
+    data_collection: DataCollection | None = None  # `deny` admits routes that train on nothing
+    zdr: bool | None = None  # True admits only routes whose provider retains no sandbox data
+    route: str | None = None  # one route, by `MatchedRoute.route`; fallback never leaves it
+    account: str | None = None  # one caller-connected account, by `MatchedRoute.account`
+    supply: Supply | None = None  # whose provider account serves the sandbox
+    # `transient`: the router keeps no sandbox content beyond the request that carries it.
+    router_content_retention: RouterContentRetention | None = None
+
+
+@dataclass(frozen=True)
+class RouterVolume:
+    """A volume the router keeps, attached by a `create` on a routed class (`router_volume`)."""
+
+    id: str  # the router's id for the volume
+    path: str = "/workspace"  # where its files appear; `/` and system folders are invalid
+    checkpoint: int | None = None  # the saved checkpoint to start from; None: the head
+    access: RouterVolumeAccess = "write"  # see `RouterVolume.access` in the OpenAPI file
+
+
+@dataclass(frozen=True)
 class CreateRequest:
-    sandbox_class: str = "default"
+    sandbox_class: str | None = "default"  # None: the field is absent, the schema default applies
     resources: Mapping[str, object] = field(default_factory=dict)  # SPS request resources
     requirements: Mapping[str, object] = field(default_factory=dict)  # SPS request requirements
     image: str | Mapping[str, str] | None = None  # SPS request image
@@ -147,6 +189,17 @@ class CreateRequest:
     labels: Mapping[str, str] = field(default_factory=dict)
     snapshot: str | None = None  # restore from this snapshot (needs the `snapshots` section)
     secrets: Sequence[Secret] = field(default=(), repr=False)  # write-only; see `Secret`
+    # Routing preferences; a class that is not routed refuses a request that carries them.
+    preferences: Preferences | None = None
+    # The fields below are only for a routed class (provider-api.md section 27): a class that is
+    # not routed refuses a create that carries any of them with `unsupported`.
+    # None: not carried, the schema default `lifetime` applies.
+    prepaid_hold: PrepaidHold | None = None
+    registry_credentials: RegistryCredentials | None = field(default=None, repr=False)
+    build_context_id: str | None = None  # a build context stored with the router
+    # Environment variables set to the current values of the caller's saved router secrets.
+    env_from_secrets: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
+    router_volume: RouterVolume | None = None  # a volume the router keeps
 
 
 @dataclass(frozen=True)
@@ -623,6 +676,10 @@ class SandboxClass:
     # Who ends a sandbox when its lifetime runs out: the provider (the default, rule
     # `provider-api/lifetime-enforced`) or the caller, the router, through its lease and sweeper.
     lifetime_enforced_by: LifetimeEnforcer = "provider"
+    # True: a router serves the class — its facts are the union of the routes behind it, each
+    # claim holds on its own, and provider-api.md section 27 applies. False (the default) means
+    # one provider serves it.
+    routed: bool = False
     # True: commands and `pause`, `resume` and `stop` on one sandbox must not overlap, so the
     # caller orders them (a command's outcome is recorded before the next transition, and a
     # transition's before the next command). False: the provider serves them concurrently.
@@ -700,3 +757,76 @@ class Discovery:
     provider: ProviderInfo
     limits: Limits
     classes: Sequence[SandboxClass]
+
+
+@dataclass(frozen=True)
+class ExclusionCheck:
+    """One check a route failed (`ExcludedRoute.checks`), in the order the router made them."""
+
+    reason: str  # the check that failed, in the router's own words
+    fields: Sequence[str] = ()  # the request fields at fault, as dotted paths
+    asked: object = None  # what the request asked, in the request's own form
+    offered: object = None  # what the route offers, in the request's form
+    explanation: str | None = None  # the failure, for people
+    fix: str | None = None  # what the caller can change for this route, for people
+
+
+@dataclass(frozen=True)
+class RouteName:
+    """A route named by provider and class (`NearestChange.routes`)."""
+
+    provider: str  # the provider's `ProviderInfo.id`
+    sandbox_class: str  # the `class` field on the wire; `class` is a keyword here
+
+
+@dataclass(frozen=True)
+class NearestChange:
+    """The smallest change to a `match` request that would admit routes (`MatchResult.nearest`)."""
+
+    # The request fields to change: dotted paths to new values; null removes the field.
+    change: Mapping[str, object]
+    routes: Sequence[RouteName]  # the routes `match` lists once the change is applied
+
+
+@dataclass(frozen=True)
+class MatchedRoute:
+    """One route a `match` returns: the provider and class a `create` would use."""
+
+    provider: str  # the provider's `ProviderInfo.id`
+    sandbox_class: str  # the `class` field on the wire; `class` is a keyword here
+    region: str | None
+    route: str | None = None  # the router's id for this route; `preferences.route` takes it
+    account: str | None = None  # the caller-connected account id, or None on the router's account
+    supply: Supply | None = None  # as `preferences.supply`
+    size: Size | None = None  # the size the route would allocate for this request
+    lifetime_seconds: int | None = None  # the lifetime `create` would arm on this route
+    max_lifetime_seconds: int | None = None  # the longest a sandbox may run here; None: no limit
+    reason: str | None = None  # why the route has its place, such as `lowest_price`
+    explanation: str | None = None  # `reason`, for people
+    hourly_price_usd: Decimal | None = None  # what one hour at `size` costs; None: not known
+    price_basis: str | None = None  # what `hourly_price_usd` prices, or why it is None
+
+
+@dataclass(frozen=True)
+class ExcludedRoute:
+    """A route a `match` ruled out, with the reasons."""
+
+    provider: str
+    sandbox_class: str  # the `class` field on the wire
+    reasons: Sequence[str]
+    route: str | None = None  # as `MatchedRoute.route`
+    account: str | None = None  # as `MatchedRoute.account`
+    checks: Sequence[
+        ExclusionCheck
+    ] = ()  # the checks the route failed; `reasons` is their `reason`
+
+
+@dataclass(frozen=True)
+class MatchResult:
+    """What `create` with the same body would use, in the order it would try the routes, and why
+    the other routes were ruled out. `match` creates, reserves and records nothing."""
+
+    routes: Sequence[MatchedRoute]
+    excluded: Sequence[ExcludedRoute]
+    # The smallest changes that would admit a route, fewest changed fields first.
+    nearest: Sequence[NearestChange] = ()

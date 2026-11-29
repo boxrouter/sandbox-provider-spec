@@ -116,5 +116,5 @@ evidence and review obligations as other contributors.
 
 ## Conduct and security
 
-Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Vulnerabilities are
+Everyone taking part follows the [Code of Conduct](docs/CODE_OF_CONDUCT.md). Vulnerabilities are
 reported as [SECURITY.md](SECURITY.md) describes.

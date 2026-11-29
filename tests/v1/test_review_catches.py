@@ -200,7 +200,7 @@ def test_an_unclaimed_operation_that_is_served_is_listed() -> None:
 class UserRefusing(Refusing, manifest=False):
     """Refuses a `user` on every operation, as a class without `user_selection` claims must."""
 
-    async def run(self, sandbox_id: str, request: Any) -> Any:
+    async def run(self, sandbox_id: str, request: Any) -> Any:  # type: ignore[override]  # an older provider: no idempotency_key
         if request.user is not None:
             raise SpsError("unsupported", "user_selection is not claimed")
         return await super().run(sandbox_id, request)
@@ -241,7 +241,7 @@ def test_an_accepted_destroy_that_ends_the_sandbox_passes() -> None:
 class RefuseDestroy(ContractProvider, manifest=False):
     """Refuses `destroy` while the sandbox still runs: the report is `refused`, honestly."""
 
-    async def destroy(self, sandbox_id: str) -> DestroyResult:
+    async def destroy(self, sandbox_id: str) -> DestroyResult:  # type: ignore[override]  # pylint: disable=arguments-differ
         raise SpsError("conflict", "still shutting down")
 
 
@@ -253,7 +253,7 @@ def test_a_refused_destroy_that_leaves_the_sandbox_passes() -> None:
 class ZombieDestroy(ContractProvider, manifest=False):
     """Reports `destroyed` but the sandbox still runs commands."""
 
-    async def destroy(self, sandbox_id: str) -> DestroyResult:
+    async def destroy(self, sandbox_id: str) -> DestroyResult:  # type: ignore[override]  # pylint: disable=arguments-differ
         await self.get(sandbox_id)
         return DestroyResult(sandbox_id=sandbox_id, state="destroyed")
 
@@ -305,7 +305,7 @@ def test_a_32000_byte_argv_element_reaches_the_program() -> None:
 class ArgvRefusing(LocalProvider, manifest=False):
     """Refuses an argv element over 4000 characters, as the reviewed adapter did."""
 
-    async def run(self, sandbox_id: str, request: Any) -> Any:
+    async def run(self, sandbox_id: str, request: Any) -> Any:  # type: ignore[override]  # an older provider: no idempotency_key
         if any(len(arg) > 4000 for arg in request.argv):
             raise SpsError("invalid_request", "argument too long")
         return await super().run(sandbox_id, request)
@@ -345,7 +345,7 @@ OUTPUT_LIMIT = "contract.run_output_limit"
 class Honest(LocalProvider, manifest=False):
     """Bounds run output at `output_limit_bytes` and flags the truncation."""
 
-    async def run(self, sandbox_id: str, request: Any) -> Any:
+    async def run(self, sandbox_id: str, request: Any) -> Any:  # type: ignore[override]  # an older provider: no idempotency_key
         result = await super().run(sandbox_id, request)
         limit = request.output_limit_bytes
         return dataclasses.replace(
@@ -370,7 +370,7 @@ def test_a_provider_ignoring_the_limit_is_caught() -> None:
 class TooLarge(LocalProvider, manifest=False):
     """Answers `too_large` after the command ran, as the reviewed adapter did."""
 
-    async def run(self, sandbox_id: str, request: Any) -> Any:
+    async def run(self, sandbox_id: str, request: Any) -> Any:  # type: ignore[override]  # an older provider: no idempotency_key
         result = await super().run(sandbox_id, request)
         if len(result.stdout.encode()) > request.output_limit_bytes:
             raise SpsError("too_large", "output exceeds the limit")

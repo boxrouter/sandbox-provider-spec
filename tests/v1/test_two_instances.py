@@ -40,7 +40,7 @@ class Backend(LocalProvider, manifest=False):
         Backend.env = self.environment  # the create's env is the backend's, not this object's
         return box
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
         self.environment = Backend.env
         return await super().run(sandbox_id, request)
 

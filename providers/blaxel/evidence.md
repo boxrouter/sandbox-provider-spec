@@ -38,7 +38,7 @@ check at that SDK version is needed before offering either value.
 Obtain the current match result locally, without provider calls:
 
 ```sh
-sandbox-provider-spec match examples/requests/coding-agent.yaml providers/blaxel/declaration.yaml
+sandbox-provider-spec match docs/examples/requests/coding-agent.yaml providers/blaxel/declaration.yaml
 ```
 
 Interpret that result with the current request, declaration and native reports;

@@ -42,7 +42,7 @@ EXEMPT_FILES = {
     "NOTICE",
     "LICENSE",
 }
-EXEMPT_PREFIXES = (".github/", "tests/", "examples/")
+EXEMPT_PREFIXES = (".github/", "tests/", "docs/examples/")
 
 
 def _exempt_path(path: str) -> bool:
@@ -70,7 +70,7 @@ ALLOWED = {
         f"[security@{OWNER.lower()}.ai](mailto:security@{OWNER.lower()}.ai). Please do not open a",
     ),
     (
-        "CODE_OF_CONDUCT.md",
+        "docs/CODE_OF_CONDUCT.md",
         f"Report a possible violation to conduct@{OWNER.lower()}.ai. "
         "Reports are handled in confidence. A maintainer",
     ),

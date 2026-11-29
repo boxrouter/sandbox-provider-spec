@@ -429,9 +429,14 @@ def test_sps123_source_and_check_digest_are_unchanged() -> None:
     test = tests["fuse_mount.provider_terminal_handover"]
     assert check_digests((test,)) == {
         "fuse_mount.provider_terminal_handover": (
-            "sha256:b3b6b2f73957dcaf06843c410ffdaef4146d18161198ad7ece48675f22b18c90"
+            "sha256:38af3021bd90f513e6add6296cebd60f5901be92fb1a1664706b87cfb5407c0d"
         )
     }
+    # driver.py's `Unsupported.details` moved the shared digest once more; the digest recorded
+    # under the shared digest it displaced stands.
+    assert check_digest_stands(
+        test, "sha256:02201211fe57dfa20081c2b4b6dd950f4335a99effc38ce4598daa920b131c0f", None
+    )
     # SPS 0.5.10 (libyaml), 0.5.32 (failed-step report fields) and 0.5.41 (not_claimed tests)
     # changed the shared digest; the digest recorded before each stands. SPS 0.5.100 moved the
     # check's own executable inputs (driver.py, v1/suite_driver.py rate-limit waits), so a report
@@ -451,6 +456,11 @@ def test_sps123_source_and_check_digest_are_unchanged() -> None:
     )
     assert check_digest_stands(
         test, "sha256:e672c733497daf058ac9238d3beaf2e16682a255074a380383dbdbf94d25744d", None
+    )
+    # The `fixture.sandbox_reach` dispatch line in runner.py moved it once more; the digest
+    # recorded before it stands.
+    assert check_digest_stands(
+        test, "sha256:b3b6b2f73957dcaf06843c410ffdaef4146d18161198ad7ece48675f22b18c90", None
     )
 
 

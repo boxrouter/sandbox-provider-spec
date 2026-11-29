@@ -94,12 +94,12 @@ class Recording(Provider, manifest=False):
         ]
         return SandboxPage(sandboxes=found, next_cursor=None)
 
-    async def destroy(self, sandbox_id: str) -> DestroyResult:
+    async def destroy(self, sandbox_id: str) -> DestroyResult:  # type: ignore[override]  # pylint: disable=arguments-differ
         await self.get(sandbox_id)
         del self.boxes[sandbox_id]
         return DestroyResult(sandbox_id=sandbox_id, state="destroyed")
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
         raise NotImplementedError
 
     async def files_read(self, sandbox_id: str, path: str) -> FileStream:

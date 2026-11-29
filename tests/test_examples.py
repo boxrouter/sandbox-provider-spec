@@ -10,7 +10,7 @@ import pytest
 
 import sandbox_provider_spec
 
-EXAMPLES = sorted((Path(__file__).resolve().parents[1] / "examples").rglob("*.yaml"))
+EXAMPLES = sorted((Path(__file__).resolve().parents[1] / "docs" / "examples").rglob("*.yaml"))
 
 
 def test_there_are_examples() -> None:

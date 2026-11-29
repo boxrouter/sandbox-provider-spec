@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: BoxRouter, Inc.
 // SPDX-License-Identifier: Apache-2.0
-// This file is generated from spec/provider-api-1.0.openapi.yaml: run `npm run generate`, never edit it.
+// This file is generated from openapi.yaml: run `npm run generate`, never edit it.
 
 export type ClientOptions = {
     baseUrl: `${string}://{base_url}` | (string & {});
@@ -48,12 +48,12 @@ export type Port = number;
 /**
  * What is charged: CPU, memory, disk, GPUs, a whole fixed-size machine, each sandbox created, traffic out of the sandbox, stored snapshots, persistent volumes, each start or resume, API requests, or a recurring fee for an enabled feature.
  */
-export type PriceItem = 'cpu' | 'memory' | 'disk' | 'gpu' | 'machine' | 'create' | 'egress' | 'snapshot' | 'volume' | 'start' | 'request' | 'feature';
+export type PriceItem = 'cpu' | 'memory' | 'disk' | 'gpu' | 'machine' | 'create' | 'egress' | 'snapshot' | 'volume' | 'start' | 'request' | 'feature' | (string & {});
 
 /**
  * The unit as the provider states it. A month is 730 hours. `each` is one item, once; `month` is one item per month (a recurring fee, for example the `feature` item). GiB is 2^30 bytes and GB is 10^9 bytes; a provider that says "GB" but bills binary gigabytes writes `gib`. A `core` is a physical core.
  */
-export type PriceUnit = 'vcpu_second' | 'vcpu_hour' | 'vcpu_month' | 'core_second' | 'core_hour' | 'gib_second' | 'gib_hour' | 'gib_month' | 'gb_second' | 'gb_hour' | 'gb_month' | 'gpu_second' | 'gpu_hour' | 'machine_second' | 'machine_hour' | 'gib' | 'gb' | 'each' | 'month';
+export type PriceUnit = 'vcpu_second' | 'vcpu_hour' | 'vcpu_month' | 'core_second' | 'core_hour' | 'gib_second' | 'gib_hour' | 'gib_month' | 'gb_second' | 'gb_hour' | 'gb_month' | 'gpu_second' | 'gpu_hour' | 'machine_second' | 'machine_hour' | 'gib' | 'gb' | 'each' | 'month' | (string & {});
 
 /**
  * The body `{}`.
@@ -66,7 +66,7 @@ export type Error = {
     /**
      * Authoritative; the HTTP status only mirrors it. `x-sps-errors` under `components` gives each code's status and fault.
      */
-    code: 'invalid_request' | 'unauthenticated' | 'forbidden' | 'not_found' | 'conflict' | 'too_large' | 'unsupported' | 'quota_exceeded' | 'rate_limited' | 'unavailable' | 'timeout' | 'provider_error';
+    code: 'invalid_request' | 'unauthenticated' | 'forbidden' | 'not_found' | 'conflict' | 'too_large' | 'unsupported' | 'quota_exceeded' | 'rate_limited' | 'unavailable' | 'timeout' | 'provider_error' | (string & {});
     /**
      * For people. It holds no credential and no response body from another system.
      */
@@ -74,7 +74,7 @@ export type Error = {
     /**
      * `failed`: the operation had no effect. `unknown`: it may have taken effect. Caller-fault codes have outcome `failed`, except `invalid_request` for a streamed file upload whose body size differs from its declared size; some or all bytes may have been written.
      */
-    outcome: 'failed' | 'unknown';
+    outcome: 'failed' | 'unknown' | (string & {});
     /**
      * Set when retrying later can work; the same value goes in a `Retry-After` header.
      */
@@ -87,6 +87,32 @@ export type Error = {
      * The request field at fault, for example `image`. On a `create` that answers `provider_error`, `image` means that the prepared image never booted.
      */
     field?: string;
+    /**
+     * A finer reason under `code`, such as `no_eligible_route`. It never changes what `code`, `outcome` or the HTTP status mean; a consumer that does not know it reads `code`.
+     */
+    detail_code?: string;
+    /**
+     * The provider's id for the request, as the `Request-Id` header carries it.
+     */
+    request_id?: string;
+    /**
+     * What the caller can change, for people; no credential and no response body of another system.
+     */
+    fix?: string;
+    /**
+     * A link to the document that explains the failure.
+     */
+    doc_url?: string;
+    /**
+     * The router's record of the operation, for reconciling an `unknown` outcome.
+     */
+    operation_id?: string;
+    /**
+     * Facts for programs about this failure, keyed as the provider documents them for its `detail_code`. They never change what `code`, `outcome` or the HTTP status mean; a consumer that does not know a key ignores it.
+     */
+    details?: {
+        [key: string]: unknown;
+    };
 };
 
 /**
@@ -108,10 +134,11 @@ export type Size = {
      * Memory in MiB.
      */
     memory_mib: number;
+    [key: string]: unknown | number | number;
 };
 
 /**
- * One priced item of a class. The four required fields are enough to publish a price list; the rest state the rules that real price lists have. An item that a class does not list has an unknown price, never a zero price.
+ * One priced item of a class. The four required fields are enough to publish a price list; the rest state the rules that real price lists have. An item that a class does not list has an unknown price, never a zero price. A field that a reader does not define may change what the price charges, so the reader leaves out the whole price (rule `provider-api/unknown-words-left-out`); a provider's own field has the `x-<provider_id>-` prefix (section 2).
  */
 export type Price = unknown & {
     item: PriceItem;
@@ -123,7 +150,7 @@ export type Price = unknown & {
     /**
      * What is measured: the reserved capacity, the actual use, the larger of the two, a fixed machine size, or a count of events.
      */
-    basis: 'allocated' | 'used' | 'max_allocated_used' | 'fixed' | 'count';
+    basis: 'allocated' | 'used' | 'max_allocated_used' | 'fixed' | 'count' | (string & {});
     /**
      * The item is included in the price of something else, or free. Requires `price_usd` `"0"`.
      */
@@ -131,7 +158,7 @@ export type Price = unknown & {
     /**
      * The sandbox states in which a time-based item accrues. When absent, the item accrues while running and other states are unknown.
      */
-    states?: Array<'running' | 'paused' | 'stopped'>;
+    states?: Array<'running' | 'paused' | 'stopped' | (string & {})>;
     /**
      * Time is billed in whole increments of this many seconds, rounded up.
      */
@@ -149,8 +176,9 @@ export type Price = unknown & {
      */
     allowance?: {
         quantity: Decimal;
-        period: 'month' | 'sandbox';
-        scope: 'account' | 'sandbox';
+        period: 'month' | 'sandbox' | (string & {});
+        scope: 'account' | 'sandbox' | (string & {});
+        [key: string]: unknown | Decimal | 'month' | 'sandbox' | 'account' | 'sandbox' | (string & {});
     };
     /**
      * Only for this size (item `machine`).
@@ -168,6 +196,12 @@ export type Price = unknown & {
      * Only for this named variant of the class, such as `preemptible`.
      */
     variant?: string;
+    [key: string]: unknown | PriceItem | Decimal | PriceUnit | 'allocated' | 'used' | 'max_allocated_used' | 'fixed' | 'count' | boolean | Array<'running' | 'paused' | 'stopped' | (string & {})> | number | {
+        quantity: Decimal;
+        period: 'month' | 'sandbox' | (string & {});
+        scope: 'account' | 'sandbox' | (string & {});
+        [key: string]: unknown | Decimal | 'month' | 'sandbox' | 'account' | 'sandbox' | (string & {});
+    } | Size | string | undefined | (string & {});
 };
 
 /**
@@ -183,6 +217,7 @@ export type Image = {
      */
     default: boolean;
     description: string;
+    [key: string]: unknown | string | boolean | string;
 };
 
 /**
@@ -222,7 +257,7 @@ export type Limits = {
      */
     cost_final_within_seconds?: number;
     /**
-     * Largest build context (the tar archive) that `image_prepare` accepts. Stated by a provider that lists the image operations; at least 512 MiB.
+     * Largest build context (the tar archive) that `image_prepare` accepts. Stated by a provider that lists the image operations; at least 512 MiB. Required when `spec_version` is 1.2 or later.
      */
     image_context_bytes?: number;
     /**
@@ -241,6 +276,7 @@ export type Limits = {
      * The most prepared images and snapshots, counted together, that the provider documents for its default plan. Display only: a consumer never enforces it, never evicts on it and never treats it as a ceiling. The account's own figure is `stored_artifacts.limit` of `account.capacity`.
      */
     stored_artifacts_documented?: number;
+    [key: string]: unknown | number | number | number | number | number | number | number | number | number | number | undefined;
 };
 
 export type ProviderInfo = {
@@ -256,6 +292,7 @@ export type ProviderInfo = {
      * A link to the provider's documentation.
      */
     docs_url?: string;
+    [key: string]: unknown | string | string | string | undefined;
 };
 
 /**
@@ -275,6 +312,10 @@ export type SandboxClass = {
      */
     os?: string;
     /**
+     * True means a router serves this class: its facts are the union of the routes behind it, each claim holds on its own, and provider-api.md section 27 applies. False (the default) means one provider serves it.
+     */
+    routed?: boolean;
+    /**
      * False means do not create new sandboxes in this class now; existing sandboxes keep working.
      */
     ready: boolean;
@@ -285,15 +326,15 @@ export type SandboxClass = {
     /**
      * Regions, located-in countries, sizes, default size, disk, arch, maximum lifetime and the other SPS resource facts.
      */
-    resources: Resources;
+    resources: DeclarationResources;
     /**
      * How the provider ends a sandbox when its lifetime runs out.
      */
-    lifetime_timer: LifetimeTimer;
+    lifetime_timer: DeclarationLifetimeTimer;
     /**
      * Who ends a sandbox in this class when its lifetime runs out. `provider` (the default) means the provider does, and the rule `provider-api/lifetime-enforced` applies. `router` means the caller, the router, ends it through its lease and sweeper; the provider still honours `destroy`, and the tester does not check the lifetime timer.
      */
-    lifetime_enforced_by?: 'provider' | 'router';
+    lifetime_enforced_by?: 'provider' | 'router' | (string & {});
     /**
      * True means that a command (`run`, `process.start`) and a session transition (`pause`, `resume`, `stop`) on one sandbox of this class must not overlap: the caller records a command's outcome before it sends the next transition, and a transition's before the next command. False (the default) means the provider serves them concurrently. The provider is not asked to refuse an overlap.
      */
@@ -305,7 +346,7 @@ export type SandboxClass = {
     /**
      * The optional sections claimed, with their variants and knob values. A claim alone turns on nothing.
      */
-    gates?: Gates;
+    gates?: DeclarationGates;
     /**
      * Optional operations that no SPS gate covers. `files.list`, `files.mkdir`, `files.remove` and `files.exists` are listed all four or none, and so are the image operations `image.prepare`, `image.get`, `image.list` and `image.delete` (the class also claims `custom_images` knob `prepared`). `run.base64` says that `run` accepts `output: base64`, and `labels.update`, `cost.capture` and `account.capacity` each stand alone (they are not part of either group), and so does `resume.lifetime` (`resume` takes `lifetime_seconds` and arms that lifetime in the same call; it needs the `pause_resume` section). Two more need `image.prepare`: `image.cost` (`GET /v1/images/{id}/cost`) and `image.prepare.oci_layout` (an OCI image arrives as an image-layout tar in the `context` part, and the provider states `limits.image_layout_bytes`). They turn on when the tester passes them.
      */
@@ -321,23 +362,24 @@ export type SandboxClass = {
     /**
      * What a prepared image of this class is tied to: a size (`cpu_min`, `memory_min_mib`, `disk_min_mib`), a `region` or a `kernel`. Present only when `operations` lists `image.prepare`; absent or empty means that the image fits any size. A `PreparedImage.resources` object holds exactly these fields and no other.
      */
-    image_binds?: Array<'cpu_min' | 'memory_min_mib' | 'disk_min_mib' | 'region' | 'kernel'>;
+    image_binds?: Array<'cpu_min' | 'memory_min_mib' | 'disk_min_mib' | 'region' | 'kernel' | (string & {})>;
     /**
      * Who keeps the labels of a prepared image. `provider` (the default) means the provider does, and the rules `provider-api/image-prepare` and `provider-api/image-list` apply. `router` means the provider has nowhere to store them: it accepts `labels` on `image.prepare`, returns `{}` from `image.get` and `image.list`, ignores a `label` filter, and the caller, the router, keeps the labels itself. It means something only when `operations` lists `image.prepare`.
      */
-    image_labels_kept_by?: 'provider' | 'router';
+    image_labels_kept_by?: 'provider' | 'router' | (string & {});
     /**
      * Who keeps the labels of a snapshot, as `image_labels_kept_by` does for images. With `router` the provider also answers `snapshot.list` only for a given `sandbox_id`. It means something only when the class claims `snapshots`.
      */
-    snapshot_labels_kept_by?: 'provider' | 'router';
+    snapshot_labels_kept_by?: 'provider' | 'router' | (string & {});
     /**
      * Whether the class's provider reports what a snapshot costs. `offered` (the default) means `snapshot.cost` answers and the rule `provider-api/snapshot-cost` applies. `unavailable` means the provider has no record from which to state a snapshot's cost, answers `snapshot.cost` with `unsupported`, and still offers `cost` for sandboxes. It means something only when the class claims `snapshots`.
      */
-    snapshot_cost?: 'offered' | 'unavailable';
+    snapshot_cost?: 'offered' | 'unavailable' | (string & {});
     /**
      * Whether `image.delete` is accepted while a sandbox made from the image exists. `accepted` (the default) applies the rule `provider-api/image-delete`. `conflict` means the provider cannot remove an image that a sandbox still runs from: it answers `conflict` until those sandboxes have ended, and the delete is then accepted. It means something only when `operations` lists `image.prepare`.
      */
-    image_delete_in_use?: 'accepted' | 'conflict';
+    image_delete_in_use?: 'accepted' | 'conflict' | (string & {});
+    [key: string]: unknown | string | string | boolean | Array<string> | DeclarationResources | DeclarationLifetimeTimer | 'provider' | 'router' | DeclarationGates | unknown | Array<Image> | Array<Price> | Array<'cpu_min' | 'memory_min_mib' | 'disk_min_mib' | 'region' | 'kernel' | (string & {})> | 'provider' | 'router' | 'provider' | 'router' | 'offered' | 'unavailable' | 'accepted' | 'conflict' | undefined | (string & {});
 };
 
 /**
@@ -354,6 +396,7 @@ export type Discovery = unknown & {
      * The sandbox classes that this account can use.
      */
     classes: Array<unknown>;
+    [key: string]: unknown | string | ProviderInfo | Limits | Array<unknown>;
 };
 
 /**
@@ -385,15 +428,15 @@ export type CreateRequest = unknown & {
     /**
      * Floors and pins: `cpu_min`, `memory_min_mib`, `disk_min_mib`, `region`, `arch` and the other SPS asks.
      */
-    resources?: RequestSchemaResources;
+    resources?: RequestResources;
     /**
      * The optional sections this sandbox needs, with knob values and settings.
      */
-    requirements?: Requirements;
+    requirements?: RequestRequirements;
     /**
      * A custom image (needs the `custom_images` section). Absent means the class's default image.
      */
-    image?: Image2;
+    image?: RequestImage;
     /**
      * How long the sandbox may run. The provider ends it in the `at_end` state no later than this many seconds after `create` returns, even if the consumer has gone away. Null asks for no lifetime; a provider that cannot run a sandbox without one answers `unsupported`.
      */
@@ -401,7 +444,7 @@ export type CreateRequest = unknown & {
     /**
      * The state the lifetime ends in. `paused` needs the `pause_resume` section.
      */
-    at_end?: 'destroyed' | 'paused';
+    at_end?: 'destroyed' | 'paused' | (string & {});
     /**
      * Environment variables for every command and process in the sandbox.
      */
@@ -418,6 +461,256 @@ export type CreateRequest = unknown & {
      * Credentials that the provider adds to the sandbox's outgoing requests without code in the sandbox being able to read them (needs the `hidden_secrets` section: `requirements` names it, or the request is `invalid_request`). Write-only: no response, log line or error body carries a `value`, and a provider **must not** return one. Code in the sandbox sees only each `placeholder`.
      */
     secrets?: Array<Secret>;
+    /**
+     * Routing preferences, only for a class with `routed: true` (provider-api.md section 27). A class that is not routed refuses them with `unsupported`. They never relax `resources`, `requirements` or `image`.
+     */
+    preferences?: Preferences;
+    /**
+     * Only for a routed class (section 27), on a route that the router charges to the caller's prepaid balance. `lifetime` (the default): the router holds the cost of all of `lifetime_seconds` at create. `renewed`: it holds the cost one step at a time and ends the sandbox in its `at_end` state when it cannot hold the next step; `ends_at` is then the end of the current step. `lifetime_seconds: null` on such a route needs `renewed`.
+     */
+    prepaid_hold?: 'lifetime' | 'renewed' | (string & {});
+    /**
+     * Only for a routed class, and only with an `image` `{private_oci}`, which then needs it: the login for that image's registry. Write-only: never returned or logged, kept only while the router makes the image available on the route it chooses, and not part of the body that `Idempotency-Key` compares.
+     */
+    registry_credentials?: RegistryCredentials;
+    /**
+     * Only for a routed class, and only with an `image` `{dockerfile}`: a build context (a tar archive) that the caller stored with the router beforehand, outside this API. `COPY` and `ADD` read its files.
+     */
+    build_context_id?: string;
+    /**
+     * Only for a routed class: environment variables whose values are secrets that the caller saved with the router, outside this API, by name. Each value is set as `env` sets one, counts toward the `Env` size limit, and is never returned or logged. A variable may not be named in both `env` and `env_from_secrets`.
+     */
+    env_from_secrets?: {
+        [key: string]: {
+            secret_name: string;
+        };
+    };
+    router_volume?: RouterVolume;
+};
+
+/**
+ * How a router chooses the routes of a `create` on a routed class. Every field is optional; an empty object asks for the router's default behaviour.
+ */
+export type Preferences = unknown & {
+    /**
+     * Providers to try first, in this order; providers not listed stay candidates after them.
+     */
+    order?: Array<string>;
+    /**
+     * The only providers that may serve the sandbox, in this order unless `order` reorders them.
+     */
+    only?: Array<string>;
+    /**
+     * Providers that never serve the sandbox, even when `only` or `order` names them.
+     */
+    ignore?: Array<string>;
+    /**
+     * How the router ranks routes within a provider: `price`, the lowest list price first; `time`, the shortest time by the router's own published measure first.
+     */
+    sort?: 'price' | 'time' | (string & {});
+    /**
+     * Whether the router may try the next route after a route refused before any sandbox existed. False stops after the first route it tries.
+     */
+    allow_fallbacks?: boolean;
+    /**
+     * `deny` admits only routes whose provider neither trains on nor retains the sandbox's data.
+     */
+    data_collection?: 'allow' | 'deny' | (string & {});
+    /**
+     * True admits only routes whose provider retains no sandbox data.
+     */
+    zdr?: boolean;
+    /**
+     * One route, by the id that `match` gives it (`MatchedRoute.route`): the router uses only that route, and fallback never moves to another.
+     */
+    route?: string;
+    /**
+     * One provider account that the caller connected to the router, by the router's id for it (`MatchedRoute.account`): the router uses only routes on that account. It implies `supply: own_account`.
+     */
+    account?: string;
+    /**
+     * Whose provider account serves the sandbox. `own_account`: an account that the caller connected to the router, and the provider bills the caller. `router_account`: the router's own account, and the router bills the caller (section 27, `provider-api/routed-cost`).
+     */
+    supply?: 'own_account' | 'router_account' | (string & {});
+    /**
+     * What the router itself keeps of the sandbox's content: environment values, labels, command output and file bytes. `ordinary`: what the router's published retention allows. `transient`: nothing beyond the request that carries it; a request that the router cannot serve that way is `unsupported`. It does not choose a provider's retention; `data_collection` and `zdr` do.
+     */
+    router_content_retention?: 'ordinary' | 'transient' | (string & {});
+};
+
+/**
+ * Registry credentials. Write-only. `ImageRequest`'s `private_oci` source takes this schema too (its `credentials` becomes `$ref: RegistryCredentials`, the same shape as before).
+ */
+export type RegistryCredentials = {
+    username: string;
+    password: string;
+};
+
+/**
+ * Only for a routed class: a volume that the router keeps (made with the router beforehand, outside this API), whose files are at `path` before `create` returns. It is not the `volumes` section, which names a provider's own volume and pins that provider.
+ */
+export type RouterVolume = {
+    /**
+     * The router's id for the volume.
+     */
+    id: string;
+    /**
+     * The absolute folder where the volume's files appear. A path that the router does not allow, such as `/` or a system folder, is `invalid_request`.
+     */
+    path?: string;
+    /**
+     * The saved checkpoint to start from. Absent means the latest one (the head).
+     */
+    checkpoint?: number;
+    /**
+     * `write`: the volume's one writer; its files are saved as the new head when the sandbox is destroyed, unless `destroy` carries `discard_unsaved`. `read`: the checkpoint's files, read-only; nothing is saved. `shared`: the head beside its writer; nothing is saved when the sandbox is destroyed. `branch`: the checkpoint's files, writable; writes never move the head, and only an explicit save outside this API keeps them.
+     */
+    access?: 'write' | 'read' | 'shared' | 'branch' | (string & {});
+};
+
+export type NearestChange = {
+    /**
+     * The request fields to change: each key is a dotted path in the request, such as `resources.memory_min_mib` or `preferences.supply`, and each value is its new value; null removes the field.
+     */
+    change: {
+        [key: string]: unknown;
+    };
+    /**
+     * The routes that `match` lists once the change is applied.
+     */
+    routes: Array<RouteName>;
+};
+
+export type RouteName = {
+    /**
+     * The `ProviderInfo.id` of the provider.
+     */
+    provider: string;
+    /**
+     * The class id on that provider.
+     */
+    class: string;
+};
+
+export type ExclusionCheck = {
+    /**
+     * The check that failed, in the router's own words.
+     */
+    reason: string;
+    /**
+     * The request fields at fault, as dotted paths such as `resources.memory_min_mib` or `requirements.previews.ports`; two or more for a conflict between fields.
+     */
+    fields?: Array<string>;
+    /**
+     * What the request asked, in the request's own form.
+     */
+    asked?: unknown;
+    /**
+     * What the route offers, in the request's form.
+     */
+    offered?: unknown;
+    /**
+     * The failure, for people.
+     */
+    explanation?: string;
+    /**
+     * What the caller can change for this route, for people; no credential.
+     */
+    fix?: string;
+};
+
+export type MatchedRoute = {
+    /**
+     * The `ProviderInfo.id` of the provider behind the route.
+     */
+    provider: string;
+    /**
+     * The class id on that provider.
+     */
+    class: string;
+    /**
+     * The region the route places the sandbox in, or null when the router does not say.
+     */
+    region: string | null;
+    /**
+     * The router's id for this route, which `preferences.route` takes.
+     */
+    route?: string;
+    /**
+     * The router's id for the caller's own provider account that the route uses, which `preferences.account` takes; null for a route on the router's own account.
+     */
+    account?: string | null;
+    /**
+     * As `preferences.supply`.
+     */
+    supply?: 'own_account' | 'router_account' | (string & {});
+    /**
+     * The size that the route would allocate for this request.
+     */
+    size?: SandboxSize;
+    /**
+     * The lifetime that `create` would arm on this route: with `prepaid_hold: renewed`, the first step. Null: no lifetime.
+     */
+    lifetime_seconds?: number | null;
+    /**
+     * The longest that a sandbox may run on this route for this caller; null when the route states no limit.
+     */
+    max_lifetime_seconds?: number | null;
+    /**
+     * Why the route has its place in `routes`, in the router's own words, such as `lowest_price` or `explicit_order`. A consumer that does not know the value reads `explanation`.
+     */
+    reason?: string;
+    /**
+     * `reason`, for people.
+     */
+    explanation?: string;
+    /**
+     * What one hour at `size` costs the caller: on a `router_account` route, the amount `cost` would state under `provider-api/routed-cost`; on an `own_account` route, the provider's list price, which the provider bills. Null when it is not known. A quote, not a bill.
+     */
+    hourly_price_usd?: Decimal | null;
+    /**
+     * What `hourly_price_usd` prices, or why it is null.
+     */
+    price_basis?: string;
+};
+
+export type ExcludedRoute = {
+    /**
+     * The `ProviderInfo.id` of the provider behind the route.
+     */
+    provider: string;
+    /**
+     * The class id on that provider.
+     */
+    class: string;
+    /**
+     * Why the request ruled the route out.
+     */
+    reasons: Array<string>;
+    /**
+     * As `MatchedRoute.route`.
+     */
+    route?: string;
+    /**
+     * As `MatchedRoute.account`.
+     */
+    account?: string | null;
+    /**
+     * The checks that the route failed, in the order the router made them; `reasons` lists their `reason` values.
+     */
+    checks?: Array<ExclusionCheck>;
+};
+
+/**
+ * What `create` with the same body would use, in the order it would try them, and why the other routes were ruled out. It creates, reserves and records nothing. A request that no route meets is a 200 with empty `routes`. A provider that is not a router answers `unsupported`.
+ */
+export type MatchResult = {
+    routes: Array<MatchedRoute>;
+    excluded: Array<ExcludedRoute>;
+    /**
+     * The smallest changes to the request that would admit a route, fewest changed fields first and then most routes gained. Absent or empty when the router proposes none.
+     */
+    nearest?: Array<NearestChange>;
 };
 
 /**
@@ -462,7 +755,7 @@ export type ProviderTime = {
     /**
      * What the time is.
      */
-    kind: 'created' | 'started' | 'ready' | 'paused' | 'resumed' | 'stopped' | 'ended' | 'deadline' | 'billed_start' | 'billed_end' | 'requested' | 'stop_requested' | 'updated' | 'checkpointed';
+    kind: 'created' | 'started' | 'ready' | 'paused' | 'resumed' | 'stopped' | 'ended' | 'deadline' | 'billed_start' | 'billed_end' | 'requested' | 'stop_requested' | 'updated' | 'checkpointed' | (string & {});
     at: Timestamp;
     /**
      * The provider's own name for the field that held the time.
@@ -485,7 +778,7 @@ export type Sandbox = {
     /**
      * The SPS sandbox states.
      */
-    state: 'running' | 'paused' | 'stopped' | 'destroyed';
+    state: 'running' | 'paused' | 'stopped' | 'destroyed' | (string & {});
     size: SandboxSize;
     /**
      * The region it runs in, when the provider knows it.
@@ -504,7 +797,7 @@ export type Sandbox = {
     /**
      * The state the timer ends it in; null with no lifetime.
      */
-    at_end: 'destroyed' | 'paused';
+    at_end: 'destroyed' | 'paused' | (string & {});
     /**
      * Times that the provider's own records state for the sandbox, each under the provider's own field name. A cost read places the provider's bill against them. `get` returns them when the provider keeps any; `list` may omit them. Absent means that the provider reports none.
      */
@@ -527,7 +820,7 @@ export type Cost = unknown & {
     /**
      * `final` means that the figures will not change: a `final` cost has no open line, and has a `total_usd` unless its `source` is `usage`.
      */
-    status: 'accruing' | 'final';
+    status: 'accruing' | 'final' | (string & {});
     /**
      * The sum of the line amounts, in US dollars at the provider's published list price when the usage happened, before any plan, free tier, trial, credit or discount. Null only while the status is `accruing` and nothing is metered yet; `"0"` is a true zero. Always null when `source` is `usage`: the provider states no amount.
      */
@@ -535,7 +828,7 @@ export type Cost = unknown & {
     /**
      * `reported`: the provider's own records state the amounts, at list price. `calculated`: each quantity comes from the provider's own usage records and is multiplied by the provider's published price. A source that states net amounts is turned into list amounts from its quantities and is then `calculated`. `usage`: each line states a quantity and a unit from the provider's own usage records and no amount (`amount_usd` null, `total_usd` null); the consumer prices the quantities. `calculated` stays valid.
      */
-    source: 'reported' | 'calculated' | 'usage';
+    source: 'reported' | 'calculated' | 'usage' | (string & {});
     /**
      * Empty while the status is `accruing` and nothing is metered yet.
      */
@@ -673,7 +966,7 @@ export type AccountCost = {
     /**
      * `final` means that the figures will not change. A window that reaches into the provider's open billing period is `accruing`.
      */
-    status: 'accruing' | 'final';
+    status: 'accruing' | 'final' | (string & {});
     /**
      * The sum of the line amounts, in US dollars at the provider's published list price, before any plan, free tier, trial, credit or discount. Null while the status is `accruing` and nothing is metered yet, and always null when the `source` is `usage`.
      */
@@ -681,7 +974,7 @@ export type AccountCost = {
     /**
      * As for `Cost`.
      */
-    source: 'reported' | 'calculated' | 'usage';
+    source: 'reported' | 'calculated' | 'usage' | (string & {});
     lines: Array<CostLine>;
     /**
      * The time up to which these figures count usage. It may be earlier than the time of the read.
@@ -701,14 +994,14 @@ export type CostBatch = {
 
 export type DestroyResult = {
     sandbox_id: string;
-    state: 'destroying' | 'destroyed';
+    state: 'destroying' | 'destroyed' | (string & {});
 };
 
 export type SnapshotRequest = {
     /**
      * What to capture. Null means the `keeps` of the variant the sandbox was created with; a value that no claimed variant offers is `unsupported`.
      */
-    keeps?: 'files_only' | 'files_and_memory';
+    keeps?: 'files_only' | 'files_and_memory' | (string & {});
     /**
      * The snapshot's labels.
      */
@@ -734,11 +1027,11 @@ export type Snapshot = {
     /**
      * `ready`: restorable. `saving`: not yet. `failed`: never will be.
      */
-    state: 'saving' | 'ready' | 'failed';
+    state: 'saving' | 'ready' | 'failed' | (string & {});
     /**
      * What it captured.
      */
-    keeps: 'files_only' | 'files_and_memory';
+    keeps: 'files_only' | 'files_and_memory' | (string & {});
     size: SandboxSize;
     /**
      * The bytes the provider stores for it, when the provider knows.
@@ -765,7 +1058,7 @@ export type SnapshotPage = {
 
 export type SnapshotDeleteResult = {
     snapshot_id: string;
-    state: 'deleting' | 'deleted';
+    state: 'deleting' | 'deleted' | (string & {});
 };
 
 /**
@@ -815,13 +1108,7 @@ export type ImageRequest = {
         private_oci: string;
         digest: ImageDigest;
         config: ImageConfig;
-        /**
-         * Registry credentials. Write-only.
-         */
-        credentials: {
-            username: string;
-            password: string;
-        };
+        credentials: RegistryCredentials;
     } | {
         /**
          * The Dockerfile text.
@@ -876,7 +1163,7 @@ export type PreparedImage = {
     /**
      * `ready`: a sandbox can start from it. `preparing`: not yet. `failed`: never will be.
      */
-    state: 'preparing' | 'ready' | 'failed';
+    state: 'preparing' | 'ready' | 'failed' | (string & {});
     /**
      * Why it failed, when the state is `failed`; null otherwise.
      */
@@ -907,7 +1194,7 @@ export type ImagePage = {
 
 export type ImageDeleteResult = {
     id: string;
-    state: 'deleting' | 'deleted';
+    state: 'deleting' | 'deleted' | (string & {});
 };
 
 export type RunRequest = {
@@ -938,7 +1225,7 @@ export type RunRequest = {
     /**
      * `text` returns `stdout` and `stderr` as UTF-8 text. `base64` returns the exact bytes of each stream as `stdout_base64` and `stderr_base64`, and leaves `stdout` and `stderr` empty. A class that does not list `run.base64` in `operations` answers `unsupported` to `base64`.
      */
-    output?: 'text' | 'base64';
+    output?: 'text' | 'base64' | (string & {});
 };
 
 export type RunResult = {
@@ -979,7 +1266,7 @@ export type RunResult = {
 /**
  * What an entry is: a regular file, a directory, a symbolic link (never followed), or `other` (a FIFO, a socket or a device).
  */
-export type EntryType = 'file' | 'directory' | 'symlink' | 'other';
+export type EntryType = 'file' | 'directory' | 'symlink' | 'other' | (string & {});
 
 export type DirectoryEntry = {
     /**
@@ -1061,7 +1348,7 @@ export type Process = {
 };
 
 export type OutputChunk = {
-    stream: 'stdout' | 'stderr';
+    stream: 'stdout' | 'stderr' | (string & {});
     data: string;
 };
 
@@ -1089,7 +1376,7 @@ export type OutputPage = unknown & {
     /**
      * Whether the process has exited.
      */
-    state: 'running' | 'exited';
+    state: 'running' | 'exited' | (string & {});
     /**
      * Set exactly when `state` is `exited`; 128 + N for signal N.
      */
@@ -1098,7 +1385,7 @@ export type OutputPage = unknown & {
 
 export type FileLinkRequest = {
     path: FilePath;
-    operation: 'read' | 'write';
+    operation: 'read' | 'write' | (string & {});
     /**
      * How long the link works.
      */
@@ -1154,7 +1441,7 @@ export type PreviewRequest = {
     /**
      * `public`: anyone with the URL reaches the port. `private`: the request must carry the link's credential.
      */
-    access?: 'public' | 'private';
+    access?: 'public' | 'private' | (string & {});
     /**
      * The link stops working this many seconds after it is made. Null or absent: the provider's own lifetime.
      */
@@ -1183,11 +1470,11 @@ export type PreviewLink = {
     /**
      * What the link is. Absent means `public`.
      */
-    access?: 'public' | 'private';
+    access?: 'public' | 'private' | (string & {});
     /**
      * Where a private link's credential travels: `link` inside the URL, `header` in `headers`. Null for a public link and when absent.
      */
-    credential?: 'link' | 'header';
+    credential?: 'link' | 'header' | (string & {});
 };
 
 export type LabelsUpdateRequest = {
@@ -1214,7 +1501,7 @@ export type TcpLink = {
 export type TerminalId = string;
 
 export type NetworkUpdateRequest = {
-    policy: 'deny_all' | 'allowlist' | 'denylist' | 'open';
+    policy: 'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {});
     /**
      * The entries of an `allowlist`: host names, IPv4 addresses and ranges (`vocabulary.md`, `network_lockdown`). Required and nonempty for an `allowlist`.
      */
@@ -1277,117 +1564,188 @@ export type TerminalLink = {
     expires_at: Timestamp;
 };
 
-export type AtLeast = {
-    at_least: PositiveNumber;
+export type DeclarationResources = {
+    kernel?: DeclarationKernel;
+    kernel_features?: 'unknown' | Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter' | (string & {})> | (string & {});
+    outbound_traffic?: 'unknown' | Array<'http' | 'any_tcp' | 'udp' | (string & {})> | (string & {});
+    outbound_ip_families?: 'unknown' | Array<'ipv4' | 'ipv6' | (string & {})> | (string & {});
+    ipv4_destination_reach?: 'native' | 'nat64' | 'none' | 'unknown' | (string & {});
+    guest_reserved_tcp_ports?: 'unknown' | Array<number> | (string & {});
+    files_write_executable_effect?: 'preserved' | 'may_clear' | 'unverified' | (string & {});
+    file_stream_max_bytes?: {
+        read?: DeclarationBytesOrUnknown;
+        write?: DeclarationBytesOrUnknown;
+    };
+    long_running?: DeclarationBooleanOrUnknown;
+    size_is_ceiling?: DeclarationBooleanOrUnknown;
+    burstable?: DeclarationBooleanOrUnknown;
+    max_lifetime_seconds?: DeclarationPositiveNumber | DeclarationAtLeast | 'unlimited' | 'unknown' | (string & {});
+    sizes?: 'unknown' | Array<DeclarationSize> | (string & {});
+    default_size?: DeclarationDefaultSize;
+    disk_mib?: DeclarationNumberOrUnknown;
+    regions?: DeclarationStringListOrUnknown;
+    default_region?: string;
+    located_in?: DeclarationStringListOrUnknown;
+    gpus?: DeclarationStringListOrUnknown;
+    max_gpus?: DeclarationNumberOrUnknown;
+    extendable_lifetime?: DeclarationBooleanOrUnknown;
+    default_user?: string;
+    default_cwd?: string;
+    paused_retention_seconds?: DeclarationNumberOrUnknown;
+    root?: 'unknown' | Array<'by_default' | 'sudo' | 'per_command' | (string & {})> | (string & {});
+    arch?: 'unknown' | Array<'amd64' | 'arm64' | (string & {})> | (string & {});
+    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | 'unknown' | (string & {});
+    libc?: 'glibc' | 'musl' | 'unknown' | (string & {});
+    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | 'unknown' | (string & {});
+    max_run_seconds?: DeclarationNumberOrUnknown;
+    max_process_seconds?: DeclarationNumberOrUnknown;
+    disk_in_memory?: DeclarationBooleanOrUnknown;
+    egress_ips?: 'unknown' | Array<'published_ranges' | 'dedicated' | (string & {})> | (string & {});
+    data_retention?: 'none' | 'safety' | 'retained' | 'unknown' | (string & {});
+    inbound_from_sandboxes?: 'none' | 'same_account' | 'any_account' | 'unknown' | (string & {});
+    compliance?: 'unknown' | Array<'soc2' | 'soc2_type2' | 'iso27001' | (string & {})> | (string & {});
+    needs?: DeclarationNeeds;
+    unmet_limits?: DeclarationUnmetLimits;
 };
 
-export type BooleanOrUnknown = boolean | 'unknown';
+export type DeclarationKernel = 'shared' | 'filtered' | 'dedicated' | 'unknown' | (string & {});
 
-export type BytesOrUnknown = number | {
+export type DeclarationBytesOrUnknown = number | {
     at_least: number;
-} | 'unknown';
+} | 'unknown' | (string & {});
 
-export type DefaultSize = 'unknown' | {
-    cpu: PositiveNumber;
+export type DeclarationBooleanOrUnknown = boolean | 'unknown' | (string & {});
+
+export type DeclarationPositiveNumber = number;
+
+export type DeclarationAtLeast = {
+    at_least: DeclarationPositiveNumber;
+};
+
+export type DeclarationSize = {
+    cpu?: DeclarationSizeValue;
+    memory_mib?: DeclarationSizeValue;
+    disk_mib?: DeclarationSizeValue;
+};
+
+export type DeclarationSizeValue = DeclarationPositiveNumber | [
+    DeclarationPositiveNumber,
+    DeclarationPositiveNumber
+];
+
+export type DeclarationDefaultSize = 'unknown' | {
+    cpu: DeclarationPositiveNumber;
     memory_mib: number;
     disk_mib?: number;
-};
+} | (string & {});
 
-export type Gate = 'unsupported' | Array<Variant>;
+export type DeclarationNumberOrUnknown = DeclarationPositiveNumber | DeclarationAtLeast | 'unlimited' | 'unknown' | (string & {});
 
-export type Kernel = 'shared' | 'filtered' | 'dedicated' | 'unknown';
+export type DeclarationStringListOrUnknown = 'unknown' | Array<string> | (string & {});
 
-export type KnobValue = string | boolean | number | Array<string | boolean | number> | AtLeast;
-
-export type Needs = {
+export type DeclarationNeeds = {
     [key: string]: Array<string>;
 };
 
-export type NumberOrUnknown = PositiveNumber | AtLeast | 'unlimited' | 'unknown';
-
-export type PolicyValue = 'deny_all' | 'allowlist' | 'denylist' | 'open' | 'unknown' | Array<'deny_all' | 'allowlist' | 'denylist' | 'open'>;
-
-export type PositiveNumber = number;
-
-export type Size2 = {
-    cpu?: SizeValue;
-    memory_mib?: SizeValue;
-    disk_mib?: SizeValue;
-};
-
-export type SizeCeiling = {
-    cpu: PositiveNumber;
-    memory_mib: number;
-};
-
-export type SizeValue = PositiveNumber | [
-    PositiveNumber,
-    PositiveNumber
-];
-
-export type StringListOrUnknown = 'unknown' | Array<string>;
-
-export type UnmetLimits = {
+export type DeclarationUnmetLimits = {
     sizes?: {
-        [key: string]: SizeCeiling | 'unknown';
+        [key: string]: DeclarationSizeCeiling | 'unknown' | (string & {});
     };
     [key: string]: {
-        [key: string]: number | 'unknown';
+        [key: string]: number | 'unknown' | (string & {});
     } | {
-        [key: string]: SizeCeiling | 'unknown';
+        [key: string]: DeclarationSizeCeiling | 'unknown' | (string & {});
     } | undefined;
 };
 
-export type Variant = unknown & {
-    on_idle?: KnobValue;
-    keeps?: KnobValue;
-    custom_idle_time?: BooleanOrUnknown;
-    auto_wake?: BooleanOrUnknown;
-    access?: KnobValue;
-    credential?: KnobValue;
-    revocable?: BooleanOrUnknown;
-    link_lifetime_seconds?: NumberOrUnknown;
-    websocket?: BooleanOrUnknown;
-    loopback?: BooleanOrUnknown;
-    any_port?: BooleanOrUnknown;
-    survives_pause?: BooleanOrUnknown;
+export type DeclarationSizeCeiling = {
+    cpu: DeclarationPositiveNumber;
+    memory_mib: number;
+};
+
+export type DeclarationLifetimeTimer = {
+    enforced_by: 'provider' | 'router' | (string & {});
+    counts_paused_time: DeclarationBooleanOrUnknown;
+    at_end: 'paused' | 'stopped' | 'destroyed' | 'unknown' | Array<'paused' | 'stopped' | 'destroyed' | (string & {})> | (string & {});
+    adjustable?: DeclarationBooleanOrUnknown;
+    clearable?: DeclarationBooleanOrUnknown;
+    step_seconds?: number | 'unknown' | (string & {});
+    counts_from?: 'create' | 'ready' | 'unknown' | (string & {});
+    min_seconds?: number | 'unknown' | (string & {});
+    after_resume?: 'same' | 'pauses' | 'unknown' | (string & {});
+};
+
+export type DeclarationGates = {
+    fuse_mount?: DeclarationGate;
+    idle_shutdown?: DeclarationGate;
+    pause_resume?: DeclarationGate;
+    previews?: DeclarationGate;
+    network_lockdown?: DeclarationGate;
+    hidden_secrets?: DeclarationGate;
+    snapshots?: DeclarationGate;
+    volumes?: DeclarationGate;
+    custom_images?: DeclarationGate;
+    processes?: DeclarationGate;
+    user_selection?: DeclarationGate;
+    terminal?: DeclarationGate;
+    docker?: DeclarationGate;
+    tcp_ports?: DeclarationGate;
+    desktop?: DeclarationGate;
+    file_links?: DeclarationGate;
+};
+
+export type DeclarationGate = 'unsupported' | Array<DeclarationVariant> | (string & {});
+
+export type DeclarationVariant = unknown & {
+    on_idle?: DeclarationKnobValue;
+    keeps?: DeclarationKnobValue;
+    custom_idle_time?: DeclarationBooleanOrUnknown;
+    auto_wake?: DeclarationBooleanOrUnknown;
+    access?: DeclarationKnobValue;
+    credential?: DeclarationKnobValue;
+    revocable?: DeclarationBooleanOrUnknown;
+    link_lifetime_seconds?: DeclarationNumberOrUnknown;
+    websocket?: DeclarationBooleanOrUnknown;
+    loopback?: DeclarationBooleanOrUnknown;
+    any_port?: DeclarationBooleanOrUnknown;
+    survives_pause?: DeclarationBooleanOrUnknown;
     reserved_ports?: Array<number>;
-    policy?: PolicyValue;
-    changeable?: BooleanOrUnknown;
-    switchable?: BooleanOrUnknown;
-    rotates?: BooleanOrUnknown;
-    scrubs_responses?: BooleanOrUnknown;
-    header_templates?: BooleanOrUnknown;
-    transparent?: BooleanOrUnknown;
-    injection?: KnobValue;
-    intercepts?: KnobValue;
-    original_after?: KnobValue;
-    deletable?: BooleanOrUnknown;
-    retention_seconds?: NumberOrUnknown;
-    sharing?: KnobValue;
-    read_only_mounts?: BooleanOrUnknown;
-    kind?: KnobValue;
-    source?: KnobValue;
-    prepared?: BooleanOrUnknown;
-    runs_entrypoint?: BooleanOrUnknown;
-    build_context?: BooleanOrUnknown;
-    image_config?: KnobValue;
-    image_defaults?: BooleanOrUnknown;
-    networking?: KnobValue;
-    tls?: KnobValue;
-    live_view?: BooleanOrUnknown;
-    operations?: KnobValue;
-    user_selection?: BooleanOrUnknown;
-    max_ports?: NumberOrUnknown;
-    max_allow?: NumberOrUnknown;
-    max_deny?: NumberOrUnknown;
-    allow_wildcards?: BooleanOrUnknown;
-    inject_wildcards?: BooleanOrUnknown;
-    entry_kinds?: 'unknown' | Array<'names' | 'addresses'>;
-    max_mounts?: NumberOrUnknown;
-    max_tcp_ports?: NumberOrUnknown;
-    max_inject_into?: NumberOrUnknown;
-    idle_seconds?: PositiveNumber;
+    policy?: DeclarationPolicyValue;
+    changeable?: DeclarationBooleanOrUnknown;
+    switchable?: DeclarationBooleanOrUnknown;
+    rotates?: DeclarationBooleanOrUnknown;
+    scrubs_responses?: DeclarationBooleanOrUnknown;
+    header_templates?: DeclarationBooleanOrUnknown;
+    transparent?: DeclarationBooleanOrUnknown;
+    injection?: DeclarationKnobValue;
+    intercepts?: DeclarationKnobValue;
+    original_after?: DeclarationKnobValue;
+    deletable?: DeclarationBooleanOrUnknown;
+    retention_seconds?: DeclarationNumberOrUnknown;
+    sharing?: DeclarationKnobValue;
+    read_only_mounts?: DeclarationBooleanOrUnknown;
+    kind?: DeclarationKnobValue;
+    source?: DeclarationKnobValue;
+    prepared?: DeclarationBooleanOrUnknown;
+    runs_entrypoint?: DeclarationBooleanOrUnknown;
+    build_context?: DeclarationBooleanOrUnknown;
+    image_config?: DeclarationKnobValue;
+    image_defaults?: DeclarationBooleanOrUnknown;
+    networking?: DeclarationKnobValue;
+    tls?: DeclarationKnobValue;
+    live_view?: DeclarationBooleanOrUnknown;
+    operations?: DeclarationKnobValue;
+    user_selection?: DeclarationBooleanOrUnknown;
+    max_ports?: DeclarationNumberOrUnknown;
+    max_allow?: DeclarationNumberOrUnknown;
+    max_deny?: DeclarationNumberOrUnknown;
+    allow_wildcards?: DeclarationBooleanOrUnknown;
+    inject_wildcards?: DeclarationBooleanOrUnknown;
+    entry_kinds?: 'unknown' | Array<'names' | 'addresses' | (string & {})> | (string & {});
+    max_mounts?: DeclarationNumberOrUnknown;
+    max_tcp_ports?: DeclarationNumberOrUnknown;
+    max_inject_into?: DeclarationNumberOrUnknown;
+    idle_seconds?: DeclarationPositiveNumber;
     ports?: Array<number>;
     allow?: Array<string>;
     deny?: Array<string>;
@@ -1398,119 +1756,72 @@ export type Variant = unknown & {
     image?: string | {
         [key: string]: unknown;
     };
-    resizes_on_restore?: BooleanOrUnknown;
-    input?: BooleanOrUnknown;
-    cancel?: BooleanOrUnknown;
-    reattach?: BooleanOrUnknown;
-    commands?: BooleanOrUnknown;
-    files_write?: BooleanOrUnknown;
-    process_start?: BooleanOrUnknown;
-    needs?: Needs;
+    resizes_on_restore?: DeclarationBooleanOrUnknown;
+    input?: DeclarationBooleanOrUnknown;
+    cancel?: DeclarationBooleanOrUnknown;
+    reattach?: DeclarationBooleanOrUnknown;
+    commands?: DeclarationBooleanOrUnknown;
+    files_write?: DeclarationBooleanOrUnknown;
+    process_start?: DeclarationBooleanOrUnknown;
+    needs?: DeclarationNeeds;
     conflicts?: Array<string>;
 };
 
-export type Gates = {
-    fuse_mount?: Gate;
-    idle_shutdown?: Gate;
-    pause_resume?: Gate;
-    previews?: Gate;
-    network_lockdown?: Gate;
-    hidden_secrets?: Gate;
-    snapshots?: Gate;
-    volumes?: Gate;
-    custom_images?: Gate;
-    processes?: Gate;
-    user_selection?: Gate;
-    terminal?: Gate;
-    docker?: Gate;
-    tcp_ports?: Gate;
-    desktop?: Gate;
-    file_links?: Gate;
-};
+export type DeclarationKnobValue = string | boolean | number | Array<string | boolean | number> | DeclarationAtLeast;
 
-export type LifetimeTimer = {
-    enforced_by: 'provider' | 'router';
-    counts_paused_time: BooleanOrUnknown;
-    at_end: 'paused' | 'stopped' | 'destroyed' | 'unknown' | Array<'paused' | 'stopped' | 'destroyed'>;
-    adjustable?: BooleanOrUnknown;
-    clearable?: BooleanOrUnknown;
-    step_seconds?: number | 'unknown';
-    counts_from?: 'create' | 'ready' | 'unknown';
-    min_seconds?: number | 'unknown';
-    after_resume?: 'same' | 'pauses' | 'unknown';
-};
+export type DeclarationPolicyValue = 'deny_all' | 'allowlist' | 'denylist' | 'open' | 'unknown' | Array<'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {})> | (string & {});
 
-export type Resources = {
-    kernel?: Kernel;
-    kernel_features?: 'unknown' | Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter'>;
-    outbound_traffic?: 'unknown' | Array<'http' | 'any_tcp' | 'udp'>;
-    outbound_ip_families?: 'unknown' | Array<'ipv4' | 'ipv6'>;
-    ipv4_destination_reach?: 'native' | 'nat64' | 'none' | 'unknown';
-    guest_reserved_tcp_ports?: 'unknown' | Array<number>;
-    files_write_executable_effect?: 'preserved' | 'may_clear' | 'unverified';
-    file_stream_max_bytes?: {
-        read?: BytesOrUnknown;
-        write?: BytesOrUnknown;
+export type DeclarationLimit = DeclarationNumberOrUnknown;
+
+export type RequestResources = {
+    cpu_min?: number;
+    memory_min_mib?: number;
+    disk_min_mib?: number;
+    extendable_lifetime?: boolean;
+    region?: string;
+    gpu_count?: number;
+    gpu_model?: string | Array<string>;
+    kernel?: 'shared' | 'filtered' | 'dedicated' | Array<'shared' | 'filtered' | 'dedicated' | (string & {})> | (string & {});
+    kernel_features?: Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter' | (string & {})>;
+    outbound_traffic?: Array<'http' | 'any_tcp' | 'udp' | (string & {})>;
+    outbound_ip_families?: Array<'ipv4' | 'ipv6' | (string & {})>;
+    long_running?: boolean;
+    size_is_ceiling?: boolean;
+    burstable?: boolean;
+    paused_retention_seconds?: number;
+    root?: 'by_default' | 'sudo' | 'per_command' | Array<'by_default' | 'sudo' | 'per_command' | (string & {})> | (string & {});
+    arch?: 'amd64' | 'arm64' | Array<'amd64' | 'arm64' | (string & {})> | (string & {});
+    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | Array<'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | (string & {})> | (string & {});
+    libc?: 'glibc' | 'musl' | Array<'glibc' | 'musl' | (string & {})> | (string & {});
+    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | Array<'process_killed' | 'sandbox_ended' | (string & {})> | (string & {});
+    run_seconds?: number;
+    process_seconds?: number;
+    egress_ips?: 'published_ranges' | 'dedicated' | Array<'published_ranges' | 'dedicated' | (string & {})> | (string & {});
+    inbound_from_sandboxes?: 'none' | 'same_account' | 'any_account' | Array<'none' | 'same_account' | 'any_account' | (string & {})> | (string & {});
+    data_retention?: 'none' | 'safety' | 'retained' | Array<'none' | 'safety' | 'retained' | (string & {})> | (string & {});
+    compliance?: Array<'soc2' | 'soc2_type2' | 'iso27001' | (string & {})>;
+    file_stream_bytes?: {
+        read?: number;
+        write?: number;
     };
-    long_running?: BooleanOrUnknown;
-    size_is_ceiling?: BooleanOrUnknown;
-    max_lifetime_seconds?: PositiveNumber | AtLeast | 'unlimited' | 'unknown';
-    sizes?: 'unknown' | Array<Size2>;
-    default_size?: DefaultSize;
-    disk_mib?: NumberOrUnknown;
-    regions?: StringListOrUnknown;
-    default_region?: string;
-    located_in?: StringListOrUnknown;
-    gpus?: StringListOrUnknown;
-    max_gpus?: NumberOrUnknown;
-    extendable_lifetime?: BooleanOrUnknown;
-    default_user?: string;
-    default_cwd?: string;
-    paused_retention_seconds?: NumberOrUnknown;
-    root?: 'unknown' | Array<'by_default' | 'sudo' | 'per_command'>;
-    arch?: 'unknown' | Array<'amd64' | 'arm64'>;
-    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | 'unknown';
-    libc?: 'glibc' | 'musl' | 'unknown';
-    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | 'unknown';
-    max_run_seconds?: NumberOrUnknown;
-    max_process_seconds?: NumberOrUnknown;
-    disk_in_memory?: BooleanOrUnknown;
-    egress_ips?: 'unknown' | Array<'published_ranges' | 'dedicated'>;
-    data_retention?: 'none' | 'safety' | 'retained' | 'unknown';
-    compliance?: 'unknown' | Array<'soc2' | 'soc2_type2' | 'iso27001'>;
-    needs?: Needs;
-    unmet_limits?: UnmetLimits;
 };
 
-export type Hostname = unknown | unknown;
-
-export type Image2 = string | {
-    dockerfile: string;
-} | {
-    private_oci: string;
-} | {
-    provider_artifact: string;
-    provider: ProviderName;
-};
-
-export type ProviderName = string;
-
-export type Requirements = {
+export type RequestRequirements = {
     fuse_mount?: {
         [key: string]: never;
     };
     idle_shutdown?: unknown & {
-        on_idle?: 'paused' | 'stopped' | 'destroyed' | Array<'paused' | 'stopped' | 'destroyed'>;
+        on_idle?: 'paused' | 'stopped' | 'destroyed' | Array<'paused' | 'stopped' | 'destroyed' | (string & {})> | (string & {});
         custom_idle_time?: boolean;
         auto_wake?: boolean;
         idle_seconds?: number;
     };
     pause_resume?: {
-        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory'>;
+        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory' | (string & {})> | (string & {});
     };
     previews?: {
-        access: 'any' | 'public' | 'private' | Array<'public' | 'private'>;
-        credential?: 'link' | 'header' | Array<'link' | 'header'>;
+        access: 'any' | 'public' | 'private' | Array<'public' | 'private' | (string & {})> | (string & {});
+        credential?: 'link' | 'header' | Array<'link' | 'header' | (string & {})> | (string & {});
         revocable?: boolean;
         link_lifetime_seconds?: number;
         websocket?: boolean;
@@ -1520,10 +1831,10 @@ export type Requirements = {
         ports: Array<number>;
     };
     network_lockdown?: unknown & {
-        policy: 'deny_all' | 'allowlist' | 'denylist' | 'open';
+        policy: 'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {});
         changeable?: boolean;
         switchable?: boolean;
-        switches_to?: Array<'deny_all' | 'allowlist' | 'denylist' | 'open'>;
+        switches_to?: Array<'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {})>;
         allow?: Array<string>;
         deny?: Array<string>;
     };
@@ -1531,28 +1842,28 @@ export type Requirements = {
         rotates?: boolean;
         scrubs_responses?: boolean;
         transparent?: boolean;
-        injection?: 'sets_header' | Array<'sets_header'>;
-        intercepts?: 'injected_hosts' | 'all_https' | Array<'injected_hosts' | 'all_https'>;
+        injection?: 'sets_header' | Array<'sets_header'> | (string & {});
+        intercepts?: 'injected_hosts' | 'all_https' | Array<'injected_hosts' | 'all_https' | (string & {})> | (string & {});
         header_templates?: boolean;
         headers?: Array<{
             name: string;
             prefix?: string;
             suffix?: string;
         }>;
-        inject_into: Array<Hostname>;
+        inject_into: Array<RequestHostname>;
     };
     snapshots?: {
-        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory'>;
-        original_after: 'any' | 'continues' | 'briefly_paused' | 'terminated' | Array<'continues' | 'briefly_paused' | 'terminated'>;
+        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory' | (string & {})> | (string & {});
+        original_after: 'any' | 'continues' | 'briefly_paused' | 'terminated' | Array<'continues' | 'briefly_paused' | 'terminated' | (string & {})> | (string & {});
         deletable?: boolean;
         retention_seconds?: number;
     };
     volumes?: {
-        sharing?: 'one_sandbox' | 'many_writers' | Array<'one_sandbox' | 'many_writers'>;
+        sharing?: 'one_sandbox' | 'many_writers' | Array<'one_sandbox' | 'many_writers' | (string & {})> | (string & {});
         read_only_mounts?: boolean;
-        kind: 'any' | 'filesystem' | 'object_store' | Array<'filesystem' | 'object_store'>;
+        kind: 'any' | 'filesystem' | 'object_store' | Array<'filesystem' | 'object_store' | (string & {})> | (string & {});
         mounts: Array<{
-            provider: ProviderName;
+            provider: RequestProviderName;
             volume: string;
             path: string;
             read_only?: boolean;
@@ -1562,7 +1873,7 @@ export type Requirements = {
         prepared?: boolean;
         runs_entrypoint?: boolean;
         image_defaults?: boolean;
-        image_config?: Array<'env' | 'workdir' | 'user'>;
+        image_config?: Array<'env' | 'workdir' | 'user' | (string & {})>;
         build_context?: boolean;
     };
     user_selection?: {
@@ -1579,17 +1890,17 @@ export type Requirements = {
         reattach?: boolean;
     };
     docker?: {
-        networking?: 'host' | Array<'host'>;
+        networking?: 'host' | Array<'host'> | (string & {});
     };
     tcp_ports?: {
-        tls: 'any' | 'none' | Array<'none'>;
+        tls: 'any' | 'none' | Array<'none'> | (string & {});
         ports: Array<number>;
     };
     desktop?: {
         live_view?: boolean;
     };
     file_links?: {
-        operations?: Array<'read' | 'write'>;
+        operations?: Array<'read' | 'write' | (string & {})>;
         user_selection?: boolean;
         link_lifetime_seconds?: number;
         revocable?: boolean;
@@ -1599,15 +1910,15 @@ export type Requirements = {
     } | {
         [key: string]: never;
     } | (unknown & {
-        on_idle?: 'paused' | 'stopped' | 'destroyed' | Array<'paused' | 'stopped' | 'destroyed'>;
+        on_idle?: 'paused' | 'stopped' | 'destroyed' | Array<'paused' | 'stopped' | 'destroyed' | (string & {})> | (string & {});
         custom_idle_time?: boolean;
         auto_wake?: boolean;
         idle_seconds?: number;
     }) | {
-        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory'>;
+        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory' | (string & {})> | (string & {});
     } | {
-        access: 'any' | 'public' | 'private' | Array<'public' | 'private'>;
-        credential?: 'link' | 'header' | Array<'link' | 'header'>;
+        access: 'any' | 'public' | 'private' | Array<'public' | 'private' | (string & {})> | (string & {});
+        credential?: 'link' | 'header' | Array<'link' | 'header' | (string & {})> | (string & {});
         revocable?: boolean;
         link_lifetime_seconds?: number;
         websocket?: boolean;
@@ -1616,36 +1927,36 @@ export type Requirements = {
         survives_pause?: boolean;
         ports: Array<number>;
     } | (unknown & {
-        policy: 'deny_all' | 'allowlist' | 'denylist' | 'open';
+        policy: 'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {});
         changeable?: boolean;
         switchable?: boolean;
-        switches_to?: Array<'deny_all' | 'allowlist' | 'denylist' | 'open'>;
+        switches_to?: Array<'deny_all' | 'allowlist' | 'denylist' | 'open' | (string & {})>;
         allow?: Array<string>;
         deny?: Array<string>;
     }) | {
         rotates?: boolean;
         scrubs_responses?: boolean;
         transparent?: boolean;
-        injection?: 'sets_header' | Array<'sets_header'>;
-        intercepts?: 'injected_hosts' | 'all_https' | Array<'injected_hosts' | 'all_https'>;
+        injection?: 'sets_header' | Array<'sets_header'> | (string & {});
+        intercepts?: 'injected_hosts' | 'all_https' | Array<'injected_hosts' | 'all_https' | (string & {})> | (string & {});
         header_templates?: boolean;
         headers?: Array<{
             name: string;
             prefix?: string;
             suffix?: string;
         }>;
-        inject_into: Array<Hostname>;
+        inject_into: Array<RequestHostname>;
     } | {
-        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory'>;
-        original_after: 'any' | 'continues' | 'briefly_paused' | 'terminated' | Array<'continues' | 'briefly_paused' | 'terminated'>;
+        keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory' | (string & {})> | (string & {});
+        original_after: 'any' | 'continues' | 'briefly_paused' | 'terminated' | Array<'continues' | 'briefly_paused' | 'terminated' | (string & {})> | (string & {});
         deletable?: boolean;
         retention_seconds?: number;
     } | {
-        sharing?: 'one_sandbox' | 'many_writers' | Array<'one_sandbox' | 'many_writers'>;
+        sharing?: 'one_sandbox' | 'many_writers' | Array<'one_sandbox' | 'many_writers' | (string & {})> | (string & {});
         read_only_mounts?: boolean;
-        kind: 'any' | 'filesystem' | 'object_store' | Array<'filesystem' | 'object_store'>;
+        kind: 'any' | 'filesystem' | 'object_store' | Array<'filesystem' | 'object_store' | (string & {})> | (string & {});
         mounts: Array<{
-            provider: ProviderName;
+            provider: RequestProviderName;
             volume: string;
             path: string;
             read_only?: boolean;
@@ -1654,7 +1965,7 @@ export type Requirements = {
         prepared?: boolean;
         runs_entrypoint?: boolean;
         image_defaults?: boolean;
-        image_config?: Array<'env' | 'workdir' | 'user'>;
+        image_config?: Array<'env' | 'workdir' | 'user' | (string & {})>;
         build_context?: boolean;
     } | {
         commands?: boolean;
@@ -1667,49 +1978,31 @@ export type Requirements = {
     } | {
         reattach?: boolean;
     } | {
-        networking?: 'host' | Array<'host'>;
+        networking?: 'host' | Array<'host'> | (string & {});
     } | {
-        tls: 'any' | 'none' | Array<'none'>;
+        tls: 'any' | 'none' | Array<'none'> | (string & {});
         ports: Array<number>;
     } | {
         live_view?: boolean;
     } | {
-        operations?: Array<'read' | 'write'>;
+        operations?: Array<'read' | 'write' | (string & {})>;
         user_selection?: boolean;
         link_lifetime_seconds?: number;
         revocable?: boolean;
     } | undefined;
 };
 
-export type RequestSchemaResources = {
-    cpu_min?: number;
-    memory_min_mib?: number;
-    disk_min_mib?: number;
-    extendable_lifetime?: boolean;
-    region?: string;
-    gpu_count?: number;
-    gpu_model?: string | Array<string>;
-    kernel?: 'shared' | 'filtered' | 'dedicated' | Array<'shared' | 'filtered' | 'dedicated'>;
-    kernel_features?: Array<'fuse' | 'ebpf' | 'nested_cgroups' | 'netfilter'>;
-    outbound_traffic?: Array<'http' | 'any_tcp' | 'udp'>;
-    outbound_ip_families?: Array<'ipv4' | 'ipv6'>;
-    long_running?: boolean;
-    size_is_ceiling?: boolean;
-    paused_retention_seconds?: number;
-    root?: 'by_default' | 'sudo' | 'per_command' | Array<'by_default' | 'sudo' | 'per_command'>;
-    arch?: 'amd64' | 'arm64' | Array<'amd64' | 'arm64'>;
-    package_manager?: 'apt' | 'apk' | 'dnf' | 'pacman' | 'none' | Array<'apt' | 'apk' | 'dnf' | 'pacman' | 'none'>;
-    libc?: 'glibc' | 'musl' | Array<'glibc' | 'musl'>;
-    on_memory_exhausted?: 'process_killed' | 'sandbox_ended' | Array<'process_killed' | 'sandbox_ended'>;
-    run_seconds?: number;
-    process_seconds?: number;
-    egress_ips?: 'published_ranges' | 'dedicated' | Array<'published_ranges' | 'dedicated'>;
-    data_retention?: 'none' | 'safety' | 'retained' | Array<'none' | 'safety' | 'retained'>;
-    compliance?: Array<'soc2' | 'soc2_type2' | 'iso27001'>;
-    file_stream_bytes?: {
-        read?: number;
-        write?: number;
-    };
+export type RequestHostname = unknown | unknown;
+
+export type RequestProviderName = string;
+
+export type RequestImage = string | {
+    dockerfile: string;
+} | {
+    private_oci: string;
+} | {
+    provider_artifact: string;
+    provider: RequestProviderName;
 };
 
 /**
@@ -1751,6 +2044,16 @@ export type FilePathQuery = FilePath;
  * 8 to 63 characters from `a-z 0-9 -`, starting with a letter or a digit (a UUID fits). Within 24 hours a repeated create with the same key never makes a second sandbox.
  */
 export type IdempotencyKey = string;
+
+/**
+ * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+ */
+export type IdempotencyKeyOptional = string;
+
+/**
+ * Only for a router (section 27): destroy without first saving the sandbox's `write` router volume, which loses what was written since its last save. Default false. A provider with no routed class refuses it.
+ */
+export type DiscardUnsaved = boolean;
 
 export type DiscoveryData = {
     body?: never;
@@ -1796,6 +2099,63 @@ export type DiscoveryResponses = {
 };
 
 export type DiscoveryResponse = DiscoveryResponses[keyof DiscoveryResponses];
+
+export type MatchData = {
+    body: CreateRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/match';
+};
+
+export type MatchErrors = {
+    /**
+     * The request is malformed, has an unknown field, or has a value out of range.
+     */
+    400: ErrorResponse;
+    /**
+     * The token is missing, wrong or expired.
+     */
+    401: ErrorResponse;
+    /**
+     * The account reached its plan, spending or concurrency limit.
+     */
+    402: ErrorResponse;
+    /**
+     * The token is valid but may not do this.
+     */
+    403: ErrorResponse;
+    /**
+     * The request names a class, region, size, image, section or value that this provider does not offer.
+     */
+    422: ErrorResponse;
+    /**
+     * The account sent too many requests.
+     */
+    429: ErrorResponse;
+    /**
+     * Any other failure on the provider's side.
+     */
+    500: ErrorResponse;
+    /**
+     * The provider cannot serve a valid request now: no capacity, or maintenance.
+     */
+    503: ErrorResponse;
+    /**
+     * The provider did not finish the operation in time.
+     */
+    504: ErrorResponse;
+};
+
+export type MatchError = MatchErrors[keyof MatchErrors];
+
+export type MatchResponses = {
+    /**
+     * The routes `create` would try, then the routes it ruled out.
+     */
+    200: MatchResult;
+};
+
+export type MatchResponse = MatchResponses[keyof MatchResponses];
 
 export type ListData = {
     body?: never;
@@ -1928,13 +2288,24 @@ export type CreateResponse = CreateResponses[keyof CreateResponses];
 
 export type DestroyData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
          */
         sandbox_id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Only for a router (section 27): destroy without first saving the sandbox's `write` router volume, which loses what was written since its last save. Default false. A provider with no routed class refuses it.
+         */
+        discard_unsaved?: boolean;
+    };
     url: '/v1/sandboxes/{sandbox_id}';
 };
 
@@ -2036,6 +2407,12 @@ export type GetResponse = GetResponses[keyof GetResponses];
 
 export type LabelsUpdateData = {
     body: LabelsUpdateRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -2102,6 +2479,12 @@ export type LabelsUpdateResponse = LabelsUpdateResponses[keyof LabelsUpdateRespo
 
 export type NetworkUpdateData = {
     body: NetworkUpdateRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -2168,6 +2551,12 @@ export type NetworkUpdateResponse = NetworkUpdateResponses[keyof NetworkUpdateRe
 
 export type RunData = {
     body: RunRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -2230,6 +2619,12 @@ export type RunResponse = RunResponses[keyof RunResponses];
 
 export type FilesRemoveData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -2381,6 +2776,10 @@ export type FilesWriteData = {
          * The size of the body in bytes, at most `limits.file_bytes`.
          */
         'Content-Length': number;
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -2607,6 +3006,12 @@ export type FilesListResponse = FilesListResponses[keyof FilesListResponses];
 
 export type FilesMkdirData = {
     body: MkdirRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -2673,6 +3078,12 @@ export type FilesMkdirResponse = FilesMkdirResponses[keyof FilesMkdirResponses];
 
 export type ProcessStartData = {
     body: ProcessStartRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -2998,6 +3409,12 @@ export type AccountCapacityResponse = AccountCapacityResponses[keyof AccountCapa
 
 export type FilesLinkData = {
     body: FileLinkRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3064,6 +3481,12 @@ export type FilesLinkResponse = FilesLinkResponses[keyof FilesLinkResponses];
 
 export type PauseData = {
     body: EmptyObject;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3130,6 +3553,12 @@ export type PauseResponse = PauseResponses[keyof PauseResponses];
 
 export type ResumeData = {
     body: ResumeRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3196,6 +3625,12 @@ export type ResumeResponse = ResumeResponses[keyof ResumeResponses];
 
 export type LifetimeExtendData = {
     body: LifetimeExtendRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3262,6 +3697,12 @@ export type LifetimeExtendResponse = LifetimeExtendResponses[keyof LifetimeExten
 
 export type ProcessCloseStdinData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3328,6 +3769,12 @@ export type ProcessCloseStdinResponse = ProcessCloseStdinResponses[keyof Process
 
 export type ProcessWriteStdinData = {
     body: Blob | File;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3402,6 +3849,12 @@ export type ProcessWriteStdinResponse = ProcessWriteStdinResponses[keyof Process
 
 export type ProcessCancelData = {
     body: EmptyObject;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3472,6 +3925,12 @@ export type ProcessCancelResponse = ProcessCancelResponses[keyof ProcessCancelRe
 
 export type PreviewLinkData = {
     body: PreviewRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3538,6 +3997,12 @@ export type PreviewLinkResponse = PreviewLinkResponses[keyof PreviewLinkResponse
 
 export type PreviewRevokeData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3608,6 +4073,12 @@ export type PreviewRevokeResponse = PreviewRevokeResponses[keyof PreviewRevokeRe
 
 export type TcpLinkData = {
     body: TcpLinkRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -3816,6 +4287,12 @@ export type SnapshotListResponse = SnapshotListResponses[keyof SnapshotListRespo
 
 export type SnapshotDeleteData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The snapshot id that the provider chose.
@@ -4149,6 +4626,12 @@ export type ImagePrepareResponse = ImagePrepareResponses[keyof ImagePrepareRespo
 
 export type ImageDeleteData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The prepared image id that the provider chose.
@@ -4444,6 +4927,12 @@ export type ImageCostResponse = ImageCostResponses[keyof ImageCostResponses];
 
 export type TerminalOpenData = {
     body: TerminalRequest;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -4510,6 +4999,12 @@ export type TerminalOpenResponse = TerminalOpenResponses[keyof TerminalOpenRespo
 
 export type TerminalReattachData = {
     body?: EmptyObject;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.
@@ -4580,6 +5075,12 @@ export type TerminalReattachResponse = TerminalReattachResponses[keyof TerminalR
 
 export type TerminalEndData = {
     body?: never;
+    headers?: {
+        /**
+         * Honoured on a class with `routed: true` (section 27); another provider may ignore it on this operation.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The sandbox id that the provider chose.

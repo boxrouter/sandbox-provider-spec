@@ -180,7 +180,7 @@ def test_every_fixture_the_suites_name_is_documented() -> None:
 class RecordingImages(ImageProvider, manifest=False):
     commands: list[list[str]] = []
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
         type(self).commands.append(list(request.argv))
         return await super().run(sandbox_id, request)
 
@@ -203,7 +203,7 @@ def test_the_prepared_oci_check_runs_through_sh_and_the_other_tests_keep_bash() 
 class PlainOciProvider(ImageProvider, manifest=False):
     """A provider whose plain OCI image has `sh` and no `bash`, like Alpine."""
 
-    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:
+    async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
         if request.argv[0] == "bash":
             return RunResult(127, "", "timeout: can't execute bash")
         return await super().run(sandbox_id, request)
