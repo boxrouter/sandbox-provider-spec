@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.6.5 — 2026-11-29
+
+- Docs: a sandbox is defined without an operating system. The README, the implementation guide, spec.md section 13 and Provider API section 13 now say that every sandbox in the specification is Linux today and that the specification is built so other operating systems can be added without changing anything a Linux provider or client relies on. The Linux-only baseline (a POSIX system with `bash` and `python3`) and the rules `scope/linux-is-the-default`, `scope/other-systems-are-additive` and `provider-api/other-systems-left-out` are unchanged.
+
 ## 0.6.4 — 2026-11-29
 
 - The region registry lists Archil's three public regions: `archil:aws-us-east-1` and `archil:aws-us-west-2` (US), and `archil:aws-eu-west-1` (IE). A request that names one of them in `resources.region` now matches a class that lists it, where a tool that lacked the registry entries read the identifier as `unknown`.
