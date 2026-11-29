@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.5.198 — 2026-11-29
+
+- GOVERNANCE: public releases come as weekly trains (the first release of each week, UTC, plus early releases for urgent fixes); `main` follows every change, so pin a published release.
+
 ## 0.5.197 — 2026-11-28
 
 - Spec: a discovery class states its operating system in `os` (1.x defines only `linux`, also what a class without `os` runs), and new rule `provider-api/other-systems-left-out` says a consumer leaves out every class that names a value it does not define, before it checks anything else in the class. This replaces Provider API section 13's claim that such a class is reached only by naming its id, which did not hold for a consumer that chooses classes by their facts. The Discovery schema accepts such a class unchecked; `from_json` leaves it out (a discovery with no other class, and a lone `SandboxClass` that names another system, are refused), so the HTTP client, the tester, `within` and the report digest never see it. Rule `scope/linux-is-the-default` is now tested instead of waived.
