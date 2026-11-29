@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.9.2 — 2026-11-29
+
+- The check-digest functions read each history file next to the suite (`historical-suite-rules.json`, `historical-create-lifetimes.json` and `historical-shared-digests.json`) once, instead of reading and parsing it again for every report row. Loading the roster of a large report set took about 45 seconds and now takes about 4. A history file that is rewritten is read again, and no digest or decision changes.
+
 ## 0.9.1 — 2026-11-29
 
 - Refreshed provider reports from the prober.
