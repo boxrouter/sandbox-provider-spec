@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.5.199 — 2026-11-29
+
+- Add a TypeScript client for any server that implements the Provider API, in `clients/typescript`: `SpsClient`, with one method for each required operation, types generated from the OpenAPI file, and a round trip against the served template. It is built from a checkout and is not published to a package registry; `make check-typescript` builds and tests it, and the wheel and the source archive do not carry it.
+
 ## 0.5.198 — 2026-11-29
 
 - GOVERNANCE: public releases come as weekly trains (the first release of each week, UTC, plus early releases for urgent fixes); `main` follows every change, so pin a published release.
