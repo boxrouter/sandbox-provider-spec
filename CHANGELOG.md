@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.9 — 2026-11-29
+
+- A reader leaves out a later minor's resource fact together with its `resources.needs` and `resources.unmet_limits` entries (rule `provider-api/unknown-words-left-out`), so a condition on a new fact no longer makes the whole class unusable to the matcher. A fact that this version defines keeps its entries when an unknown value leaves it out, and a condition on a fact that the class does not state is still kept.
+
 ## 0.7.8 — 2026-11-29
 
 - The READMEs say that the TypeScript client is not on npm yet, and how to build it from a release tag. A release of the client can be packed only when its README gives the npm install command.
