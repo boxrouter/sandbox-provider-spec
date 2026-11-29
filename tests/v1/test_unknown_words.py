@@ -40,7 +40,6 @@ from sandbox_provider_spec.v1.tester import TestOptions, run_tests
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = ROOT / "spec" / "provider-api-1.0-examples"
-RULE = "provider-api/unknown-words-left-out"
 
 
 def example(name: str) -> Any:
@@ -172,7 +171,7 @@ DISCOVERY_CASES: dict[str, tuple[Any, Callable[[Discovery], object], object]] = 
 }
 
 
-@pytest.mark.rule(RULE)
+@pytest.mark.rule("provider-api/unknown-words-left-out")
 @pytest.mark.parametrize("case", list(DISCOVERY_CASES))
 def test_a_discovery_reader_leaves_out_the_narrowest_unit(case: str) -> None:
     document, read, expected = DISCOVERY_CASES[case]
@@ -194,7 +193,7 @@ def test_the_strict_reader_refuses_each_word(case: str) -> None:
         from_json(Discovery, document, strict=True)
 
 
-@pytest.mark.rule(RULE)
+@pytest.mark.rule("provider-api/unknown-words-left-out")
 def test_result_fields_of_a_later_minor_are_left_out() -> None:
     capacity = changed("AccountCapacity", lambda d: d["starts"][0].__setitem__("new", 1))
     capacity["new_field"] = {"any": 1}
@@ -205,7 +204,7 @@ def test_result_fields_of_a_later_minor_are_left_out() -> None:
     assert from_json(Sandbox, sandbox) == from_json(Sandbox, example("Sandbox"))
 
 
-@pytest.mark.rule(RULE)
+@pytest.mark.rule("provider-api/unknown-words-left-out")
 def test_a_provider_time_of_a_new_kind_is_left_out() -> None:
     time = {"kind": "hibernated", "at": "2026-11-13T10:00:00Z", "source": "provider"}
     sandbox = changed("Sandbox", lambda d: d.__setitem__("times", [time]))
@@ -214,7 +213,7 @@ def test_a_provider_time_of_a_new_kind_is_left_out() -> None:
     assert len(from_json(SandboxPage, page).sandboxes) == len(example("SandboxPage")["sandboxes"])
 
 
-@pytest.mark.rule(RULE)
+@pytest.mark.rule("provider-api/unknown-words-left-out")
 def test_a_cost_line_of_a_new_item_leaves_the_provider_total_alone() -> None:
     """A consumer that adds up lines would count too little without one, so it gets none."""
 
@@ -257,7 +256,7 @@ def test_a_request_stays_strict() -> None:
         from_json(CreateRequest, changed("CreateRequest", lambda d: d.__setitem__("new", 1)))
 
 
-@pytest.mark.rule(RULE)
+@pytest.mark.rule("provider-api/unknown-words-left-out")
 def test_a_request_that_requires_a_word_this_version_does_not_define_is_refused() -> None:
     """So a requirement is never dropped and an unknown word never satisfies one."""
     requests: list[dict[str, Any]] = [
@@ -293,7 +292,7 @@ def _discover(document: Any, strict: bool) -> Discovery:
     return asyncio.run(read())
 
 
-@pytest.mark.rule(RULE)
+@pytest.mark.rule("provider-api/unknown-words-left-out")
 def test_the_http_client_reads_a_later_minor_and_strictly_refuses_it() -> None:
     document = resources(new_future_fact=True)
     assert "new_future_fact" not in _discover(document, strict=False).classes[0].resources
@@ -302,7 +301,7 @@ def test_the_http_client_reads_a_later_minor_and_strictly_refuses_it() -> None:
     assert raised.value.code == "provider_error"
 
 
-@pytest.mark.rule(RULE)
+@pytest.mark.rule("provider-api/unknown-words-left-out")
 def test_an_acknowledgement_with_a_field_of_a_later_minor_is_accepted() -> None:
     async def cancel(strict: bool) -> None:
         provider = _client(lambda _: httpx.Response(200, json={"new_field": 1}), strict)
@@ -342,7 +341,7 @@ def _terminal_output(strict: bool) -> list[bytes]:
     return asyncio.run(read())
 
 
-@pytest.mark.rule(RULE)
+@pytest.mark.rule("provider-api/unknown-words-left-out")
 def test_a_terminal_message_of_a_new_type_is_left_out() -> None:
     assert _terminal_output(strict=False) == [b"one", b"two"]
     with pytest.raises(SpsError):
