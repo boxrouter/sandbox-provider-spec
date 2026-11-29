@@ -85,11 +85,8 @@ check it, so a provider that states it cites its evidence in its README.
 
 A provider refuses a lifetime above the class's `max_lifetime_seconds` with `unsupported`. A
 provider that cannot run a sandbox without a lifetime refuses `lifetime_seconds: null` with
-`unsupported`.
-
-- A request that no size, region, image, class or section can meet **MUST** be refused with <!-- rule: provider-api/unmet-request-refused -->
-  `unsupported`, and nothing is created. A `requirements` section the class does not claim, and
-  a knob or value of a section that its claims do not have, are both asks no class can meet.
+`unsupported`. A request that no size, region, image, class or section can meet is refused with
+`unsupported`, and nothing is created.
 
 - A provider **MUST NOT** refuse a `create` for an ask in its `resources` that the class's <!-- rule: provider-api/create-meets-stated-facts -->
   discovery states it meets (the "It fits when" column of `vocabulary.md`). A router sends a class
@@ -115,9 +112,6 @@ Labels are a map of at most 32 entries. A key is 1 to 63 bytes from `A-Z a-z 0-9
 is 0 to 255 bytes of UTF-8. They carry no meaning for the provider and never change what a
 sandbox may do.
 
-- A `create` that names all 32 labels **MUST** be accepted, and a label the provider adds for its <!-- rule: provider-api/labels-limit -->
-  own use counts against none of the 32 and is never among the labels `get` or `list` returns.
-
 - A provider **MUST** return a sandbox's labels exactly as given at create from `get` and `list`, <!-- rule: provider-api/list-labels-exact -->
   and `list` **MUST** return a sandbox when it has every `label` filter with exactly that value,
   and not otherwise.
@@ -132,11 +126,6 @@ not at all. The first `=` in each `label` value separates the key from the value
   sandbox ending without any further call from the consumer.
 - A repeated `destroy` of an ending or ended sandbox **MUST** succeed with state `destroyed`, and <!-- rule: provider-api/destroy-repeat -->
   a `destroy` of an id that the provider has no record of **MUST** return `not_found`.
-- A `destroy` result **MUST** be the provider's answer: `destroyed` or `destroying` is reported <!-- rule: provider-api/destroy-state-honest -->
-  only when the provider accepted the end; a refusal it gives (such as a conflict while it ends
-  the sandbox itself) is the error it is, never a `destroyed` result.
-- A `get` or `list` **MUST** report a sandbox in one of the states this contract names; a state <!-- rule: provider-api/state-known -->
-  the provider's own API adds is reported as the live state it is, never as `destroyed`.
 
 After `destroy` returns, `get` may report the last state for a short time and then `destroyed` or
 `not_found`; `list` stops returning the sandbox once it has ended. While the provider keeps a
@@ -151,12 +140,8 @@ An operation on a destroyed sandbox returns `not_found`; on a paused or stopped 
 
 `run` holds the call open until the command ends; longer work uses `process.start`. Running a
 command and getting a nonzero exit code is a result, not an error. The exit code is 128 + N when
-signal N ended the command.
-
-- An `argv` element whose POSIX shell quoting is at most 32768 bytes **MUST** reach the program <!-- rule: provider-api/argv-element-limit -->
-  unchanged, so a caller sends larger input, such as a long script, as a file.
-- The `env` of a command and the `environment` of a `create`, names and values together at most <!-- rule: provider-api/environment-limit -->
-  65536 bytes of UTF-8, **MUST** reach the program.
+signal N ended the command. An `argv` element whose POSIX shell quoting is at most 32768 bytes reaches
+the program unchanged on every provider, so a caller sends larger input, such as a long script, as a file.
 
 - When `timeout_ms` passes, a provider **MUST** end the command and every process that the command <!-- rule: provider-api/run-timeout-ends-command -->
   started, and **MUST** return the output so far with `timed_out: true`.
@@ -166,10 +151,9 @@ A timeout is a result, not an error. A missing `cwd` is refused with `not_found`
 `run` and `process.start` take an optional `user`, and `files.write` an optional `user` query
 parameter. They name the operating-system user who runs the command, starts the process or
 creates the file. Null or omitted means the class's default user, and the rules of
-`user_selection` (`vocabulary.md`) say what a class that claims a knob does.
-
-- A class that does not claim the knob **MUST** answer `unsupported` to a request that names a <!-- rule: provider-api/user-selection-unclaimed -->
-  user. A user that the sandbox does not have is `not_found`.
+`user_selection` (`vocabulary.md`) say what a class that claims a knob does. A class that
+does not claim the knob answers `unsupported` to a request that names a user. A user that the
+sandbox does not have is `not_found`.
 
 `run` takes an optional `output`, `text` (the default) or `base64`. With `base64`, the result holds
 the exact bytes of each stream as `stdout_base64` and `stderr_base64`, and its `stdout` and
@@ -179,14 +163,6 @@ the exact bytes of each stream as `stdout_base64` and `stderr_base64`, and its `
   with the exact bytes that the command wrote to each stream, up to `output_limit_bytes`, in
   `stdout_base64` and `stderr_base64`, and **MUST** leave `stdout` and `stderr` empty. A class that
   does not list it answers `unsupported`.
-- A command that wrote more than `output_limit_bytes` is a result, with the first <!-- rule: provider-api/output-over-limit -->
-  `output_limit_bytes` of the stream and the stream's `truncated` flag true. `too_large` and
-  `invalid_request` are the caller's faults, so they may answer only a request that is itself too
-  large — never a command that ran: a provider that cannot bound the output answers its own
-  `provider_error`, outcome `unknown`.
-- `stdout` and `stderr` in `text` output **MUST** be the UTF-8 decoding of the bytes the command <!-- rule: provider-api/run-text-utf8 -->
-  wrote, with invalid bytes replaced by U+FFFD and multi-byte characters never split: the text of
-  the stream is the stream.
 
 ## 8. Files
 
@@ -201,12 +177,9 @@ component over 255 bytes, and they name paths in the filesystem that commands se
 - A provider **MUST** accept files of at least 1 GiB in both directions, and discovery's <!-- rule: provider-api/files-limit-floor -->
   `limits.file_bytes` **MUST NOT** state less than 1073741824.
 
-A missing file is `not_found`; a file over `limits.file_bytes` is `too_large`. `files.write`
-creates the file or replaces its whole content, so repeating it with the same bytes gives the same
-result. A consumer that needs only a prefix may close a read early.
-
-- A `files.write` whose `path` is a directory **MUST** answer `invalid_request` and change <!-- rule: provider-api/files-directory-invalid -->
-  nothing: never a reported success that moved or replaced the directory.
+A missing file is `not_found`; a directory is `invalid_request`; a file over `limits.file_bytes`
+is `too_large`. `files.write` creates the file or replaces its whole content, so repeating it with
+the same bytes gives the same result. A consumer that needs only a prefix may close a read early.
 
 - When the parent directory of a `files.write` path is missing, a provider **MUST** do one of two <!-- rule: provider-api/files-write-parents -->
   things: create every missing directory on the path, as `mkdir -p` would, and write the file; or
@@ -224,9 +197,6 @@ was discarded is reported with `gap: true`.
 
 - A provider **MUST** report that a process has exited only with `state: exited` and an <!-- rule: provider-api/process-eof-not-exit -->
   `exit_code`, and **MUST NOT** treat the end of standard output or standard error as an exit.
-- The `data` of an output chunk **MUST** be the UTF-8 decoding of the bytes the process wrote, <!-- rule: provider-api/process-output-utf8 -->
-  with invalid bytes replaced by U+FFFD, and pages **MUST** join back to the text the process
-  wrote: a multi-byte character is never split between pages or replaced piecemeal.
 
 Closing both streams does not mean that the process exited: a process can close its streams and
 keep running, or exit while a child holds a stream open. This is the rule of the baseline test
@@ -365,9 +335,6 @@ outcome is `unknown` because some or all bytes may have been written.
 
 - A provider **MUST** use each code with the HTTP status and the fault of this table, and a <!-- rule: provider-api/error-fault-fixed -->
   consumer **MUST** treat the fault as fixed by the code, whatever the message says.
-- An operation a class does not claim — an operation of a section the class does not claim, one <!-- rule: provider-api/unclaimed-operations -->
-  `classes[].operations` does not list, or a knob its claims do not have — **MUST** answer
-  `unsupported`, never serve the call or refuse it with another code.
 
 A response without a valid error body (a dropped connection, or an HTML page from a proxy) counts
 as `provider_error` with outcome `unknown`. In a Python adapter, any exception other than

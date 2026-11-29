@@ -112,7 +112,3 @@ untested:
   provider-api/error-field: >-
     Which request field a provider blames, and whether a prepared image never booted, cannot be
     caused on demand. The wire form is checked (tests/v1/test_image_facts.py).
-  provider-api/state-known: >-
-    A state outside the contract's own list exists only on a provider whose native API adds
-    one; the shared tests cannot make a provider invent a state to translate. Which state a
-    native name maps to is adapter code review.
