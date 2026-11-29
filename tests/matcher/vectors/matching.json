@@ -1067,6 +1067,57 @@
       }
     },
     {
+      "id": "burstable-fits-a-class-that-offers-it",
+      "provider": "global-disk",
+      "request": {
+        "resources": {
+          "cpu_min": 2,
+          "memory_min_mib": 4096,
+          "burstable": true
+        }
+      },
+      "rules": [
+        "facts/burstable"
+      ],
+      "expect": {
+        "eligible": [
+          "global-disk"
+        ],
+        "chosen": "global-disk",
+        "results": {
+          "global-disk": {
+            "eligible": true
+          }
+        }
+      }
+    },
+    {
+      "id": "burstable-unknown-does-not-fit",
+      "provider": "gamma",
+      "request": {
+        "resources": {
+          "cpu_min": 2,
+          "memory_min_mib": 4096,
+          "burstable": true
+        }
+      },
+      "rules": [
+        "matching/unknown-is-no",
+        "facts/burstable"
+      ],
+      "expect": {
+        "eligible": [],
+        "results": {
+          "gamma": {
+            "eligible": false,
+            "failure_reasons": [
+              "resource_unknown"
+            ]
+          }
+        }
+      }
+    },
+    {
       "id": "size-ceiling-unknown-does-not-fit",
       "provider": "gamma",
       "request": {

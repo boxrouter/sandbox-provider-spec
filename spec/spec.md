@@ -155,7 +155,7 @@ stopped one look the same from inside; they differ in the operation that brings 
    ports named when the sandbox was created, another pauses only sandboxes created as
    persistent. A tool that creates a sandbox for a request **MUST**, when it creates it, <!-- rule: tools/configure-gates-at-creation -->
    configure every gate the request names and provision what the request asks of the
-   facts: the size, with a CPU and memory ceiling when `size_is_ceiling: true`, architecture and egress addresses chosen, the region pinned,
+   facts: the size, with a CPU and memory ceiling when `size_is_ceiling: true`, reserved only at the class's smallest allocation when `burstable: true`, architecture and egress addresses chosen, the region pinned,
    `lifetime_seconds` with its `at_end`, and `long_running`; run commands as root the way the
    match granted, and with timeouts long enough for `run_seconds` and `process_seconds`; and
    set whatever the provider needs at creation to meet the baseline, such as opening
@@ -268,7 +268,7 @@ the request names it.
 
 | Group | Facts |
 | --- | --- |
-| Allocation | `sizes`, `size_is_ceiling`, `disk_mib`, `disk_in_memory` |
+| Allocation | `sizes`, `size_is_ceiling`, `burstable`, `disk_mib`, `disk_in_memory` |
 | Memory | `on_memory_exhausted` |
 | Time | `max_lifetime_seconds`, `lifetime_timer`, `extendable_lifetime`, `long_running`, `max_run_seconds`, `max_process_seconds`, `paused_retention_seconds` |
 | Place | `regions`, `located_in`, `egress_ips` |
@@ -288,7 +288,7 @@ A request is a JSON or YAML object with these keys, all optional:
 | Key | Meaning |
 | --- | --- |
 | `requirements` | The gates the program relies on, each with the knobs it relies on and the settings for the sandbox. An extension key is `x-` followed by a provider name: lowercase letters or digits in non-empty segments separated by single hyphens, such as `x-acme-cloud`. Other `x-` forms are refused. |
-| `resources` | What the program asks of the facts: `cpu_min`, `memory_min_mib`, `on_memory_exhausted`, `disk_min_mib`, `size_is_ceiling`, `region`, `gpu_model`, `gpu_count`, `kernel`, `kernel_features`, `long_running`, `extendable_lifetime`, `paused_retention_seconds`, `root`, `arch`, `package_manager`, `libc`, `run_seconds`, `process_seconds`, `egress_ips`, `outbound_traffic`, `data_retention`, `compliance` and `file_stream_bytes`. |
+| `resources` | What the program asks of the facts: `cpu_min`, `memory_min_mib`, `on_memory_exhausted`, `disk_min_mib`, `size_is_ceiling`, `burstable`, `region`, `gpu_model`, `gpu_count`, `kernel`, `kernel_features`, `long_running`, `extendable_lifetime`, `paused_retention_seconds`, `root`, `arch`, `package_manager`, `libc`, `run_seconds`, `process_seconds`, `egress_ips`, `outbound_traffic`, `data_retention`, `compliance` and `file_stream_bytes`. |
 | `lifetime_seconds` | How long the sandbox must be able to run continuously. `null` asks for a sandbox with no lifetime: it runs until the caller destroys it, so `at_end` must be left out, and only a provider that never ends a sandbox fits it ([matching](matching.md)). |
 | `at_end` | The state the sandbox ends in when its lifetime runs out: `destroyed` or `paused`. |
 | `image` | The environment the program brings. Left out, the sandbox starts from the provider's own default environment. A string is a public OCI image reference; `{"private_oci": "<reference>"}` names an OCI image in a registry requiring a username and password or token. The tool supplies those credentials separately at creation; they never appear in the request. `{"dockerfile": ...}` holds the Dockerfile's text to build, such as `{"dockerfile": "FROM alpine"}`; `{"provider_artifact": ..., "provider": ...}` names an image, template or snapshot that one provider holds. The Dockerfile's build context is supplied by the tool when it creates the image and is not part of the request. `requirements.custom_images.prepared: true` asks the provider to prepare the source before creation and boot the prepared artifact. |

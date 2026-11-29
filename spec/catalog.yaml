@@ -427,6 +427,7 @@ resources:
   outbound_ip_families: {kind: all_of, values: [ipv4, ipv6]}
   long_running: {kind: yes_no}
   size_is_ceiling: {kind: yes_no}
+  burstable: {kind: yes_no}
   paused_retention_seconds: {kind: number, greater_than: 0}
   root: {kind: pick, values: [by_default, sudo, per_command], list: true}
   arch: {kind: pick, values: [amd64, arm64], list: true}
@@ -449,6 +450,7 @@ declaration_resources:
   sizes: {}
   default_size: {}
   size_is_ceiling: {kind: yes_no}
+  burstable: {kind: yes_no}
   disk_mib: {}
   on_memory_exhausted: {values: [process_killed, sandbox_ended]}
   regions: {registry: regions, unknown_identifier: no_match}
@@ -486,6 +488,7 @@ resource_descriptions:
   sizes: "The CPU, memory and disk the provider allocates. Most providers tie CPU and memory together, so sizes are combinations."
   default_size: "The allocation a create receives when the caller names no size and the driver omits a native size setting. It is a concrete {cpu, memory_mib} shape, with optional disk_mib, or unknown. Leave it out or use unknown when that path has not been established."
   size_is_ceiling: "A sandbox created with a declared size cannot use more CPU time or memory than that size, however many processes it runs."
+  burstable: "A sandbox can be created to use up to its declared size while only the smallest allocation the class offers is reserved for it, so it is guaranteed less than its size."
   disk_mib: "The CPU, memory and disk the provider allocates. Most providers tie CPU and memory together, so sizes are combinations."
   on_memory_exhausted: "What the provider ends when a process allocates more memory than the sandbox has: the process (process_killed) or the sandbox (sandbox_ended)."
   regions: "The regions a request can pin, and the countries a sandbox may run in when none is pinned."

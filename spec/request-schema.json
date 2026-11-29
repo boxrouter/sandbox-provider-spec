@@ -228,6 +228,7 @@
         "outbound_ip_families": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["ipv4", "ipv6"]}},
         "long_running": {"type": "boolean"},
         "size_is_ceiling": {"type": "boolean"},
+        "burstable": {"type": "boolean"},
         "paused_retention_seconds": {"type": "number", "exclusiveMinimum": 0},
         "root": {
           "oneOf": [

@@ -196,6 +196,7 @@ RESOURCE_ASKS: Final = (
     "kernel_features",
     "long_running",
     "size_is_ceiling",
+    "burstable",
     "paused_retention_seconds",
     "root",
     "arch",
@@ -241,7 +242,9 @@ ALL_OF_RESOURCES: Final = {
     "compliance": COMPLIANCE,
 }
 #: Resources a request can only ask for as `true`.
-YES_RESOURCES: Final = frozenset({"extendable_lifetime", "long_running", "size_is_ceiling"})
+YES_RESOURCES: Final = frozenset(
+    {"burstable", "extendable_lifetime", "long_running", "size_is_ceiling"}
+)
 #: Resources a request asks as a number of seconds, and the declared maximum each fits.
 SECONDS_RESOURCES: Final = {
     "paused_retention_seconds": "paused_retention_seconds",
@@ -280,6 +283,7 @@ DECLARATION_RESOURCES: Final = frozenset(
         "kernel_features",
         "long_running",
         "size_is_ceiling",
+        "burstable",
         "max_lifetime_seconds",
         "sizes",
         "default_size",
