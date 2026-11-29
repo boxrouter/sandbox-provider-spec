@@ -423,7 +423,8 @@ fields and vocabulary, and it never adds or changes an error code: the twelve co
 all of 1.x. Nothing that a 1.0 provider does becomes wrong in a later 1.x. A minor may require an
 operation that an earlier minor left optional, but only of a provider whose discovery states that
 minor or a later one; a consumer still handles providers of the earlier minor, which may leave it
-out. 1.1 requires `cost` (section 10). A consumer reads
+out. 1.1 requires `cost` (section 10), and 1.2 requires prepared images on every Linux class
+(section 19). A consumer reads
 `spec_version` and sends only the fields of that minor or older; because a provider refuses
 unknown request fields (section 2), a requirement is never dropped without notice. A 2.0 would be
 a new path (`/v2`), served beside `/v1` for a transition period.
@@ -781,6 +782,18 @@ provider's own domains.
   a `create` from the image **MUST** answer `not_found`. A repeated delete **MUST** succeed with
   state `deleted`, and an id that the provider has no record of is `not_found`. Deleting an image
   never affects a sandbox that was made from it.
+- A provider whose discovery states `spec_version` 1.2 or later **MUST** offer prepared images on <!-- rule: provider-api/images-required -->
+  every Linux class: the class lists the four image operations, claims a `custom_images` variant
+  with `source: oci` and `prepared: true`, and states `limits.image_context_bytes`. Its
+  `image.prepare` makes a ready image from an OCI source (an image at a digest in a public
+  registry, or the image layout of section 22 when it lists `image.prepare.oci_layout`), and a
+  `create` that names the prepared image starts a sandbox from it. A consumer that brings its own
+  image to every provider, as a router does, cannot use a class that runs only the provider's own
+  images, so from 1.2 these operations are required. A 1.0 or 1.1 provider may still leave them out
+  (section 13), and a class whose `os` is not `linux` is not bound by this rule. A provider that
+  charges for preparing or keeping an image also lists `image.cost` (section 22), whose amounts
+  come from its own records as section 10 says; the tester checks the operations and the claim,
+  and a provider that charges nothing for images lists no `image.cost`.
 
 ## 20. Preview access, lifetime and revocation
 

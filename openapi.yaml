@@ -4,11 +4,13 @@
 openapi: 3.1.0
 info:
   title: Sandbox Provider API
-  version: 1.1.0
+  version: 1.2.0
   summary: The operations that a sandbox provider implements.
   description: 'A provider implements ten required operations and any of the optional ones; a provider that states
 
-    `spec_version` 1.1 or later implements `cost` too. This file is the
+    `spec_version` 1.1 or later implements `cost` too, and one that states 1.2 or later implements the four
+
+    image operations on every Linux class. This file is the
 
     authority for the shapes of every request and result. The rules that span operations
 
@@ -1508,7 +1510,9 @@ paths:
         The provider reaches no registry: `config` and `digest` are the caller''s. The provider makes any OCI image or Dockerfile
         runnable and never treats one image differently by its name or reference. Returns once the provider has accepted the
         work, with state `preparing`, `ready` or `failed`; read `image_get` until `ready`. A repeat with the same key and
-        the same request returns the first image with status 201.'
+        the same request returns the first image with status 201. Required, with `image_get`, `image_list` and `image_delete`,
+        on every Linux class of a provider whose discovery states `spec_version` 1.2 or later, which prepares from an OCI
+        source (rule `provider-api/images-required`).'
       parameters:
       - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -2492,7 +2496,7 @@ components:
           type: integer
           minimum: 536870912
           description: Largest build context (the tar archive) that `image_prepare` accepts. Stated by a provider that lists
-            the image operations; at least 512 MiB.
+            the image operations; at least 512 MiB. Required when `spec_version` is 1.2 or later.
         account_cost_window_seconds:
           type: integer
           minimum: 1
@@ -2769,6 +2773,42 @@ components:
             limits:
               required:
               - cost_final_within_seconds
+      - if:
+          properties:
+            spec_version:
+              enum:
+              - '1.0'
+              - '1.1'
+        else:
+          properties:
+            limits:
+              required:
+              - image_context_bytes
+            classes:
+              items:
+                if:
+                  type: object
+                  required:
+                  - os
+                  properties:
+                    os:
+                      not:
+                        const: linux
+                else:
+                  type: object
+                  required:
+                  - operations
+                  properties:
+                    operations:
+                      allOf:
+                      - contains:
+                          const: image.prepare
+                      - contains:
+                          const: image.get
+                      - contains:
+                          const: image.list
+                      - contains:
+                          const: image.delete
       - if:
           properties:
             classes:

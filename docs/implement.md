@@ -40,6 +40,9 @@ Every provider implements these eleven operations. Paths are relative to your ba
 | `process.output` | `GET /v1/sandboxes/{sandbox_id}/processes/{process_id}/output` | Reads a process's output and exit status |
 | `cost` | `GET /v1/sandboxes/{sandbox_id}/cost` | Says what a sandbox cost, from your own records (see [Cost](#cost)) |
 
+Every Linux class also prepares images: `image.prepare`, `image.get`, `image.list` and
+`image.delete` (see [Prepared Images](#prepared-images)).
+
 Inside a sandbox, commands and the file operations see the same filesystem. A sandbox created
 without an image has `bash` and `python3` on its path, outbound HTTPS works, and sandbox code
 cannot reach instance metadata or host credentials. These rules most often catch implementers:
@@ -90,18 +93,20 @@ client relies on; open an issue before adding one.
 
 ```json
 {
-  "spec_version": "1.1",
+  "spec_version": "1.2",
   "provider": {"id": "example", "name": "Example Cloud"},
   "limits": {"file_bytes": 5368709120, "run_timeout_ms": 600000, "output_bytes": 16777216, "wait_ms": 60000,
              "process_output_bytes": 4194304, "process_retention_seconds": 3600, "list_limit": 1000,
-             "cost_final_within_seconds": 3600},
+             "cost_final_within_seconds": 3600, "image_context_bytes": 536870912},
   "classes": [{
     "id": "default", "name": "Linux container", "ready": true,
     "resources": {"regions": ["example:us-east"], "located_in": ["US"],
                   "sizes": [{"cpu": 2, "memory_mib": 2048}],
                   "default_size": {"cpu": 2, "memory_mib": 2048}, "max_lifetime_seconds": 86400},
     "lifetime_timer": {"enforced_by": "provider", "at_end": ["destroyed"], "counts_paused_time": false},
-    "gates": {"file_links": [{"operations": ["read", "write"], "link_lifetime_seconds": 3600}]},
+    "gates": {"file_links": [{"operations": ["read", "write"], "link_lifetime_seconds": 3600}],
+              "custom_images": [{"source": "oci", "prepared": true}]},
+    "operations": ["image.prepare", "image.get", "image.list", "image.delete"],
     "images": [{"id": "base", "default": true, "description": "Ubuntu 24.04 with bash and python3"}],
     "prices": [
       {"item": "cpu", "price_usd": "0.000014", "unit": "vcpu_second", "basis": "allocated"},
@@ -154,6 +159,37 @@ price, so list a free item with `"price_usd": "0"` and `"included": true`.
 ```
 
 A router that bills from your figures publishes what it asks of a provider on [its own page](https://boxrouter.ai/docs/providers/cost). A snapshot's own cost is `snapshot.cost` in the optional `snapshots` section.
+
+## Prepared Images
+
+Four operations prepare an image ahead of creation: `image.prepare`, `image.get`, `image.list` and
+`image.delete`. Every Linux class lists all four in `classes[].operations`, claims a
+`custom_images` variant with `source: oci` and `prepared: true`, and you state
+`limits.image_context_bytes` (at least 512 MiB). A router brings its own image to every provider,
+so a class that runs only your own images is of no use to it
+([rule `provider-api/images-required`](../spec/provider-api.md#19-prepared-images)). The least
+you need is to prepare from a public OCI image at a digest, or from the OCI image layout that the
+caller sends when you list `image.prepare.oci_layout` (below). A Dockerfile and a private OCI image
+are optional sources. The tester's `images.` tests check it, and a discovery of this version without
+the four operations fails the tester (`operation images differs`).
+
+- **The request.** `image.prepare` is one `multipart/form-data` request with an `Idempotency-Key`.
+  The part `request` comes first and holds the `source`, optional `resources` and `labels`. A
+  Dockerfile that copies files is followed by the part `context`, a tar archive. In Python you get
+  `context` as an async stream of bytes (and `context_size` when the caller knows it): read it once,
+  and never hold it whole.
+- **No registry.** `digest` and `config` (environment, working directory, user, entrypoint, command)
+  come from the caller, who resolved them. Apply `config` as the defaults of every sandbox made from
+  the image, and reach no registry. Registry credentials are write-only: never return or log them.
+- **Every image alike.** Make any OCI image or Dockerfile runnable, and never treat one image
+  differently by its name or reference. What you need to run an arbitrary image (an entrypoint, an
+  init wrapper) is part of your own build.
+- **The result.** A `PreparedImage` in state `preparing`, `ready` or `failed` (with an `error` body).
+  A consumer reads `image.get` until `ready`, then creates with
+  `image: {"provider_artifact": "<id>"}`. `image.delete` returns on acceptance, and afterwards the
+  id is `not_found`; a sandbox already made from the image is not affected.
+- **Image cost.** If you charge for preparing or keeping an image, list `image.cost` too (below), so
+  a consumer never reads your images as free. If you charge nothing for them, leave it out.
 
 ## Errors
 
@@ -261,7 +297,7 @@ and the `Provider` class reads it when your subclass is defined
 ```yaml
 provider_id: example          # a-z 0-9 -, 2 to 32 characters; also the entry point's name
 name: Example Cloud
-spec_version: "1.1"
+spec_version: "1.2"
 credential_fields:
   - {name: api_key, secret: true, description: "API key from the Example Cloud console"}
 api_domains: [api.example.com]
@@ -301,10 +337,12 @@ uvx --from "sandbox-provider-spec[http] @ git+https://github.com/boxrouter/sandb
 
 The tester runs the baseline and contract tests, then the tests of every optional section that
 your discovery claims, and deletes every sandbox that it created. It prints one line per test, then
-one per required operation, one for `cost` and one per claimed section, such as
+one per required operation, one for `cost`, one for `images` and one per claimed section, such as
 `operation create passed`; a status is `passed`, `differs`, `unsupported`, `not_run`, or `error`.
-When discovery states no `cost_final_within_seconds`, `cost` is `differs`. It writes a JSON report (`sps-report.json`) and exits 0 only when
-every test that it ran passed, `cost` included, and its cleanup is confirmed.
+When discovery states no `cost_final_within_seconds`, `cost` is `differs`; when a Linux class does not
+prepare images, `images` is `differs` and a line `images missing <class>: <what>` names what it lacks.
+It writes a JSON report (`sps-report.json`) and exits 0 only when every test that it ran passed,
+`cost` and `images` included, and its cleanup is confirmed.
 A full run also waits for a final cost, up to your `cost_final_within_seconds` after it destroys a
 sandbox, and for a sandbox to end at the lifetime that it asked for (60 seconds, plus up to 30). `--quick`
 skips the 1 GiB round trip and those waits while you iterate, and prints `not_run` for what it did
@@ -348,30 +386,6 @@ names and never follows a symbolic link, `files.remove` removes a link and never
 `labels.update` is a separate operation of the same kind: list it in `operations` and the tester's
 `labels.` test runs. It sets the labels that it is given, removes those given as the empty string,
 and leaves the rest, so that a reaper or a caller can mark a sandbox after it was created.
-
-### Prepared images
-
-Four operations prepare an image ahead of creation: `image.prepare`, `image.get`, `image.list` and
-`image.delete`. A provider that can build an image from an OCI image, a private OCI image or a
-Dockerfile lists all four, or none, in `classes[].operations`, claims `custom_images` knob
-`prepared`, and states `limits.image_context_bytes` (at least 512 MiB). They turn on when the tester
-passes its `images.` tests.
-
-- **The request.** `image.prepare` is one `multipart/form-data` request with an `Idempotency-Key`.
-  The part `request` comes first and holds the `source`, optional `resources` and `labels`. A
-  Dockerfile that copies files is followed by the part `context`, a tar archive. In Python you get
-  `context` as an async stream of bytes (and `context_size` when the caller knows it): read it once,
-  and never hold it whole.
-- **No registry.** `digest` and `config` (environment, working directory, user, entrypoint, command)
-  come from the caller, who resolved them. Apply `config` as the defaults of every sandbox made from
-  the image, and reach no registry. Registry credentials are write-only: never return or log them.
-- **Every image alike.** Make any OCI image or Dockerfile runnable, and never treat one image
-  differently by its name or reference. What you need to run an arbitrary image (an entrypoint, an
-  init wrapper) is part of your own build.
-- **The result.** A `PreparedImage` in state `preparing`, `ready` or `failed` (with an `error` body).
-  A consumer reads `image.get` until `ready`, then creates with
-  `image: {"provider_artifact": "<id>"}`. `image.delete` returns on acceptance, and afterwards the
-  id is `not_found`; a sandbox already made from the image is not affected.
 
 ### Run as a named user, exact output bytes
 
@@ -438,9 +452,9 @@ Other sections are set at create, with no operation of their own: `custom_images
 ## Versioning
 
 The URL path carries the major version (`/v1`), and `spec_version` in discovery and in the
-manifest carries `major.minor`: state the newest, `1.1`, as the template does. A minor release adds
+manifest carries `major.minor`: state the newest, `1.2`, as the template does. A minor release adds
 optional operations, request fields, result fields and vocabulary, and the twelve error codes stay
 fixed within a major, so what a provider does never becomes wrong in a later minor. A minor may
 require an operation that was optional before, only of a provider that states it: `1.1` requires
-`cost`. A consumer sends only the fields of the minor that you state. A new major would be a new
+`cost`, and `1.2` requires prepared images on every Linux class. A consumer sends only the fields of the minor that you state. A new major would be a new
 path.

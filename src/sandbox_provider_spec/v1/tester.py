@@ -102,6 +102,17 @@ NOT_APPLICABLE = frozenset(
 SNAPSHOT_COST_TEST = "snapshots.v1.cost"
 COST_TESTS = ("contract.cost", SNAPSHOT_COST_TEST)
 
+# From 1.2 every Linux class offers prepared images (contract section 19, rule
+# `provider-api/images-required`): the four operations, a `custom_images` variant that prepares from
+# an OCI source, and `limits.image_context_bytes`. These rows prove it: prepare from an OCI source
+# with its config, read the state, create from the image, delete it, list, and a repeated prepare.
+IMAGE_OPERATIONS = ("image.prepare", "image.get", "image.list", "image.delete")
+IMAGE_FLOOR_TESTS = (
+    "images.v1.prepare_oci",
+    "images.v1.idempotent_prepare",
+    "images.v1.get_and_list",
+)
+
 # `contract.cost_batch` needs an offered `cost.batch`: a provider that states no
 # `limits.cost_batch_max` has the operation `unsupported` and a run leaves the test out.
 COST_BATCH_TEST = "contract.cost_batch"
@@ -443,6 +454,59 @@ def cost_required(discovery: Discovery | None) -> bool:
         return int(discovery.spec_version.split(".", 1)[1]) >= 1
     except (IndexError, ValueError):
         return True
+
+
+def images_required(discovery: Discovery | None) -> bool:
+    """Whether discovery states a `spec_version` of 1.2 or later, which requires prepared images on
+    every Linux class (contract sections 13 and 19). A version that does not parse is held to the
+    newest rules."""
+    if discovery is None:
+        return False
+    try:
+        return int(discovery.spec_version.split(".", 1)[1]) >= 2
+    except (IndexError, ValueError):
+        return True
+
+
+def images_missing(discovery: Discovery | None) -> tuple[str, ...]:
+    """What each Linux class of a provider that must offer prepared images lacks, one entry per
+    class: `<class>: <what>`. Empty when nothing is required or nothing is missing."""
+    if discovery is None or not images_required(discovery):
+        return ()
+    missing: list[str] = []
+    for item in discovery.classes:
+        if getattr(item, "os", None) not in (None, "linux"):
+            continue
+        lacks = [name for name in IMAGE_OPERATIONS if name not in item.operations]
+        variants = (item.gates or {}).get("custom_images")
+        if not any(
+            isinstance(variant, Mapping)
+            and variant.get("source") == "oci"
+            and variant.get("prepared") is True
+            for variant in (variants if isinstance(variants, list) else ())
+        ):
+            lacks.append("custom_images {source: oci, prepared: true}")
+        if discovery.limits.image_context_bytes is None:
+            lacks.append("limits.image_context_bytes")
+        if lacks:
+            missing.append(f"{item.id}: {', '.join(lacks)}")
+    return tuple(missing)
+
+
+def images_status(discovery: Discovery | None, results: Sequence[Mapping[str, Any]]) -> str | None:
+    """The `operation images` verdict of a provider that must offer prepared images: `differs`
+    when a Linux class does not claim them, else the worst of the rows that prove them (`not_run`
+    when none ran). None for a provider of an earlier minor, which may leave them out."""
+    if not images_required(discovery):
+        return None
+    if images_missing(discovery):
+        return "differs"
+    rows = [
+        str(row["result"])
+        for row in results
+        if str(row["id"]) in IMAGE_FLOOR_TESTS and _applies(row)
+    ]
+    return _worst(rows) if rows else "not_run"
 
 
 _UNRESOLVED = object()
@@ -828,6 +892,7 @@ def _summary(
     discovery_status: str,
     cost_status: str,
     gates: Mapping[str, object],
+    images: str | None = None,
 ) -> list[str]:
     lines = [f"{row['id']} {_shown(row)}" for row in results]
     by_operation: dict[str, list[str]] = {name: [] for name in OPERATIONS}
@@ -848,6 +913,8 @@ def _summary(
         str(row["result"]) for row in results if str(row["id"]).startswith("contract.cost")
     ]
     lines += [f"operation {name} {_worst(by_operation[name])}" for name in OPERATIONS]
+    if images is not None:
+        lines.append(f"operation images {images}")
     lines += [f"section {name} {_worst(by_section[name])}" for name in by_section]
     return lines
 
@@ -979,12 +1046,15 @@ def run_tests(provider: Provider, options: TestOptions | None = None) -> Report:
             # that names its class accepts only a report of that class as evidence.
             document["class"] = options.sandbox_class
         sections: dict[str, list[str]] = {name: [] for name in claimed_sections(discovery)}
-        document.lines = _summary(results, discovery_status, cost_status, sections)
+        images = images_status(discovery, results)
+        document.lines = _summary(results, discovery_status, cost_status, sections, images)
+        document.lines += [f"images missing {entry}" for entry in images_missing(discovery)]
         if len(used) > 1 or options.sandbox_class is not None:
             document.lines += [_class_line(name, results) for name in used]
         document.all_passed = (
             discovery_status == "passed"
             and cost_status in ("passed", "unsupported", "not_run")
+            and images in (None, "passed", "not_run")
             and document["clean"] is True
             and all(row["result"] == "passed" for row in results if _applies(row))
         )
