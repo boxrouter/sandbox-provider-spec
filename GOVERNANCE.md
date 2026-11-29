@@ -49,6 +49,9 @@ yes/no knob, offering it means declaring it `true`.
   counts the tools and the files the package carries. It is not the Provider API version: a
   provider states that version as `spec_version` (`1.0`, `1.1`), and it changes only as
   [Provider API §13](spec/provider-api.md#13-versioning) says.
+- Public releases come as weekly trains: the first release of each week (UTC) is published, and the
+  maintainers publish a release between trains only for a fix that cannot wait. The repository's
+  `main` branch follows every change. Pin a published release, not `main`.
 - A patch release changes no file's meaning. It carries updated declarations and evidence,
   new run reports, new tests for existing values, new registry identifiers, and
   documentation.
