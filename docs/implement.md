@@ -47,7 +47,10 @@ cannot reach instance metadata or host credentials. These rules most often catch
 - **Credentials.** The bearer token is the only credential, and it decides the account. Never put
   it in a result, an error message, or a log line, and never send it to another host.
 - **Unknown fields.** Refuse a request field that the contract does not define, with
-  `invalid_request`. Add result fields only with the prefix `x-<provider_id>-`.
+  `invalid_request`. Add result fields only with the prefix `x-<provider_id>-`. Words of a later
+  minor are safe to state: a client of an older minor leaves out each one it does not define, in
+  the smallest unit that holds it, and reads the rest
+  ([rule `provider-api/unknown-words-left-out`](../spec/provider-api.md#2-requests-and-unknown-fields)).
 - **Formats and ids.** Times are RFC 3339 strings in UTC with a `Z` suffix, and money is a decimal
   string such as `"0.000014"`. You choose each id and never reuse it for another sandbox or process.
 - **Idempotent create.** Within 24 hours, a repeated `create` with the same `Idempotency-Key`
