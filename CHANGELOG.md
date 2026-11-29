@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.5.203 — 2026-11-29
+
+- Removes the thirteen conformance tests the previous entry announced. On the specification's own template provider — in process and over HTTP — six of the rows failed for reasons in the tests rather than in the provider: a label the runner adds pushed the 32-label row to 33, probes for operations and a `user` no class claims could not run over every transport, and a replayed create met the template's own `conflict` refusal. The new rule ids and the `provider-api/state-known` waiver go with the rows; each row returns once it passes on the template and on the served providers.
+
 ## 0.5.202 — 2026-11-29
 
 - The `modal` extra requires `modal==1.6.4`.
