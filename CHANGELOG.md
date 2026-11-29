@@ -3,6 +3,19 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.6.8 — 2026-11-29
+
+- Repository front page: `openapi.yaml` and `openapi.json` at the root hold the whole provider API
+in one OpenAPI 3.1 file with no outside references, so any OpenAPI generator can read it. They are
+generated from `spec/provider-api-1.0.openapi.yaml` by `make write`, `make check` fails when they
+are out of date, and the TypeScript client's types are generated from `openapi.yaml`. The README is
+now a short front page (get the specification, make a call, implement it, report a problem, and the
+compatibility promise); the longer explanation of the vocabulary and matching moved to
+`docs/overview.md`. Request examples moved to `docs/examples/requests/`, the Code of Conduct to
+`docs/`, the documentation scripts from `tools/` to `scripts/`, and the Markdown lint settings into
+`pyproject.toml`. A new documentation check fails on a version number in a heading or in the lead of
+a page; headings and leads say SPS. No rule, schema or declaration changed.
+
 ## 0.6.7 — 2026-11-29
 
 - Docs: the implementation guide tells providers that words of a later minor are safe to state, because a client of an older minor leaves out each one it does not define (rule `provider-api/unknown-words-left-out`).
