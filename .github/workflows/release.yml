@@ -59,5 +59,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd dist && sha256sum -- *.whl SOURCE.json > SHA256SUMS)
+          # "Latest" goes to the highest version, not to the release created last: tags can be
+          # pushed together and their runs finish in any order.
+          highest=$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##' \
+            | grep -E '^v[0-9]+[.][0-9]+[.][0-9]+$' | sort -V | tail -n 1)
+          latest=false
+          if [ "$highest" = "$GITHUB_REF_NAME" ]; then latest=true; fi
           gh release create "$GITHUB_REF_NAME" dist/*.whl dist/SOURCE.json dist/SHA256SUMS \
-            --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+            --verify-tag --title "$GITHUB_REF_NAME" --generate-notes --latest="$latest"
