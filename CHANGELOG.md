@@ -3,6 +3,20 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.7.0 — 2026-11-29
+
+- Provider API 1.2: prepared images become part of the baseline of every Linux class. A provider whose
+discovery states `spec_version` 1.2 or later lists `image.prepare`, `image.get`, `image.list` and
+`image.delete` on every Linux class, claims a `custom_images` variant with `source: oci` and
+`prepared: true`, states `limits.image_context_bytes`, prepares from an OCI source (an image at a
+digest in a public registry, or the OCI image layout), and starts a sandbox from the prepared image
+(rule `provider-api/images-required`). `image.cost` is required only of a provider that charges for
+images. 1.0 and 1.1 providers are unaffected, and a class of another operating system is left out.
+The Discovery schema refuses a 1.2 document whose Linux class lacks the four operations or the
+context limit; the tester prints `operation images` for a 1.2 provider, `differs` (and `images
+missing <class>: <what>`) when a Linux class lacks them, and fails the run. The guide moves Prepared
+Images out of the optional sections.
+
 ## 0.6.10 — 2026-11-29
 
 - The reading of a later minor's result (rule `provider-api/unknown-words-left-out`) moved from `v1/wire.py` to its own module, `v1/reading.py`, and passes the package's own type and lint checks; `from_json` behaves as before.
