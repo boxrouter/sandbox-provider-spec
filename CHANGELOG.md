@@ -3,6 +3,11 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.6.0 — 2026-11-29
+
+- A new resource ask and fact, `burstable`: the sandbox may use up to its declared size, while only
+the class's smallest allocation is reserved for it (rule `facts/burstable`).
+
 ## 0.5.205 — 2026-11-29
 
 - Tooling: the TypeScript client generator's embedded header lines are marked for the license
