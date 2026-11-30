@@ -3,6 +3,11 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.3 — 2026-11-30
+
+- `command_group`: the stop sends its signals through `sudo` first, with the `kill` of a shell. Before, a stop that did
+  not run as root left a process of another user running when that process ignored `TERM`.
+
 ## 0.10.2 — 2026-11-30
 
 - `sandbox_provider_spec.v1.command_group` is the one way a provider package ends a command inside a sandbox: the
