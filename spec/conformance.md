@@ -1060,6 +1060,8 @@ owned by that name before the create call. The driver always calls `api.trykubi.
 the desktop tests: create applies `requirements.desktop` (with `live_view`), `lifetime_seconds`
 (one hour when none is named), `labels` and `at_end: destroyed`, and any other input or section
 is `unsupported`. An exec that ends `lost` (the screen restarted) is a native failure.
+`files.exists` runs `test` in the screen, and any end other than exit code 0 or 1 is a native
+failure, never a missing path.
 Screenshots, pointer and keyboard input go through the screen's native screenshot and action
 calls, in the desktop's own pixel space, and the live link is the screen's view-only viewer
 link. Commands long-poll Kubi's exec for up to 25 seconds at a time, within the step's timeout

@@ -326,6 +326,14 @@ class KubiDriver(Driver):
     def files_exists(self, target: object, inputs: Inputs) -> Observation:
         path = text(inputs, "path").replace("'", "'\\''")
         ex = self._exec(screen(target), f"test -e '{path}' || test -L '{path}'")
+        status = str(ex.get("status"))
+        if status == "timed_out":
+            raise NativeFailure("timeout")
+        if status != "exited":
+            raise NativeFailure(status)
+        # `test` answers with 0 or 1; any other exit code says nothing about the path.
+        if ex.get("exit_code") not in (0, 1):
+            raise NativeFailure("path_check_failed")
         return {"exists": ex.get("exit_code") == 0}
 
     def process_start(self, target: object, inputs: Inputs) -> Observation:

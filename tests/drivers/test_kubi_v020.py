@@ -283,6 +283,40 @@ def test_a_lost_command_is_a_native_failure(monkeypatch: pytest.MonkeyPatch) -> 
         driver.run(_target(), {"bash_script": "sleep 5"})
 
 
+@pytest.mark.parametrize(
+    ("end", "exists"),
+    [
+        pytest.param({"status": "exited", "exit_code": 0}, True, id="there"),
+        pytest.param({"status": "exited", "exit_code": 1}, False, id="missing"),
+    ],
+)
+def test_files_exists_answers_from_the_exit_code(
+    monkeypatch: pytest.MonkeyPatch, end: dict[str, Any], exists: bool
+) -> None:
+    driver = _driver(monkeypatch, lambda _r: httpx.Response(200, json={"id": "ex_1", **end}))
+    assert driver.files_exists(_target(), {"path": "/tmp/a"}) == {"exists": exists}
+
+
+@pytest.mark.parametrize(
+    ("end", "code"),
+    [
+        pytest.param({"status": "lost"}, "lost", id="lost"),
+        pytest.param({"status": "lost", "exit_code": 1}, "lost", id="lost-with-a-code"),
+        pytest.param({"status": "killed", "exit_code": 137}, "killed", id="killed"),
+        pytest.param({"status": "timed_out"}, "timeout", id="timed-out"),
+        pytest.param({"status": "exited", "exit_code": 126}, "path_check_failed", id="other-code"),
+        pytest.param({"status": "exited"}, "path_check_failed", id="no-code"),
+    ],
+)
+def test_files_exists_never_reads_a_failed_exec_as_missing(
+    monkeypatch: pytest.MonkeyPatch, end: dict[str, Any], code: str
+) -> None:
+    driver = _driver(monkeypatch, lambda _r: httpx.Response(200, json={"id": "ex_1", **end}))
+    with pytest.raises(NativeFailure) as raised:
+        driver.files_exists(_target(), {"path": "/tmp/a"})
+    assert raised.value.code == code
+
+
 def test_a_create_whose_reply_never_came_is_cleaned_up_by_name(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
