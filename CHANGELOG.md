@@ -3,6 +3,14 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.19 — 2026-11-30
+
+- `command_deadline` sends its `TERM` and its delayed `KILL` from a session of their own. Before, a
+  command whose first process ended on `TERM` was answered during the grace, and a provider that then
+  ended the call's process group also ended the `KILL`, so a child that ignored `TERM` kept running.
+- The test `contract.run_timeout_ends_command` has a second case: the command's shell ends on `TERM`
+  and a child ignores it. The rules are unchanged. Earlier reports no longer stand for this test.
+
 ## 0.10.18 — 2026-11-30
 
 - GOVERNANCE.md and README.md now state the rule: a release that changes what implementers build against publishes as soon as it is tagged, never at the next weekly train.
