@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.24 — 2026-11-30
+
+- runcloud's local acceptance report and overhead report refreshed on the 0.2.5 adapter (verdict `ready`).
+
 ## 0.10.23 — 2026-11-30
 
 - Refreshed provider reports from the prober.
