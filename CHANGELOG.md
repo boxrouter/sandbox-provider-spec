@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.25 — 2026-11-30
+
+- Two shared conformance steps no longer ask more of the guest than the baseline's `bash` and `python3`: `run.utf8_output` sends the literal `€` rather than a `printf` `\u` escape, and the cloud-metadata fixture checks zipped lengths itself rather than calling `zip(..., strict=True)`, which needs Python 3.10.
+
 ## 0.10.24 — 2026-11-30
 
 - runcloud's local acceptance report and overhead report refreshed on the 0.2.5 adapter (verdict `ready`).
