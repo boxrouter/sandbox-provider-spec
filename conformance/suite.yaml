@@ -301,7 +301,11 @@ tests:
   - op: process.start
     target: box
     in:
-      bash_script: echo $$ >/tmp/sps-cancel-pid; exec sleep 180
+      bash_script: |-
+        trap '' TERM
+        sleep 180 & echo $! >/tmp/sps-cancel-child
+        echo $$ >/tmp/sps-cancel-pid
+        exec sleep 180
       timeout_ms: 240000
     as: proc
   - op: files.exists
@@ -320,6 +324,21 @@ tests:
         stopped: false
   - op: process.cancel
     target: proc
+  # The process and its child ignore TERM, so only KILL ends them. A provider may answer after
+  # TERM, and send KILL 5 seconds later: this check waits those 5 seconds and 3 more.
+  - op: run
+    target: box
+    in:
+      bash_script: |-
+        sleep 8
+        state=$(awk '{print $3}' /proc/$(cat /tmp/sps-cancel-child)/stat 2>/dev/null)
+        if [ -z "$state" ] || [ "$state" = Z ]; then echo gone; else echo alive; fi
+    expect:
+      equals:
+        stdout:
+          utf8: 'gone
+
+            '
   - op: fixture.process_state
     target: box
     in:
@@ -4994,6 +5013,7 @@ tests:
     target: box
     in:
       bash_script: |-
+        trap '' TERM
         child="${TMPDIR:-/tmp}/sps-timeout-child"
         echo before
         sleep 1000 & echo $! > "$child"
@@ -5004,11 +5024,13 @@ tests:
         timed_out: true
         stdout:
           utf8_contains: before
+  # The command ignores TERM, so only KILL ends it. A provider may answer at the deadline, after
+  # TERM, and send KILL 5 seconds later: this check waits those 5 seconds and 3 more.
   - op: run
     target: box
     in:
       bash_script: |-
-        sleep 2
+        sleep 8
         child="${TMPDIR:-/tmp}/sps-timeout-child"
         state=$(awk '{print $3}' /proc/$(cat "$child")/stat 2>/dev/null)
         if [ -z "$state" ] || [ "$state" = Z ]; then echo gone; else echo alive; fi
