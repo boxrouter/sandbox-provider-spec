@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.18 — 2026-11-30
+
+- GOVERNANCE.md and README.md now state the rule: a release that changes what implementers build against publishes as soon as it is tagged, never at the next weekly train.
+
 ## 0.10.17 — 2026-11-30
 
 - `providers/runcloud` carries its go-live evidence: the prober baseline, core and coverage
