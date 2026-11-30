@@ -121,9 +121,12 @@ async def connect_websocket(
 
     `addresses` answers what to dial for the URL's host and port, by default the public-only
     check, and TLS still verifies the host name. None dials the host as the system resolves it,
-    for a caller that has its own rule. `options` are `websockets`' own. A failure is
-    `websockets`' or an `OSError`, a refused address included.
+    for a URL on a host that the caller was configured with. The connection is direct, never
+    through an environment proxy: the address that is checked is the one that is dialed.
+    `options` are `websockets`' own. A failure is `websockets`' or an `OSError`, a refused
+    address included.
     """
+    options["proxy"] = None
     if addresses is None:
         return await _LinkConnect(url, open_timeout=timeout, **options)
     parts = urlsplit(url)

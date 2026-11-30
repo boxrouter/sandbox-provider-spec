@@ -105,8 +105,12 @@ def test_a_refused_host_is_not_dialed(monkeypatch: pytest.MonkeyPatch) -> None:
     assert not dialed
 
 
-def test_a_websocket_tries_the_next_address_and_keeps_the_urls_host() -> None:
+def test_a_websocket_tries_the_next_address_and_keeps_the_urls_host(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     hosts: list[str] = []
+    for name in ("http_proxy", "https_proxy"):  # the connection is direct all the same
+        monkeypatch.setenv(name, "http://127.0.0.1:9")
 
     async def addresses(_host: str, _port: int) -> tuple[str, ...]:
         return ("127.0.0.2", "127.0.0.1")  # nothing listens at the first one

@@ -28,7 +28,6 @@ from decimal import Decimal
 from typing import Any
 
 import httpx
-import websockets.asyncio.client
 import websockets.exceptions
 from sandbox_provider_spec.v1 import (
     ERROR_TABLE,
@@ -67,6 +66,7 @@ from sandbox_provider_spec.v1 import (
     Terminal,
     TerminalRequest,
 )
+from sandbox_provider_spec.v1.public_transport import connect_websocket
 
 from sps_provider_example.create_spec import (
     fingerprint,
@@ -126,8 +126,15 @@ Connect = Callable[[str, Mapping[str, str]], Any]
 
 async def _connect(url: str, headers: Mapping[str, str]) -> Any:
     try:
-        return await websockets.asyncio.client.connect(
-            url, additional_headers=dict(headers), proxy=None, compression=None, max_size=1 << 20
+        # This URL is on the configured endpoint, which may be this machine (`addresses=None`).
+        # A URL that your provider answers keeps the default: public addresses only.
+        return await connect_websocket(
+            url,
+            timeout=10,
+            addresses=None,
+            additional_headers=dict(headers),
+            compression=None,
+            max_size=1 << 20,
         )
     except (websockets.exceptions.WebSocketException, OSError):
         raise SpsError("unavailable", "Example Cloud's terminal is unreachable") from None

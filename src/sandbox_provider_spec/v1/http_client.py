@@ -989,7 +989,6 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-instan
                 addresses=self._terminal_addresses,
                 **options,
                 additional_headers=dict(link.headers),
-                proxy=None,
                 compression=None,
                 max_size=TERMINAL_FRAME_BYTES * 4,
             )
