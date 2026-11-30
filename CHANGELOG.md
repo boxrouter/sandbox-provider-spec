@@ -3,6 +3,16 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.15 — 2026-11-30
+
+- A client that `connections.provider_client` builds on httpx's own transport dials public
+  addresses only: a host with any other address is refused with a `ConnectError`, and the call is
+  not sent again. A package whose destination its caller configured passes `public_only=False`. A
+  transport that the caller supplies, and a connection through an environment proxy, are as before.
+- `public_transport.PublicNetworkBackend` starts the next address 250 ms after the one before, or
+  at once when an attempt fails, so that an address that never answers holds up no other.
+- `public_transport` imports `websockets` only when a WebSocket is opened.
+
 ## 0.10.14 — 2026-11-30
 
 - `oci_layout.build_layout` reads the registry through one client, which decides what may be
