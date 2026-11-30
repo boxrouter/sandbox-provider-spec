@@ -154,12 +154,9 @@ def _put(out: Json, key: str, value: Any) -> None:
 
 
 def _enc_size(value: Size) -> Json:
-    """`SandboxSize`: `disk_mib` is required, and null when the provider does not know it."""
-    return {
-        "cpu": _number(value.cpu),
-        "memory_mib": value.memory_mib,
-        "disk_mib": value.disk_mib,
-    }
+    out: Json = {"cpu": _number(value.cpu), "memory_mib": value.memory_mib}
+    _put(out, "disk_mib", value.disk_mib)
+    return out
 
 
 def _enc_provider_time(value: ProviderTime) -> Json:
@@ -279,7 +276,8 @@ def _enc_matched_route(value: MatchedRoute) -> Json:
     _put(out, "account", value.account)
     _put(out, "supply", value.supply)
     if value.size is not None:
-        out["size"] = _enc_size(value.size)
+        # `SandboxSize`: `disk_mib` is required, and null when the provider does not know it.
+        out["size"] = _enc_size(value.size) | {"disk_mib": value.size.disk_mib}
     _put(out, "lifetime_seconds", value.lifetime_seconds)
     _put(out, "max_lifetime_seconds", value.max_lifetime_seconds)
     _put(out, "reason", value.reason)
