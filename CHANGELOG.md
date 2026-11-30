@@ -3,6 +3,11 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.21 — 2026-11-30
+
+- A burstable sandbox reserves less than its size, and the provider chooses how much: the `burstable` description and
+  rule `tools/configure-gates-at-creation` no longer say that only the smallest allocation of the class is reserved.
+
 ## 0.10.20 — 2026-11-30
 
 - Refreshed provider reports from the prober.
