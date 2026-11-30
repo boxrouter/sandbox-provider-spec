@@ -1,109 +1,98 @@
 {
   "baseline": "not_run",
   "check_digests": {
-    "coverage.custom_images.build_context": "sha256:14ab0b44cf2ad16751a224f404ff31b78b6e2d7c0ec743a9b504379c1e16a622",
-    "coverage.custom_images.defaults.distro_dockerfile": "sha256:e9754ee7cf9aad32614477ed8807d30c23c238972f4d027cfc56db02c8150ce5",
-    "coverage.custom_images.defaults.dockerfile": "sha256:3b448eecd5ed78b644f48caa64fb154748a087daa303e028c0e83f72b476d08f",
-    "coverage.custom_images.defaults.registry": "sha256:a1f0b3d63cc6971a5dc2440f48acaf967072e22f484b40c4a416f2745158b4e5",
-    "coverage.custom_images.direct.oci": "sha256:7ee43edc39d890fad54c4e1d2e6d827c50a44e398780ad8cb0fc8d4444bc5b95",
-    "coverage.custom_images.prepare.delete": "sha256:2b6043575fc74d87e1756e452df7acaaa3251bd19c3effb179e9940fd024c09d",
-    "coverage.custom_images.prepare.dockerfile_context": "sha256:f0e21ced0c4903d7a41764b01de02342a969b4b29f9ee8e55b8cb419f456df79",
-    "coverage.custom_images.prepare.dockerfile_distro": "sha256:0e031f3578e5e994e3e0956ed87f7cd77d2b5beaefbca6dd777ec6196587ed03",
-    "coverage.custom_images.prepare.dockerfile_distro_context": "sha256:b8c6eeb4bcdbee6a0950a84cbaa6b020131b2ca8bf48161405a6784e5434aefa",
-    "coverage.custom_images.prepare.dockerfile_standard_base_context": "sha256:5cc60d792e07a6439e17018c1d4e6f8ce27002e500e68bbd59122fdea7c659d5",
-    "coverage.custom_images.prepare.idempotent": "sha256:8dd26e627ba5186e4903f6bfaed4367d9e716da189a1132e3fdeda6542fb5da4",
-    "coverage.custom_images.prepare.image_config.env": "sha256:cf96b2c371519a2312bf4fc49c9cf81551595db366fa026ceb590f424654d7d8",
-    "coverage.custom_images.prepare.image_config.user": "sha256:18eb884d6572d7965dc6dad385566e08441d46ba8192481b5cc8942780cc02b5",
-    "coverage.custom_images.prepare.image_config.workdir": "sha256:2c648d0cce8f4efb651d1586cb928763994eb37c10674dc689e76c88bced10c4",
-    "coverage.custom_images.prepare.registry": "sha256:d97079a22cd252faf7682d21f50454dced0ee33ffdbd52e80da5bd18da1e3190",
-    "coverage.custom_images.prepare.size": "sha256:86de0df37e55719baefd785cf407cba5919b2d7cd2aed8dab75d011351000491",
-    "coverage.custom_images.prepared_size_without_request": "sha256:9e4587731f282f7e0aef0c5f695903c2032b62f351c8953770a5aa2886d1c3c4",
-    "coverage.custom_images.private_oci": "sha256:14317614fcd7986173ad7d889fb98168da3f84a56997e3a4f97f8cb9c3efc4fa",
-    "coverage.custom_images.runs_entrypoint.false": "sha256:7ff67ea9da6876b0dc037a815c476f14e114a70f60d428a1f65d1e73ce53ad63",
-    "coverage.custom_images.runs_entrypoint.true": "sha256:f9f9936dde0e94e41eb7c1bafc49aa09d7f6955082eafe92e47c6e16358b68bb",
-    "coverage.desktop.control": "sha256:b5fbefcf6d21e1e04f297a4c7d291128cafa74e47a1a3ed17f399a2bdfdeff03",
-    "coverage.desktop.live_view": "sha256:9ca89d5fb10dff97bfbd5d6a34ceeb1ce7d135a70778842543578f1ae647eb4a",
-    "coverage.docker.host": "sha256:f67e3fcb93e65ea61921b238e12156b117be1bed2310034d28838343579fdcf5",
-    "coverage.facts.arch.amd64": "sha256:a5fa4550bfb5614f7f0b83faaf64b54c6c21f5ffac3dc0fe35ab83a8cc602c15",
-    "coverage.facts.arch.arm64": "sha256:7c386dbf81ce2f2ed81fdd6894a21a6b37f2f5ab499d3ffcb2256e2a85621750",
-    "coverage.facts.disk_in_memory.false": "sha256:15bd1b7fee5e4ac078361937a9bc5058fecd731560669ecd18558d20543f1029",
-    "coverage.facts.disk_in_memory.true": "sha256:53aeae07a246bd91c2c566a3a9daf9872e0523f182f5fcb0021a64f708fc622e",
-    "coverage.facts.guest_reserved_tcp_ports.8080": "sha256:7d4393d400856b7d0333e9e2e29c2ec409c5b28437fb54441a29283bb4c706ff",
-    "coverage.facts.ipv4_destination_reach.native": "sha256:304fc55a5b740a6f6762bae13440d12487babe00d86b95c7ac2967f839bf48e7",
-    "coverage.facts.kernel_features.ebpf": "sha256:e6ec4080e2bfb407cc1eb38a0c7483a68b502e6d7e094514a253859869f9090a",
-    "coverage.facts.kernel_features.fuse": "sha256:ac3e148a7a0c72bab08ac5bd75500e8175b322831208061ba951b16608e2856c",
-    "coverage.facts.kernel_features.nested_cgroups": "sha256:f19fc9fa44e09d791193ada7e3091ebcd489b26c4770f6af19a60a155f821caf",
-    "coverage.facts.kernel_features.netfilter": "sha256:92fc990b654b6bf3c732a353598a582cde1e08ec4ab811ebc9b1d07b6ca27537",
-    "coverage.facts.libc.glibc": "sha256:163dc282771dbd374bd52c74daf327aacc14efe93db349d981a505df953e2ab9",
-    "coverage.facts.libc.musl": "sha256:29309739cee967444d9ebe43e5cb0dfe0709fc87f7a76e86d99ff3ef2638c0bc",
-    "coverage.facts.max_lifetime.active": "sha256:6afddf652ab391c329fe714d1b2c5f1a8006cd92a6fc2fce301ac0d49b7f1dd5",
-    "coverage.facts.max_process": "sha256:d9b0258bef924e4c6bcd42e59465f42581ee764087d59ee68a427c2b7c76ba83",
-    "coverage.facts.max_run": "sha256:fa60384e0c70e381b21fd51c603bf847bb8867d0faaef918468ec1e33723d483",
-    "coverage.facts.on_memory_exhausted.process_killed": "sha256:bbcce9088970b1f7f3751ec2fca99bfa96538b83783564bfa68d208a535bc91e",
-    "coverage.facts.on_memory_exhausted.sandbox_ended": "sha256:41c247f48267f56bd272d5a023c7682746bc46df65e3fa5bffb0cb28ee5900e3",
-    "coverage.facts.outbound_ip_families.ipv4": "sha256:eab86f15728a77d203cab807ee009f11ea8e95b72c6cd2070c259d92882b5936",
-    "coverage.facts.outbound_ip_families.ipv6": "sha256:960efd5709724404fbf998042f0f51253688229f3296320f59335d5cdcafd2ab",
-    "coverage.facts.outbound_traffic.any_tcp": "sha256:8b0919afc6723b43e116dc114fc7b10a6073a69bfe6154d7914f6821309d7a1b",
-    "coverage.facts.outbound_traffic.http": "sha256:85f1c6d5c603cf2d81ffdea28923eafba22516f5624b6c151b0104309eff47b2",
-    "coverage.facts.outbound_traffic.udp": "sha256:bcc6d441bc0b045e3fb43876bc97b9019e1047a9487cde91356e6a771aed5b2e",
-    "coverage.facts.package_manager.apk": "sha256:cff80b91bf23c34467d2f01d79856a4ada2c65beeb65109cfc93ddcfa26d0f6a",
-    "coverage.facts.package_manager.apt": "sha256:48fd1fc11aaa475c513dd6af6f34d03bb7283395e28885cc268743b0d86a4996",
-    "coverage.facts.package_manager.dnf": "sha256:d52c1cc4e89b62fb1811ef1e5b6e109f603f7389201a474ed596d6355ceea8d5",
-    "coverage.facts.package_manager.none": "sha256:15be5cc805cbe32a9153e1cfd66542419ba55d7eec02983c685966e976e554bf",
-    "coverage.facts.package_manager.pacman": "sha256:277380618f645ff132ff8e493c207fbf439203b64e47369117340358888f15b5",
-    "coverage.facts.root.by_default": "sha256:2aecac67a485fa542758274144487a2b5556562c3e0e8d90f9f1d1c816f5333a",
-    "coverage.facts.root.per_command": "sha256:23dd5e9173794b5e82de3d06a0943d59ee939e20172d310fd043d993cb2c3ae1",
-    "coverage.facts.root.sudo": "sha256:86de18d285cd81fd1e5a98f43722bbf8d4c69f6755adef9d95467420603f1b53",
-    "coverage.facts.size_is_ceiling.false": "sha256:425bcb320195325779aa1f482950af69b6351d57588fa206e5957beac0b85e99",
-    "coverage.facts.size_is_ceiling.true": "sha256:78b92a65fef123cde277fc72ef65a0f5f0ce70df0608932748b369e2569ea37c",
-    "coverage.facts.sizes.delivered": "sha256:cbbf00d4e6745115ee49d8680d60c3b363d7443055b666aca004ffd61ef24b4c",
-    "coverage.guest_user.selectable": "sha256:48873968918bfe887022c2ad62569fb31e9fa66fad98cbdfa1af4075319e7899",
-    "coverage.hidden_secrets.injection.sets_header": "sha256:fc44e5d2831ea5eddb9f58c91709bc2d36c2abbc6a98c2d5a9827c303cb6c34d",
-    "coverage.hidden_secrets.intercepts.all_https": "sha256:c4dc35962b91bc5beeaed034ba5ec14a726f924b1e1a15de4343ffc8072df5d3",
-    "coverage.hidden_secrets.intercepts.injected_hosts": "sha256:2b742d65c806dc06a289de605fa5d429c90b2bdee5f329d6cf2accb23fc333a9",
-    "coverage.hidden_secrets.max_inject_into": "sha256:95f35ef292cd6935895da4df994ac0fe6f4e65c2917830179acb49020646b2c7",
-    "coverage.hidden_secrets.rotates.false": "sha256:bb553f23eb8d03fc2c897ee243d802fee92ada83cf806a5b998d924d8bdb40ba",
-    "coverage.hidden_secrets.rotates.true": "sha256:aee0866c17fe5f0dca13983080345c7cbab547d0ca93ebea3963e514aed0f5fc",
-    "coverage.hidden_secrets.scrubs_responses.false": "sha256:6e59fa21cb38956fbb292bf71045e183c38298a78f9a6b308c470d0b3b5e33f3",
-    "coverage.hidden_secrets.scrubs_responses.true": "sha256:80242bd22acd3dd28f543abdf9a863254f1fc98c930ea69a2d511db4a2eb3762",
-    "coverage.hidden_secrets.transparent.false": "sha256:2a0aabc8eeb153869516543d0bd305d3b2ffcf85f5e6aac6930c11861b7304c8",
-    "coverage.hidden_secrets.transparent.true": "sha256:e889a09cd416c6bd3a4ee03a6fe8bda3ef699f512d0f6b27b250aba64d0174cf",
-    "coverage.hidden_secrets.wildcards": "sha256:cbd4b7c7bdd508c85a7cf4fe0281a9817f505346af55cca9510ec537f2fdb991",
-    "coverage.network_lockdown.allowlist.mixed": "sha256:3f319471df512e12acd042fc1670cc6e0a0a4cb0d63394042980364d1dbf9971",
-    "coverage.network_lockdown.allowlist.range": "sha256:837178fb7243740dc556535a3f7004b41ce0f7cc3dc0b465d96f0c5757415b52",
-    "coverage.network_lockdown.changeable.false": "sha256:6ff29c911f303011d8f3073e033d755db0d5d67d0096632658dac9aecbe196e0",
-    "coverage.network_lockdown.changeable.true": "sha256:6d777d262b799568dbaca618b97d2554a25a64ced7569fd78ec3e3d33171c359",
-    "coverage.network_lockdown.denylist.addresses": "sha256:27ec5c1c79b4fc945b07b3cedb27d5161ecdb631a5acb73313e4fe977a0cbce6",
-    "coverage.network_lockdown.denylist.mixed": "sha256:f5d9f1ce00f830dde7ea6e11243814f180d97cf2bc8a628559354e6d4def0bb2",
-    "coverage.network_lockdown.denylist.names": "sha256:87b1573c82515abf281bce8902560b99279b6a616baff7af0b7dc4ef71bb4b02",
-    "coverage.network_lockdown.max_deny": "sha256:f0f46095cb44e413271e1ba90d69bf4d852f5032f429198b93a1d889a2d7267a",
-    "coverage.network_lockdown.open": "sha256:ef0844394a3fcd78de012ce0523ffd51c92c55b348cd34e52850330177d06894",
-    "coverage.network_lockdown.policy_transition.denylist": "sha256:f429837a32d2994faa92e01753fad51ef3baf7450cde4819d228a3da5fca5432",
-    "coverage.network_lockdown.switchable.cuts_open_connections.false": "sha256:629b18e2c2fc5899913b010703e97a5bae9b96b82c4fad2a31c93711f3605387",
-    "coverage.network_lockdown.switchable.cuts_open_connections.true": "sha256:5c1665a210fa11cb5a72af0460b58b0771e88b32538fc240b78285c2e46a97a9",
-    "coverage.network_lockdown.switchable.false": "sha256:0cacaff8eccb928660ed0f77f1b4942133909c0841eab2098522a7d2796856c7",
-    "coverage.network_lockdown.switchable.true": "sha256:dea0e47e5998477a15c899a664296da8791ee8ca38d8ccd1c290d88909f25e87",
-    "coverage.previews.any_port": "sha256:3641bcf614068e134d2fc2133a3db945951fcb0f563b272ca9b97db298f68ada",
-    "coverage.previews.loopback": "sha256:30d82732024319881b24609b68b42fa1b0c2e854579782270bb248e33ee7e298",
-    "coverage.previews.reserved_ports": "sha256:9dcddcd7363893a2ca0fd1a48326391bff7a8161ac54b9a5bf41135465fb89e2",
-    "coverage.previews.survives_pause": "sha256:312cf7f4b2b866903f7cdb11e8b0497c2afbf7b1094771f8a69d6139ae4c3b7a",
-    "coverage.previews.websocket": "sha256:3d4af0b434da19480edba9fc8787d4ba067ed5eb2051e836e91b516f499763bb",
-    "coverage.tcp_ports.none": "sha256:acca6b10ab17426b817b9561412badc7e8b3e7c7b17476c48a3a718b19e204e6",
-    "coverage.terminal.end": "sha256:80ccc5baabc25a80e28eb98200780989a4765c0f0d252f2f413de960be599b07",
-    "coverage.terminal.reattach": "sha256:93a75a0072b8f0bb60a40777cf53452adc874d89bd576cfd482fdb9bc489ae19",
-    "coverage.volumes.read_only": "sha256:4f7bf750e7567261937af207108a494c5cc63a6690c05bf618cfa1020d5b2d43"
+    "coverage.custom_images.build_context": "sha256:05085e167f559ca66d6a84c8e11f87c9fe28253aab2f71fbeb741e7d48e240d2",
+    "coverage.custom_images.defaults.distro_dockerfile": "sha256:e2e027a1d04476fc528ed76ab6e425cd3e56e7c654dd10e122404cc63ad9713c",
+    "coverage.custom_images.defaults.dockerfile": "sha256:590ba9a67d4029e48db40dc62f55b0393064cf7dde68b9733021416d6d6c7830",
+    "coverage.custom_images.defaults.registry": "sha256:154b13706564bae3376f1511414a2c5e890ca36ea5713139ac491696f3a70f0d",
+    "coverage.custom_images.direct.oci": "sha256:5f0311635904274a0a64d36dd75b23cc5b7c839ef086cffe8e8ff296162ce20a",
+    "coverage.custom_images.prepare.delete": "sha256:daa1652060417ef25daec006c4c98347feb26cf4b59f47fadfa8709f444ab31f",
+    "coverage.custom_images.prepare.dockerfile_context": "sha256:a5b281af31a2360b66ef82250750c9cf4a5cca391679087c144ce0f511484c12",
+    "coverage.custom_images.prepare.dockerfile_distro": "sha256:9f9c3a7daad757279cfcbc44265bd62b5ab50ce8cc983df17dc6d583212fc84c",
+    "coverage.custom_images.prepare.dockerfile_distro_context": "sha256:ef02e2857eb430cbd9ca25769d677ea19cc65e5c426868f86bc43533a5f1878d",
+    "coverage.custom_images.prepare.dockerfile_standard_base_context": "sha256:cac99ac60956b3d9c2e7bd0ba10689a28bfa4c53980acbd1c36696cb9ff9b0f8",
+    "coverage.custom_images.prepare.idempotent": "sha256:43e04baa958c8e83933d87fbcd5e5960bbd3e83885eccae51567f05ee474d5ab",
+    "coverage.custom_images.prepare.image_config.env": "sha256:f40f2fc388d8590f471d8fff559d4da50a6d4143b089de6a97f7191563df8b0f",
+    "coverage.custom_images.prepare.image_config.user": "sha256:f0f9d59de055c76a3e3b22f341cd955d43d15c8c51fae13bd59067806f56bf94",
+    "coverage.custom_images.prepare.image_config.workdir": "sha256:b231caccf248d8d9c2a9388e8d9ed8d71ed4c46501a49294d28d570b4dc3cd53",
+    "coverage.custom_images.prepare.registry": "sha256:593bc5107c51247f95147f1783012a20179c3c8cdbb78d65699bf6dbee621fe7",
+    "coverage.custom_images.prepare.size": "sha256:8a6c8ddca3c69846e12a30ad56dfb69be20d220998a5a90f47b4247c46cefb37",
+    "coverage.custom_images.prepared_size_without_request": "sha256:25c8c78f342ef40f896777426090e3cea48bcf27b745cffa46d5a2c0af91aec3",
+    "coverage.custom_images.private_oci": "sha256:38921822aaa17c812408411b4e326d6629dc0db7c4d21f46d9443df78a0f8dc9",
+    "coverage.custom_images.runs_entrypoint.false": "sha256:6a321da1e82b9ccdc5dfcb0fcceb464892f891a47159886fca35b8c91f21172c",
+    "coverage.custom_images.runs_entrypoint.true": "sha256:0d8c033a6c8285ad52019667f848a32525f731f47dd2a807104195728141027e",
+    "coverage.desktop.control": "sha256:1ec5e822d7811d1552d5b9d5ff0266201e341ae29815e42e6548d3b559aec0af",
+    "coverage.desktop.live_view": "sha256:1d79f00f84693fadeee7699e7569e8091b422abb5a6d50ecfafce93f0104befa",
+    "coverage.docker.host": "sha256:8a48c0c714b83f6f0ab7694810d329992e3ee47b1c04cd7f5e83491d28b7e305",
+    "coverage.facts.arch.amd64": "sha256:ac4ed7b68876cfae8a46d52d00a6f4450599392874d05c9d534d01b436dc10ef",
+    "coverage.facts.arch.arm64": "sha256:4882708d123ae43b39da1b23782a798f9dbbc67f31b319c983a9b0db12581fa6",
+    "coverage.facts.disk_in_memory.false": "sha256:615c2fd68576ed30997f523c7b31c91aaafe14f7eb0be0a206d23b3c5410f4dd",
+    "coverage.facts.disk_in_memory.true": "sha256:93ef538f1c6aea541d354b88f5feed0ae2cbf44d2923b62fe252871e92294e18",
+    "coverage.facts.guest_reserved_tcp_ports.8080": "sha256:7f46cbf9e1ba2c467f5c5402f939d6c6259d64a87a28879dbb7970246fd9c775",
+    "coverage.facts.ipv4_destination_reach.native": "sha256:7e988a9c6426382a858b3426be456cb42ab76aa8f7b2ba449a11bf1040478bee",
+    "coverage.facts.kernel_features.ebpf": "sha256:bb4cd8a8897e237057856e7404871abb2f2401a6096d76f6f9c9d2d96ed1290c",
+    "coverage.facts.kernel_features.fuse": "sha256:b0f9f7754163d374f199781d54ee6069c13c81aca6df6903bccd5771702049f4",
+    "coverage.facts.kernel_features.nested_cgroups": "sha256:d03ffca4bd32d5d49eee1c828b25a0b62729a2352272c86d1f3d80b6bcaf8c1d",
+    "coverage.facts.kernel_features.netfilter": "sha256:5e4695883310fc0b24f968236b526e25a426dbfef8cfc831ce5021d3ef382718",
+    "coverage.facts.libc.glibc": "sha256:c49b460e47819c5dd2a4471d685b13976dd9346ffeb6ecd5843b068d34349481",
+    "coverage.facts.libc.musl": "sha256:383a21bf011c044afe4608edb76524a8af98aa99b2d4ff3a97c62c0212ebb161",
+    "coverage.facts.max_lifetime.active": "sha256:a8b9b3f311a37fe8a7ebc9ed127ea88cd7c51380660745e694d9dc75ea2e454e",
+    "coverage.facts.max_process": "sha256:1cac0c4db56ba15f3720ab53f9d25f4814d5d9c109f3926184f28d29eae65d9c",
+    "coverage.facts.max_run": "sha256:4387690406fb47fb96e84e387c14188c65bc9902a596bcf4d31361d1bbdc8fde",
+    "coverage.facts.on_memory_exhausted.process_killed": "sha256:d3f3593be685e4e7e0db035ee29575a8f17a0a60b2c54163286c3f80efbc3191",
+    "coverage.facts.on_memory_exhausted.sandbox_ended": "sha256:dbf824f68daf22afc9287db77a8637bc4d5eba22c4495f63f0ab8dd1caa85c77",
+    "coverage.facts.outbound_ip_families.ipv4": "sha256:c4d9c8f7e6967007a6907c7d65c9c93345203da8c4d2c3d19ab56c1e41adf1cc",
+    "coverage.facts.outbound_ip_families.ipv6": "sha256:d864b4f32c44856b1b8305212dcbccd8f4cc0afc1420bfa20b9742e795174589",
+    "coverage.facts.outbound_traffic.any_tcp": "sha256:9cb8014a573a97e8b251fe14cb83de6ac7da6fc6a47e8e7e507ade03abfeb36f",
+    "coverage.facts.outbound_traffic.http": "sha256:1969ce2cc3280b92cae19ee4e72b17a9c23e3d08b3ef11ae93d1bb116cfd8f36",
+    "coverage.facts.outbound_traffic.udp": "sha256:e8bd64f801cfa3172d7e1615f35086c4aa59ee3b020e1c1c34491e58e392812b",
+    "coverage.facts.package_manager.apk": "sha256:b14ee5c4c3bc9801e4d3333cbde69d15513cb03372f768f63b007108b1c4c84a",
+    "coverage.facts.package_manager.apt": "sha256:fa4c12646c025c4ebe72e39ad90c312e027b2a5b2976f71f4b13506c66331534",
+    "coverage.facts.package_manager.dnf": "sha256:0df283358a5873b58a90e8531d4ff1a499f9ec0c608db37f06a01a92e2bc38cd",
+    "coverage.facts.package_manager.none": "sha256:1d40a49b7e45ac80d17d53abe11aff52096b6b82459fc1236ca2bc2f4c8b1e81",
+    "coverage.facts.package_manager.pacman": "sha256:de99ed0a5f3b48aaf977cc36506fb48f90346d6f005bccf325b1f71c4630ca68",
+    "coverage.facts.root.by_default": "sha256:0b096d75340a5eb706dc9d1928b00fb8926da3830bd83b1bd6975ce9ae249ee5",
+    "coverage.facts.root.per_command": "sha256:3d77b4aed01fc8de698a40e2accef65e2a5fcf59b77843f586224466549c88ae",
+    "coverage.facts.root.sudo": "sha256:7db6ced30ba4a06447227dc60e85364773f0da9ed1eaccf580d20c29f7469fbf",
+    "coverage.facts.size_is_ceiling.false": "sha256:80f09e6c09646218157c0fb07af3fc2cb15591f96aa4b1b9af545660c95d8b7b",
+    "coverage.facts.size_is_ceiling.true": "sha256:21b789ac6d40d07262711462c1b6ffa2e1e2c37e5c9e9796bc0ccfea2404c3c5",
+    "coverage.facts.sizes.delivered": "sha256:c4bb1375b995283a1832889c2da52e863250f0f7fc3f534c103044191f06a54f",
+    "coverage.guest_user.selectable": "sha256:d99680510015b8cbf1ff52d5ce12a4dfc3ef39c68bb197ec4bae6db359a0b359",
+    "coverage.network_lockdown.allowlist.mixed": "sha256:28be5fcccc721b3ce2ee3ba1fdca9463b2349ba53d27431756c68c4fffd3fb8f",
+    "coverage.network_lockdown.allowlist.range": "sha256:08c408f26c880ba677d258f21e113d835b1872e47077e6dc1466e7ae3d537f52",
+    "coverage.network_lockdown.changeable.false": "sha256:96747b1b9cbb71e99b96ea554e7aa5d97f4ed6b0b22706f9633934cdc7a39f36",
+    "coverage.network_lockdown.changeable.true": "sha256:e343c5cef3ce5ef7d512087e53c24567a8c8bd0826ecbd52f6f1e3b9aaea3a1b",
+    "coverage.network_lockdown.denylist.addresses": "sha256:c59e977607c11754eba904bbd803eefc164de3b2c0ff5870090a0144578b6c68",
+    "coverage.network_lockdown.denylist.mixed": "sha256:48ae8bac86f0ed9b984a0df8db57ea2c9bed6ff59a77dd20dfa39dc58821e4ac",
+    "coverage.network_lockdown.denylist.names": "sha256:1b34f9304172ec3db931b2aedce72da4fc7d910103e2c1da1c6e7f8dce80df85",
+    "coverage.network_lockdown.max_deny": "sha256:0e131f19251a838ea273ee4996ae6bf64eb278bbe8437ef51c60e6b0b865850c",
+    "coverage.network_lockdown.open": "sha256:ef6ff4a4e4bf14e72acd6ce672fb09856e13121a4cc65ce57b31267ecd367a23",
+    "coverage.network_lockdown.policy_transition.denylist": "sha256:df8ab3ac6d9c0a10e87fdb8ef08c1c8914ea141139ee8512cbc8e462d4bc62d8",
+    "coverage.network_lockdown.switchable.cuts_open_connections.false": "sha256:5d463e3d75aa01f4927755f352d7bb7640224f57d8863676461f98fecac931fb",
+    "coverage.network_lockdown.switchable.cuts_open_connections.true": "sha256:5a1fdd2d13beb0a15bb94bebdc699646d4c1415c207a35d2d6145a5a998e3fdd",
+    "coverage.network_lockdown.switchable.false": "sha256:0e672662bcf771d5b82241d89cc53a73d7c450675d4fc717c107e72acf779ee9",
+    "coverage.network_lockdown.switchable.true": "sha256:eabb736fe9221627b7764798b1c79ff28c1de5fec3c5a38710de54a4aa2f3d9d",
+    "coverage.previews.any_port": "sha256:ece04973141644eef22096ae79f3c7f9ff2c4dbe862d24d23b27a58eaf06e581",
+    "coverage.previews.loopback": "sha256:c24c2cd47fe904a9583d1b900e11d6af269f32b887a93d82f2359e692f407e41",
+    "coverage.previews.reserved_ports": "sha256:81aa3156e73cf2cfe11d74c2474561a60f7b10428ceddf90b5ec2a78b9ef96bd",
+    "coverage.previews.survives_pause": "sha256:41db0e01d00074bedb89534d0d01d28cd973f39bb3fa5ef1987808990f685d94",
+    "coverage.previews.websocket": "sha256:8f48fcdce71c9fe2d145e387840018af8d4ad0541308c9176e5d2cace067ce02",
+    "coverage.tcp_ports.none": "sha256:2c5ce9179ff41a08a7e3e7db24fe7543878faff4c83a63541f2d65e07e0dc9cb",
+    "coverage.terminal.end": "sha256:37aa34db977faabb92911031fdfa3d15e7f35b2d07de642eef28159b7c7843d9",
+    "coverage.terminal.reattach": "sha256:a8866e87080a361d396c68ce446973db7d1a63dcd0b2b4c6fd23d10063a47ed7",
+    "coverage.volumes.read_only": "sha256:be859538fc5fcf7b5e63e81dd590e1eaea1a6d71ab362e6a2b2a70aedc505d7b"
   },
   "clean": true,
   "driver": {
     "name": "RouterDriver",
-    "version": "0.9.10"
+    "version": "0.10.7"
   },
-  "finished_at": "2026-11-30T05:21:52.739603+00:00",
+  "finished_at": "2026-11-30T12:41:58.491459+00:00",
   "provider": "runcloud",
-  "revision": "63cf19b251cca4673e2cd4060cc87a56d996c4ce",
-  "run_id": "public-f7ae0e2f31f27c2c26bf",
+  "revision": "e114af4e8a32b51e93f198ce5da700d8a07f8002",
+  "run_id": "public-6aa9201a68ceaabb26b3",
   "sdk_versions": {
-    "sandbox-provider-spec": "0.9.10"
+    "sandbox-provider-spec": "0.10.7"
   },
   "selected_tests": [
     "coverage.guest_user.selectable",
@@ -163,18 +152,7 @@
     "coverage.network_lockdown.switchable.false",
     "coverage.network_lockdown.switchable.cuts_open_connections.true",
     "coverage.network_lockdown.switchable.cuts_open_connections.false",
-    "coverage.hidden_secrets.rotates.true",
-    "coverage.hidden_secrets.rotates.false",
-    "coverage.hidden_secrets.scrubs_responses.true",
-    "coverage.hidden_secrets.scrubs_responses.false",
-    "coverage.hidden_secrets.injection.sets_header",
-    "coverage.hidden_secrets.intercepts.injected_hosts",
-    "coverage.hidden_secrets.intercepts.all_https",
-    "coverage.hidden_secrets.max_inject_into",
-    "coverage.hidden_secrets.wildcards",
     "coverage.network_lockdown.max_deny",
-    "coverage.hidden_secrets.transparent.true",
-    "coverage.hidden_secrets.transparent.false",
     "coverage.custom_images.build_context",
     "coverage.custom_images.direct.oci",
     "coverage.custom_images.prepare.registry",
@@ -199,18 +177,13 @@
     "coverage.facts.guest_reserved_tcp_ports.8080"
   ],
   "spec": "sandbox-provider-spec/0.1",
-  "started_at": "2026-11-30T04:59:22.492237+00:00",
-  "suite_digest": "sha256:b6e16f0e7e5233e68e5976f4996ed49fac4d356fb509dcf6fddeeeba49574d8f",
+  "started_at": "2026-11-30T12:41:57.851606+00:00",
+  "suite_digest": "sha256:c4b96644534baf8a70e7a73f6eac50f9cb13072a8c122e8744c92e6b06f00497",
   "tests": [
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 5066,
+      "cleanup": [],
+      "duration_ms": 3,
       "id": "coverage.guest_user.selectable",
       "proves": [
         {
@@ -229,8 +202,8 @@
           "value": true
         }
       ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "user-selection/commands",
         "user-selection/files-write",
@@ -238,24 +211,9 @@
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "exit_code": {
-              "actual": 0,
-              "matches": true
-            }
-          },
-          "operation": "run",
-          "result": "passed"
-        },
-        {
-          "operation": "run",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
@@ -305,13 +263,8 @@
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 4639,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.arch.amd64",
       "proves": [
         {
@@ -321,36 +274,23 @@
           ]
         }
       ],
-      "result": "passed",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/arch"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "arch": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "passed"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 6060,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.arch.arm64",
       "proves": [
         {
@@ -360,37 +300,23 @@
           ]
         }
       ],
-      "reason": "arch",
-      "result": "differs",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/arch"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "arch": {
-              "matches": false
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "differs"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 5741,
+      "cleanup": [],
+      "duration_ms": 1,
       "id": "coverage.facts.root.by_default",
       "proves": [
         {
@@ -400,36 +326,23 @@
           ]
         }
       ],
-      "result": "passed",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/root"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "uid_zero": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "passed"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 5070,
+      "cleanup": [],
+      "duration_ms": 1,
       "id": "coverage.facts.root.sudo",
       "proves": [
         {
@@ -439,36 +352,23 @@
           ]
         }
       ],
-      "result": "passed",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/root"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "uid_zero": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "passed"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 3988,
+      "cleanup": [],
+      "duration_ms": 1,
       "id": "coverage.facts.root.per_command",
       "proves": [
         {
@@ -478,33 +378,23 @@
           ]
         }
       ],
-      "reason": "driver_unimplemented",
-      "result": "not_run",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/root"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "operation": "fixture.coverage_fact",
-          "reason": "driver_unimplemented",
-          "result": "not_run"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 4742,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.kernel_features.fuse",
       "proves": [
         {
@@ -514,33 +404,23 @@
           ]
         }
       ],
-      "reason": "driver_unimplemented",
-      "result": "not_run",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/kernel-fuse"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "operation": "fixture.coverage_kernel_feature",
-          "reason": "driver_unimplemented",
-          "result": "not_run"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 4933,
+      "cleanup": [],
+      "duration_ms": 33,
       "id": "coverage.facts.kernel_features.ebpf",
       "proves": [
         {
@@ -550,33 +430,23 @@
           ]
         }
       ],
-      "reason": "driver_unimplemented",
-      "result": "not_run",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/kernel-ebpf"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "operation": "fixture.coverage_kernel_feature",
-          "reason": "driver_unimplemented",
-          "result": "not_run"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 4426,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.kernel_features.nested_cgroups",
       "proves": [
         {
@@ -586,33 +456,23 @@
           ]
         }
       ],
-      "reason": "driver_unimplemented",
-      "result": "not_run",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/kernel-nested-cgroups"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "operation": "fixture.coverage_kernel_feature",
-          "reason": "driver_unimplemented",
-          "result": "not_run"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 4538,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.kernel_features.netfilter",
       "proves": [
         {
@@ -622,21 +482,16 @@
           ]
         }
       ],
-      "reason": "driver_unimplemented",
-      "result": "not_run",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/kernel-netfilter"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "operation": "fixture.coverage_kernel_feature",
-          "reason": "driver_unimplemented",
-          "result": "not_run"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
@@ -699,13 +554,8 @@
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 8123,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.package_manager.apt",
       "proves": [
         {
@@ -713,36 +563,23 @@
           "value": "apt"
         }
       ],
-      "result": "passed",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/package-manager"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "installed": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "passed"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 4408,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.package_manager.apk",
       "proves": [
         {
@@ -750,37 +587,23 @@
           "value": "apk"
         }
       ],
-      "reason": "installed",
-      "result": "differs",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/package-manager"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "installed": {
-              "matches": false
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "differs"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 4425,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.package_manager.dnf",
       "proves": [
         {
@@ -788,37 +611,23 @@
           "value": "dnf"
         }
       ],
-      "reason": "installed",
-      "result": "differs",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/package-manager"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "installed": {
-              "matches": false
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "differs"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 4422,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.package_manager.pacman",
       "proves": [
         {
@@ -826,37 +635,23 @@
           "value": "pacman"
         }
       ],
-      "reason": "installed",
-      "result": "differs",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/package-manager"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "installed": {
-              "matches": false
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "differs"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 4526,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.package_manager.none",
       "proves": [
         {
@@ -864,37 +659,23 @@
           "value": "none"
         }
       ],
-      "reason": "installed",
-      "result": "differs",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/package-manager"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "installed": {
-              "matches": false
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "differs"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 6929,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.libc.glibc",
       "proves": [
         {
@@ -902,36 +683,23 @@
           "value": "glibc"
         }
       ],
-      "result": "passed",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/libc"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "libc": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "passed"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 4487,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.libc.musl",
       "proves": [
         {
@@ -939,41 +707,23 @@
           "value": "musl"
         }
       ],
-      "reason": "libc",
-      "result": "differs",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/libc"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "libc": {
-              "matches": false
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "differs"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "process",
-          "result": "already_released"
-        },
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 15405,
+      "cleanup": [],
+      "duration_ms": 2,
       "id": "coverage.facts.on_memory_exhausted.process_killed",
       "proves": [
         {
@@ -981,40 +731,23 @@
           "value": "process_killed"
         }
       ],
-      "result": "passed",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/on-memory-exhausted"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "on_memory_exhausted": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "passed"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "process",
-          "result": "already_released"
-        },
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 15655,
+      "cleanup": [],
+      "duration_ms": 1,
       "id": "coverage.facts.on_memory_exhausted.sandbox_ended",
       "proves": [
         {
@@ -1022,37 +755,23 @@
           "value": "sandbox_ended"
         }
       ],
-      "reason": "on_memory_exhausted",
-      "result": "differs",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/on-memory-exhausted"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "on_memory_exhausted": {
-              "matches": false
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "differs"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 8866,
+      "cleanup": [],
+      "duration_ms": 1,
       "id": "coverage.facts.disk_in_memory.true",
       "proves": [
         {
@@ -1060,38 +779,23 @@
           "value": true
         }
       ],
-      "reason": "disk_in_memory",
-      "result": "differs",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/disk-in-memory"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "disk_in_memory": {
-              "matches": false
-            },
-            "stdout": "{\"disk_in_memory\": false, \"wrote_bytes\": 268435456, \"memory_source\": \"cgroup_shmem\", \"memory_before_bytes\": 6176768, \"memory_during_bytes\": 6176768, \"memory_after_bytes\": 6176768}\n"
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "differs"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 8595,
+      "cleanup": [],
+      "duration_ms": 1,
       "id": "coverage.facts.disk_in_memory.false",
       "proves": [
         {
@@ -1099,25 +803,16 @@
           "value": false
         }
       ],
-      "result": "passed",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/disk-in-memory"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "disk_in_memory": {
-              "matches": true
-            },
-            "stdout": "{\"disk_in_memory\": false, \"wrote_bytes\": 268435456, \"memory_source\": \"cgroup_shmem\", \"memory_before_bytes\": 6176768, \"memory_during_bytes\": 6176768, \"memory_after_bytes\": 6176768}\n"
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "passed"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
@@ -1180,13 +875,8 @@
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 605081,
+      "cleanup": [],
+      "duration_ms": 1,
       "id": "coverage.facts.max_run",
       "proves": [
         {
@@ -1196,48 +886,23 @@
           }
         }
       ],
-      "result": "passed",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/max-run"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "exit_code": {
-              "actual": 0,
-              "matches": true
-            },
-            "stdout": {
-              "actual": {
-                "b64": "c3BzLXJ1bnRpbWUtcHJvb2YK",
-                "truncated": false
-              },
-              "matches": true
-            }
-          },
-          "operation": "run",
-          "result": "passed"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "process",
-          "result": "already_released"
-        },
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 604505,
+      "cleanup": [],
+      "duration_ms": 1,
       "id": "coverage.facts.max_process",
       "proves": [
         {
@@ -1247,47 +912,16 @@
           }
         }
       ],
-      "result": "passed",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "facts/max-process"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {},
-          "operation": "process.start",
-          "result": "passed"
-        },
-        {
-          "operation": "wait",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "exit_code": {
-              "actual": 0,
-              "matches": true
-            }
-          },
-          "operation": "process.wait",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "data": {
-              "actual": {
-                "b64": "NjAw",
-                "truncated": false
-              },
-              "matches": true
-            }
-          },
-          "operation": "files.read_bytes",
-          "result": "passed"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
@@ -1353,7 +987,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 3,
+      "duration_ms": 1,
       "id": "coverage.desktop.control",
       "proves": [
         {
@@ -1361,23 +995,23 @@
           "value": true
         }
       ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "desktop/control"
       ],
       "steps": [
         {
           "operation": "create",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 3,
+      "duration_ms": 1,
       "id": "coverage.desktop.live_view",
       "proves": [
         {
@@ -1390,8 +1024,8 @@
           "value": true
         }
       ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "desktop/control",
         "desktop/live-view"
@@ -1399,8 +1033,8 @@
       "steps": [
         {
           "operation": "create",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
@@ -1866,254 +1500,6 @@
     },
     {
       "class": "default",
-      "cleanup": [
-        {
-          "kind": "secret",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 3,
-      "id": "coverage.hidden_secrets.rotates.true",
-      "proves": [
-        {
-          "gate": "hidden_secrets",
-          "knob": "rotates",
-          "value": true
-        }
-      ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
-      "rules": [
-        "hidden_secrets/rotates"
-      ],
-      "steps": [
-        {
-          "operation": "fixture.coverage_secret",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [
-        {
-          "kind": "secret",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 2,
-      "id": "coverage.hidden_secrets.rotates.false",
-      "proves": [
-        {
-          "gate": "hidden_secrets",
-          "knob": "rotates",
-          "value": false
-        }
-      ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
-      "rules": [
-        "hidden_secrets/rotates"
-      ],
-      "steps": [
-        {
-          "operation": "fixture.coverage_secret",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [
-        {
-          "kind": "secret",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 2,
-      "id": "coverage.hidden_secrets.scrubs_responses.true",
-      "proves": [
-        {
-          "gate": "hidden_secrets",
-          "knob": "scrubs_responses",
-          "value": true
-        }
-      ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
-      "rules": [
-        "hidden_secrets/scrubs-responses"
-      ],
-      "steps": [
-        {
-          "operation": "fixture.coverage_secret",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [
-        {
-          "kind": "secret",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 2,
-      "id": "coverage.hidden_secrets.scrubs_responses.false",
-      "proves": [
-        {
-          "gate": "hidden_secrets",
-          "knob": "scrubs_responses",
-          "value": false
-        }
-      ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
-      "rules": [
-        "hidden_secrets/scrubs-responses"
-      ],
-      "steps": [
-        {
-          "operation": "fixture.coverage_secret",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [
-        {
-          "kind": "secret",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 2,
-      "id": "coverage.hidden_secrets.injection.sets_header",
-      "proves": [
-        {
-          "gate": "hidden_secrets",
-          "knob": "injection",
-          "value": "sets_header"
-        }
-      ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
-      "rules": [
-        "hidden_secrets/injection"
-      ],
-      "steps": [
-        {
-          "operation": "fixture.coverage_secret",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [
-        {
-          "kind": "secret",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 2,
-      "id": "coverage.hidden_secrets.intercepts.injected_hosts",
-      "proves": [
-        {
-          "gate": "hidden_secrets",
-          "knob": "intercepts",
-          "value": "injected_hosts"
-        }
-      ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
-      "rules": [
-        "hidden_secrets/intercepts"
-      ],
-      "steps": [
-        {
-          "operation": "fixture.coverage_secret",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [
-        {
-          "kind": "secret",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 2,
-      "id": "coverage.hidden_secrets.intercepts.all_https",
-      "proves": [
-        {
-          "gate": "hidden_secrets",
-          "knob": "intercepts",
-          "value": "all_https"
-        }
-      ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
-      "rules": [
-        "hidden_secrets/intercepts"
-      ],
-      "steps": [
-        {
-          "operation": "fixture.coverage_secret",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.hidden_secrets.max_inject_into",
-      "proves": [],
-      "reason": "fixture_missing",
-      "result": "not_run",
-      "rules": [
-        "hidden_secrets/max-inject-into"
-      ],
-      "steps": [
-        {
-          "operation": "prepare",
-          "reason": "fixture_missing",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.hidden_secrets.wildcards",
-      "proves": [],
-      "reason": "fixture_missing",
-      "result": "not_run",
-      "rules": [
-        "hidden_secrets/wildcards"
-      ],
-      "steps": [
-        {
-          "operation": "create",
-          "reason": "fixture_missing",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
       "cleanup": [],
       "duration_ms": 0,
       "id": "coverage.network_lockdown.max_deny",
@@ -2128,66 +1514,6 @@
           "operation": "prepare",
           "reason": "fixture_missing",
           "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [
-        {
-          "kind": "secret",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 2,
-      "id": "coverage.hidden_secrets.transparent.true",
-      "proves": [
-        {
-          "gate": "hidden_secrets",
-          "knob": "transparent",
-          "value": true
-        }
-      ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
-      "rules": [
-        "hidden_secrets/transparent"
-      ],
-      "steps": [
-        {
-          "operation": "fixture.coverage_secret",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [
-        {
-          "kind": "secret",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 1,
-      "id": "coverage.hidden_secrets.transparent.false",
-      "proves": [
-        {
-          "gate": "hidden_secrets",
-          "knob": "transparent",
-          "value": false
-        }
-      ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
-      "rules": [
-        "hidden_secrets/transparent"
-      ],
-      "steps": [
-        {
-          "operation": "fixture.coverage_secret",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
         }
       ]
     },
@@ -2238,16 +1564,16 @@
           "value": false
         }
       ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
+      "reason": "provider_error",
+      "result": "error",
       "rules": [
         "custom_images/oci"
       ],
       "steps": [
         {
           "operation": "create",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
+          "reason": "provider_error",
+          "result": "error"
         }
       ]
     },
