@@ -3,6 +3,12 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.9 — 2026-11-30
+
+- `v1.testing.assert_claimed_asks_are_accepted`: a provider package checks, over its own fake,
+  that it refuses no `create` that asks a value its class claims, as a one-value list, or `any`
+  for a knob that must be named. `claimed_ask_classes` lists the classes to check.
+
 ## 0.10.8 — 2026-11-30
 
 - `HttpProvider` holds a terminal link's connection to the rules of its requests. It follows no
