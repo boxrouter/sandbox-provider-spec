@@ -1,26 +1,13 @@
 {
   "baseline": "not_run",
   "check_digests": {
-    "coverage.custom_images.build_context": "sha256:05085e167f559ca66d6a84c8e11f87c9fe28253aab2f71fbeb741e7d48e240d2",
-    "coverage.custom_images.defaults.distro_dockerfile": "sha256:e2e027a1d04476fc528ed76ab6e425cd3e56e7c654dd10e122404cc63ad9713c",
-    "coverage.custom_images.defaults.dockerfile": "sha256:590ba9a67d4029e48db40dc62f55b0393064cf7dde68b9733021416d6d6c7830",
     "coverage.custom_images.defaults.registry": "sha256:154b13706564bae3376f1511414a2c5e890ca36ea5713139ac491696f3a70f0d",
-    "coverage.custom_images.direct.oci": "sha256:5f0311635904274a0a64d36dd75b23cc5b7c839ef086cffe8e8ff296162ce20a",
     "coverage.custom_images.prepare.delete": "sha256:daa1652060417ef25daec006c4c98347feb26cf4b59f47fadfa8709f444ab31f",
-    "coverage.custom_images.prepare.dockerfile_context": "sha256:a5b281af31a2360b66ef82250750c9cf4a5cca391679087c144ce0f511484c12",
-    "coverage.custom_images.prepare.dockerfile_distro": "sha256:9f9c3a7daad757279cfcbc44265bd62b5ab50ce8cc983df17dc6d583212fc84c",
-    "coverage.custom_images.prepare.dockerfile_distro_context": "sha256:ef02e2857eb430cbd9ca25769d677ea19cc65e5c426868f86bc43533a5f1878d",
-    "coverage.custom_images.prepare.dockerfile_standard_base_context": "sha256:cac99ac60956b3d9c2e7bd0ba10689a28bfa4c53980acbd1c36696cb9ff9b0f8",
     "coverage.custom_images.prepare.idempotent": "sha256:43e04baa958c8e83933d87fbcd5e5960bbd3e83885eccae51567f05ee474d5ab",
-    "coverage.custom_images.prepare.image_config.env": "sha256:f40f2fc388d8590f471d8fff559d4da50a6d4143b089de6a97f7191563df8b0f",
-    "coverage.custom_images.prepare.image_config.user": "sha256:f0f9d59de055c76a3e3b22f341cd955d43d15c8c51fae13bd59067806f56bf94",
-    "coverage.custom_images.prepare.image_config.workdir": "sha256:b231caccf248d8d9c2a9388e8d9ed8d71ed4c46501a49294d28d570b4dc3cd53",
     "coverage.custom_images.prepare.registry": "sha256:593bc5107c51247f95147f1783012a20179c3c8cdbb78d65699bf6dbee621fe7",
     "coverage.custom_images.prepare.size": "sha256:8a6c8ddca3c69846e12a30ad56dfb69be20d220998a5a90f47b4247c46cefb37",
     "coverage.custom_images.prepared_size_without_request": "sha256:25c8c78f342ef40f896777426090e3cea48bcf27b745cffa46d5a2c0af91aec3",
-    "coverage.custom_images.private_oci": "sha256:38921822aaa17c812408411b4e326d6629dc0db7c4d21f46d9443df78a0f8dc9",
     "coverage.custom_images.runs_entrypoint.false": "sha256:6a321da1e82b9ccdc5dfcb0fcceb464892f891a47159886fca35b8c91f21172c",
-    "coverage.custom_images.runs_entrypoint.true": "sha256:0d8c033a6c8285ad52019667f848a32525f731f47dd2a807104195728141027e",
     "coverage.desktop.control": "sha256:1ec5e822d7811d1552d5b9d5ff0266201e341ae29815e42e6548d3b559aec0af",
     "coverage.desktop.live_view": "sha256:1d79f00f84693fadeee7699e7569e8091b422abb5a6d50ecfafce93f0104befa",
     "coverage.docker.host": "sha256:8a48c0c714b83f6f0ab7694810d329992e3ee47b1c04cd7f5e83491d28b7e305",
@@ -85,14 +72,14 @@
   "clean": true,
   "driver": {
     "name": "RouterDriver",
-    "version": "0.10.7"
+    "version": "0.10.14"
   },
-  "finished_at": "2026-11-30T12:41:58.491459+00:00",
+  "finished_at": "2026-11-30T15:56:07.497984+00:00",
   "provider": "runcloud",
-  "revision": "e114af4e8a32b51e93f198ce5da700d8a07f8002",
-  "run_id": "public-6aa9201a68ceaabb26b3",
+  "revision": "489490eaf8690b09d8b44c9bac450e9538a254d6",
+  "run_id": "public-2f0685b4e101c4f98de3",
   "sdk_versions": {
-    "sandbox-provider-spec": "0.10.7"
+    "sandbox-provider-spec": "0.10.14"
   },
   "selected_tests": [
     "coverage.guest_user.selectable",
@@ -137,7 +124,6 @@
     "coverage.previews.reserved_ports",
     "coverage.terminal.reattach",
     "coverage.terminal.end",
-    "coverage.custom_images.runs_entrypoint.true",
     "coverage.custom_images.runs_entrypoint.false",
     "coverage.network_lockdown.denylist.names",
     "coverage.network_lockdown.denylist.addresses",
@@ -153,20 +139,8 @@
     "coverage.network_lockdown.switchable.cuts_open_connections.true",
     "coverage.network_lockdown.switchable.cuts_open_connections.false",
     "coverage.network_lockdown.max_deny",
-    "coverage.custom_images.build_context",
-    "coverage.custom_images.direct.oci",
     "coverage.custom_images.prepare.registry",
-    "coverage.custom_images.private_oci",
-    "coverage.custom_images.prepare.image_config.env",
-    "coverage.custom_images.prepare.image_config.workdir",
-    "coverage.custom_images.prepare.image_config.user",
-    "coverage.custom_images.prepare.dockerfile_context",
-    "coverage.custom_images.defaults.dockerfile",
-    "coverage.custom_images.defaults.distro_dockerfile",
     "coverage.custom_images.defaults.registry",
-    "coverage.custom_images.prepare.dockerfile_distro",
-    "coverage.custom_images.prepare.dockerfile_distro_context",
-    "coverage.custom_images.prepare.dockerfile_standard_base_context",
     "coverage.custom_images.prepare.size",
     "coverage.custom_images.prepared_size_without_request",
     "coverage.custom_images.prepare.idempotent",
@@ -177,13 +151,18 @@
     "coverage.facts.guest_reserved_tcp_ports.8080"
   ],
   "spec": "sandbox-provider-spec/0.1",
-  "started_at": "2026-11-30T12:41:57.851606+00:00",
+  "started_at": "2026-11-30T15:33:01.379141+00:00",
   "suite_digest": "sha256:c4b96644534baf8a70e7a73f6eac50f9cb13072a8c122e8744c92e6b06f00497",
   "tests": [
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 3,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 4865,
       "id": "coverage.guest_user.selectable",
       "proves": [
         {
@@ -202,8 +181,8 @@
           "value": true
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "discovery does not claim the section that needs this operation",
+      "result": "not_run",
       "rules": [
         "user-selection/commands",
         "user-selection/files-write",
@@ -211,9 +190,24 @@
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "operation": "run",
+          "reason": "discovery does not claim the section that needs this operation",
+          "result": "not_run"
         }
       ]
     },
@@ -263,8 +257,13 @@
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5284,
       "id": "coverage.facts.arch.amd64",
       "proves": [
         {
@@ -274,23 +273,36 @@
           ]
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "result": "passed",
       "rules": [
         "facts/arch"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "arch": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "passed"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5151,
       "id": "coverage.facts.arch.arm64",
       "proves": [
         {
@@ -300,23 +312,37 @@
           ]
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "arch",
+      "result": "differs",
       "rules": [
         "facts/arch"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "arch": {
+              "matches": false
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "differs"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 1,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5313,
       "id": "coverage.facts.root.by_default",
       "proves": [
         {
@@ -326,23 +352,36 @@
           ]
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "result": "passed",
       "rules": [
         "facts/root"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "uid_zero": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "passed"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 1,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5375,
       "id": "coverage.facts.root.sudo",
       "proves": [
         {
@@ -352,23 +391,36 @@
           ]
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "result": "passed",
       "rules": [
         "facts/root"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "uid_zero": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "passed"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 1,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5955,
       "id": "coverage.facts.root.per_command",
       "proves": [
         {
@@ -378,23 +430,33 @@
           ]
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "driver_unimplemented",
+      "result": "not_run",
       "rules": [
         "facts/root"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "operation": "fixture.coverage_fact",
+          "reason": "driver_unimplemented",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 4597,
       "id": "coverage.facts.kernel_features.fuse",
       "proves": [
         {
@@ -404,23 +466,33 @@
           ]
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "driver_unimplemented",
+      "result": "not_run",
       "rules": [
         "facts/kernel-fuse"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "operation": "fixture.coverage_kernel_feature",
+          "reason": "driver_unimplemented",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 33,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 6273,
       "id": "coverage.facts.kernel_features.ebpf",
       "proves": [
         {
@@ -430,23 +502,33 @@
           ]
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "driver_unimplemented",
+      "result": "not_run",
       "rules": [
         "facts/kernel-ebpf"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "operation": "fixture.coverage_kernel_feature",
+          "reason": "driver_unimplemented",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5708,
       "id": "coverage.facts.kernel_features.nested_cgroups",
       "proves": [
         {
@@ -456,23 +538,33 @@
           ]
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "driver_unimplemented",
+      "result": "not_run",
       "rules": [
         "facts/kernel-nested-cgroups"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "operation": "fixture.coverage_kernel_feature",
+          "reason": "driver_unimplemented",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 4590,
       "id": "coverage.facts.kernel_features.netfilter",
       "proves": [
         {
@@ -482,16 +574,21 @@
           ]
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "driver_unimplemented",
+      "result": "not_run",
       "rules": [
         "facts/kernel-netfilter"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "operation": "fixture.coverage_kernel_feature",
+          "reason": "driver_unimplemented",
+          "result": "not_run"
         }
       ]
     },
@@ -554,8 +651,13 @@
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 10809,
       "id": "coverage.facts.package_manager.apt",
       "proves": [
         {
@@ -563,23 +665,36 @@
           "value": "apt"
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "result": "passed",
       "rules": [
         "facts/package-manager"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "installed": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "passed"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5179,
       "id": "coverage.facts.package_manager.apk",
       "proves": [
         {
@@ -587,23 +702,37 @@
           "value": "apk"
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "installed",
+      "result": "differs",
       "rules": [
         "facts/package-manager"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "installed": {
+              "matches": false
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "differs"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 8790,
       "id": "coverage.facts.package_manager.dnf",
       "proves": [
         {
@@ -611,23 +740,37 @@
           "value": "dnf"
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "installed",
+      "result": "differs",
       "rules": [
         "facts/package-manager"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "installed": {
+              "matches": false
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "differs"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5195,
       "id": "coverage.facts.package_manager.pacman",
       "proves": [
         {
@@ -635,23 +778,37 @@
           "value": "pacman"
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "installed",
+      "result": "differs",
       "rules": [
         "facts/package-manager"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "installed": {
+              "matches": false
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "differs"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 6456,
       "id": "coverage.facts.package_manager.none",
       "proves": [
         {
@@ -659,23 +816,37 @@
           "value": "none"
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "installed",
+      "result": "differs",
       "rules": [
         "facts/package-manager"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "installed": {
+              "matches": false
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "differs"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 6329,
       "id": "coverage.facts.libc.glibc",
       "proves": [
         {
@@ -683,23 +854,36 @@
           "value": "glibc"
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "result": "passed",
       "rules": [
         "facts/libc"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "libc": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "passed"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5208,
       "id": "coverage.facts.libc.musl",
       "proves": [
         {
@@ -707,23 +891,41 @@
           "value": "musl"
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "libc",
+      "result": "differs",
       "rules": [
         "facts/libc"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "libc": {
+              "matches": false
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "differs"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 2,
+      "cleanup": [
+        {
+          "kind": "process",
+          "result": "already_released"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 15348,
       "id": "coverage.facts.on_memory_exhausted.process_killed",
       "proves": [
         {
@@ -731,23 +933,40 @@
           "value": "process_killed"
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "result": "passed",
       "rules": [
         "facts/on-memory-exhausted"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "on_memory_exhausted": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "passed"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 1,
+      "cleanup": [
+        {
+          "kind": "process",
+          "result": "already_released"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 15446,
       "id": "coverage.facts.on_memory_exhausted.sandbox_ended",
       "proves": [
         {
@@ -755,23 +974,37 @@
           "value": "sandbox_ended"
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "on_memory_exhausted",
+      "result": "differs",
       "rules": [
         "facts/on-memory-exhausted"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "on_memory_exhausted": {
+              "matches": false
+            }
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "differs"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 1,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 9883,
       "id": "coverage.facts.disk_in_memory.true",
       "proves": [
         {
@@ -779,23 +1012,38 @@
           "value": true
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "disk_in_memory",
+      "result": "differs",
       "rules": [
         "facts/disk-in-memory"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "disk_in_memory": {
+              "matches": false
+            },
+            "stdout": "{\"disk_in_memory\": false, \"wrote_bytes\": 268435456, \"memory_source\": \"cgroup_shmem\", \"memory_before_bytes\": 6180864, \"memory_during_bytes\": 6180864, \"memory_after_bytes\": 6180864}\n"
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "differs"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 1,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 9187,
       "id": "coverage.facts.disk_in_memory.false",
       "proves": [
         {
@@ -803,16 +1051,25 @@
           "value": false
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "result": "passed",
       "rules": [
         "facts/disk-in-memory"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "disk_in_memory": {
+              "matches": true
+            },
+            "stdout": "{\"disk_in_memory\": false, \"wrote_bytes\": 268435456, \"memory_source\": \"cgroup_shmem\", \"memory_before_bytes\": 6180864, \"memory_during_bytes\": 6180864, \"memory_after_bytes\": 6180864}\n"
+          },
+          "operation": "fixture.coverage_fact",
+          "result": "passed"
         }
       ]
     },
@@ -875,8 +1132,13 @@
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 1,
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 605022,
       "id": "coverage.facts.max_run",
       "proves": [
         {
@@ -886,23 +1148,48 @@
           }
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "result": "passed",
       "rules": [
         "facts/max-run"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            },
+            "stdout": {
+              "actual": {
+                "b64": "c3BzLXJ1bnRpbWUtcHJvb2YK",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 1,
+      "cleanup": [
+        {
+          "kind": "process",
+          "result": "already_released"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 609754,
       "id": "coverage.facts.max_process",
       "proves": [
         {
@@ -912,16 +1199,47 @@
           }
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "result": "passed",
       "rules": [
         "facts/max-process"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "process.start",
+          "result": "passed"
+        },
+        {
+          "operation": "wait",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            }
+          },
+          "operation": "process.wait",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "data": {
+              "actual": {
+                "b64": "NjAw",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "files.read_bytes",
+          "result": "passed"
         }
       ]
     },
@@ -987,7 +1305,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 1,
+      "duration_ms": 2,
       "id": "coverage.desktop.control",
       "proves": [
         {
@@ -995,23 +1313,23 @@
           "value": true
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "the provider reports that it does not support the operation",
+      "result": "unsupported",
       "rules": [
         "desktop/control"
       ],
       "steps": [
         {
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "reason": "the provider reports that it does not support the operation",
+          "result": "unsupported"
         }
       ]
     },
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 1,
+      "duration_ms": 2,
       "id": "coverage.desktop.live_view",
       "proves": [
         {
@@ -1024,8 +1342,8 @@
           "value": true
         }
       ],
-      "reason": "provider_error",
-      "result": "error",
+      "reason": "the provider reports that it does not support the operation",
+      "result": "unsupported",
       "rules": [
         "desktop/control",
         "desktop/live-view"
@@ -1033,8 +1351,8 @@
       "steps": [
         {
           "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
+          "reason": "the provider reports that it does not support the operation",
+          "result": "unsupported"
         }
       ]
     },
@@ -1211,26 +1529,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.runs_entrypoint.true",
-      "proves": [],
-      "reason": "fixture_missing",
-      "result": "not_run",
-      "rules": [
-        "custom_images/runs-entrypoint"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "fixture_missing",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
+      "duration_ms": 1,
       "id": "coverage.custom_images.runs_entrypoint.false",
       "proves": [],
       "reason": "fixture_missing",
@@ -1519,68 +1818,17 @@
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.build_context",
-      "proves": [
+      "cleanup": [
         {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "dockerfile"
+          "kind": "sandbox",
+          "result": "deleted"
         },
         {
-          "gate": "custom_images",
-          "knob": "build_context",
-          "value": true
+          "kind": "image",
+          "result": "deleted"
         }
       ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
-      "rules": [
-        "custom_images/build-context"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 1,
-      "id": "coverage.custom_images.direct.oci",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "oci"
-        },
-        {
-          "gate": "custom_images",
-          "knob": "prepared",
-          "value": false
-        }
-      ],
-      "reason": "provider_error",
-      "result": "error",
-      "rules": [
-        "custom_images/oci"
-      ],
-      "steps": [
-        {
-          "operation": "create",
-          "reason": "provider_error",
-          "result": "error"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
+      "duration_ms": 6330,
       "id": "coverage.custom_images.prepare.registry",
       "proves": [
         {
@@ -1594,232 +1842,46 @@
           "value": true
         }
       ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
+      "result": "passed",
       "rules": [
         "custom_images/prepared"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.private_oci",
-      "proves": [],
-      "reason": "fixture_missing",
-      "result": "not_run",
-      "rules": [
-        "custom_images/private-oci",
-        "custom_images/prepared"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "fixture_missing",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.prepare.image_config.env",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "image_config",
-          "value": [
-            "env"
-          ]
-        }
-      ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
-      "rules": [
-        "custom_images/prepared"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.prepare.image_config.workdir",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "image_config",
-          "value": [
-            "workdir"
-          ]
-        }
-      ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
-      "rules": [
-        "custom_images/prepared"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.prepare.image_config.user",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "image_config",
-          "value": [
-            "user"
-          ]
-        }
-      ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
-      "rules": [
-        "custom_images/prepared"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.prepare.dockerfile_context",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "dockerfile"
+          "result": "passed"
         },
         {
-          "gate": "custom_images",
-          "knob": "prepared",
-          "value": true
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
         },
         {
-          "gate": "custom_images",
-          "knob": "build_context",
-          "value": true
-        }
-      ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
-      "rules": [
-        "custom_images/prepared",
-        "custom_images/build-context"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.defaults.dockerfile",
-      "proves": [
+      "cleanup": [
         {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "dockerfile"
+          "kind": "sandbox",
+          "result": "deleted"
         },
         {
-          "gate": "custom_images",
-          "knob": "prepared",
-          "value": true
-        },
-        {
-          "gate": "custom_images",
-          "knob": "image_defaults",
-          "value": true
+          "kind": "image",
+          "result": "deleted"
         }
       ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
-      "rules": [
-        "custom_images/prepared",
-        "custom_images/image-defaults"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.defaults.distro_dockerfile",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "dockerfile"
-        },
-        {
-          "gate": "custom_images",
-          "knob": "prepared",
-          "value": true
-        },
-        {
-          "gate": "custom_images",
-          "knob": "image_defaults",
-          "value": true
-        }
-      ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
-      "rules": [
-        "custom_images/prepared",
-        "custom_images/image-defaults"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
+      "duration_ms": 5512,
       "id": "coverage.custom_images.defaults.registry",
       "proves": [
         {
@@ -1838,103 +1900,40 @@
           "value": true
         }
       ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
+      "reason": "stdout",
+      "result": "differs",
       "rules": [
         "custom_images/prepared",
         "custom_images/image-defaults"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.prepare.dockerfile_distro",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "dockerfile"
+          "result": "passed"
         },
         {
-          "gate": "custom_images",
-          "knob": "prepared",
-          "value": true
-        }
-      ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
-      "rules": [
-        "custom_images/prepared"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.prepare.dockerfile_distro_context",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "dockerfile"
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
         },
         {
-          "gate": "custom_images",
-          "knob": "prepared",
-          "value": true
-        },
-        {
-          "gate": "custom_images",
-          "knob": "build_context",
-          "value": true
-        }
-      ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
-      "rules": [
-        "custom_images/prepared",
-        "custom_images/build-context"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
-        }
-      ]
-    },
-    {
-      "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
-      "id": "coverage.custom_images.prepare.dockerfile_standard_base_context",
-      "proves": [],
-      "reason": "fixture_missing",
-      "result": "not_run",
-      "rules": [
-        "custom_images/prepared",
-        "custom_images/build-context"
-      ],
-      "steps": [
-        {
-          "operation": "image.prepare",
-          "reason": "fixture_missing",
-          "result": "not_run"
+          "command": "printenv GF_PATHS_HOME; pwd; id -u",
+          "observations": {
+            "exit_code": {
+              "actual": 0,
+              "matches": true
+            },
+            "stdout": {
+              "actual": {
+                "b64": "L3Vzci9zaGFyZS9ncmFmYW5hCi8KMAo=",
+                "truncated": false
+              },
+              "matches": false
+            }
+          },
+          "operation": "run",
+          "result": "differs"
         }
       ]
     },
@@ -1978,8 +1977,13 @@
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
+      "cleanup": [
+        {
+          "kind": "image",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 1502,
       "id": "coverage.custom_images.prepare.idempotent",
       "proves": [
         {
@@ -1993,23 +1997,50 @@
           "value": true
         }
       ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
+      "result": "passed",
       "rules": [
         "custom_images/prepared"
       ],
       "steps": [
         {
+          "observations": {},
           "operation": "image.prepare",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "image.prepare",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "equal": {
+              "matches": true
+            }
+          },
+          "operation": "bindings.compare",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "equal": {
+              "matches": true
+            }
+          },
+          "operation": "bindings.compare",
+          "result": "passed"
         }
       ]
     },
     {
       "class": "default",
-      "cleanup": [],
-      "duration_ms": 0,
+      "cleanup": [
+        {
+          "kind": "image",
+          "result": "already_released"
+        }
+      ],
+      "duration_ms": 1462,
       "id": "coverage.custom_images.prepare.delete",
       "proves": [
         {
@@ -2023,16 +2054,33 @@
           "value": true
         }
       ],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "not_run",
+      "result": "passed",
       "rules": [
         "custom_images/prepared"
       ],
       "steps": [
         {
+          "observations": {},
+          "operation": "image.prepare",
+          "result": "passed"
+        },
+        {
+          "observations": {},
           "operation": "image.delete",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "not_run"
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "state": {
+              "actual": {
+                "truncated": false,
+                "utf8": "absent"
+              },
+              "matches": true
+            }
+          },
+          "operation": "image.state",
+          "result": "passed"
         }
       ]
     },

@@ -1,0 +1,209 @@
+{
+  "checks": [
+    {
+      "check": "canaries",
+      "reason": "Not applicable: runcloud is a registered provider, and the platform canaries read the INTERNAL accounts of the providers in provider_access (the platform nightly).",
+      "status": "refused"
+    },
+    {
+      "check": "f7.python-workflow",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r17.bad-command",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r17.command-timeout",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r17.concurrent-destroy",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22cfc-8663-72de-ae60-d751dbed30f8, code no_eligible_route).",
+      "status": "refused"
+    },
+    {
+      "check": "r17.egress-denied",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no network_lockdown (request id 01a22cfc-895f-784b-aab9-1dd940592249, code no_eligible_route).",
+      "status": "refused"
+    },
+    {
+      "check": "r17.exec-after-destroy",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r17.exec-while-paused",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no pause_resume (request id 01a22cfc-a75c-724d-9d78-bf3c7e74b8d9, code no_eligible_route).",
+      "status": "refused"
+    },
+    {
+      "check": "r17.lifetime-ends-mid-command",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r17.missing-file",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r2a.cli-processes",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22d01-924f-7d53-a974-776f13164e1b, code no_eligible_route).",
+      "status": "refused"
+    },
+    {
+      "check": "r2a.commands",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r2a.destroy-list-settles",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r2a.file-transfer-streams",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r2a.file-transfers",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r2a.files",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r2a.lifecycle",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r2a.processes",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22d07-a172-7561-91d7-84e42d9a22e4, code no_eligible_route).",
+      "status": "refused"
+    },
+    {
+      "check": "r2a.sandbox-cost",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r2a.sps-operations",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22d07-e93b-74dd-b8ea-9f61101df038, code no_eligible_route).",
+      "status": "refused"
+    },
+    {
+      "check": "r2a.terminals",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no terminal (request id 01a22d07-ed1b-7636-a164-59ef79a8d4e2, code no_eligible_route).",
+      "status": "refused"
+    },
+    {
+      "check": "r3.env-config",
+      "reason": "TypeScript SDK reads its configuration",
+      "status": "provider-independent"
+    },
+    {
+      "check": "r3.error-request-id",
+      "reason": "the TypeScript SDK error carries the request id",
+      "status": "provider-independent"
+    },
+    {
+      "check": "r3.esm-cjs",
+      "reason": "the TypeScript SDK loads as ESM and CommonJS",
+      "status": "provider-independent"
+    },
+    {
+      "check": "r3.files-binary",
+      "reason": "TypeScript SDK file encoding",
+      "status": "provider-independent"
+    },
+    {
+      "check": "r3.journey",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r3.processes",
+      "reason": "TypeScript SDK process streams",
+      "status": "provider-independent"
+    },
+    {
+      "check": "r3.sps-operations",
+      "reason": "the TypeScript SDK drives the SPS routes and discovery",
+      "status": "provider-independent"
+    },
+    {
+      "check": "r8.forced-fallback",
+      "reason": "Cloud refuses an invalid runcloud key at connect (request id 01a22d08-102b-759b-ab6b-5280f85739fe, code credentials_rejected).",
+      "status": "refused"
+    },
+    {
+      "check": "r8.key-whoami",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r8.no-fallback",
+      "reason": "the router refuses a request that names a provider, without falling back",
+      "status": "provider-independent"
+    },
+    {
+      "check": "r8.payer-boundary",
+      "reason": "the router's payer boundary between managed and provider keys",
+      "status": "provider-independent"
+    },
+    {
+      "check": "r8.provider-keys",
+      "reason": "Cloud's provider-account routes (test, rotate, disconnect)",
+      "status": "provider-independent"
+    },
+    {
+      "check": "r8.provider-keys-cli",
+      "reason": "the CLI drives Cloud's provider-account routes (add, rotate, remove)",
+      "status": "provider-independent"
+    },
+    {
+      "check": "r8.provider-keys-sdk",
+      "reason": "the SDKs drive Cloud's provider-account routes (add, rotate, remove)",
+      "status": "provider-independent"
+    },
+    {
+      "check": "r8.real-key-setting",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "r8.real-key-setting-cli",
+      "reason": "",
+      "status": "pass"
+    },
+    {
+      "check": "cleanup",
+      "reason": "zero leaks through Cloud: every sandbox labelled with the run is destroyed, read back from Cloud's listing (runcloud is registered; it has no native checker)",
+      "status": "pass"
+    }
+  ],
+  "cloud_commit": "0233be03df32a7270849d9fb65c6bf45d38bc328",
+  "counts": {
+    "pass": 18,
+    "provider-independent": 11,
+    "refused": 9
+  },
+  "env": "local",
+  "estimated_cost_usd": 0.243,
+  "finished_at": "2026-11-30T15:17:21.017640+00:00",
+  "level": "byok",
+  "provider": "runcloud",
+  "qa_run_id": "qa-20261130T150224Z-ad485f",
+  "schema": "boxrouter.provider-accept-report/1",
+  "started_at": "2026-11-30T15:02:24.290911+00:00",
+  "verdict": "ready"
+}

@@ -2,7 +2,21 @@
   "document": {
     "classes": [
       {
-        "gates": {},
+        "gates": {
+          "custom_images": [
+            {
+              "image_config": [
+                "env",
+                "workdir",
+                "user"
+              ],
+              "image_defaults": true,
+              "prepared": true,
+              "runs_entrypoint": false,
+              "source": "oci"
+            }
+          ]
+        },
         "id": "default",
         "images": [
           {
@@ -19,6 +33,12 @@
           "enforced_by": "provider"
         },
         "name": "Firecracker microVM",
+        "operations": [
+          "image.prepare",
+          "image.get",
+          "image.list",
+          "image.delete"
+        ],
         "prices": [
           {
             "basis": "max_allocated_used",
@@ -90,6 +110,7 @@
     "limits": {
       "cost_final_within_seconds": 600,
       "file_bytes": 2147483648,
+      "image_context_bytes": 536870912,
       "list_limit": 100,
       "output_bytes": 16777216,
       "process_output_bytes": 16777216,
@@ -107,5 +128,5 @@
   "price_digest": "sha256:886082b857f56df598db15a27d417a4311a4d2b4b6dce5ff232b427e81b40951",
   "provider": "runcloud",
   "schema": 1,
-  "source": "https://github.com/boxrouter/sandbox-provider-adapters/releases/download/v0.1.28/sps_provider_runcloud-0.1.0-py3-none-any.whl#discovery"
+  "source": "https://github.com/boxrouter/sandbox-provider-adapters/releases/download/v0.1.33/sps_provider_runcloud-0.2.2-py3-none-any.whl#discovery"
 }
