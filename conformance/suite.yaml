@@ -5098,6 +5098,70 @@ tests:
   rules:
   - provider-api/error-fault-fixed
   proves: []
+- id: contract.run_background_survives
+  title: A process that a command left in the background keeps running after the command ends.
+  steps:
+  - op: create
+    as: box
+  - op: run
+    target: box
+    in:
+      bash_script: |-
+        sleep 1000 >/dev/null 2>&1 &
+        echo $! > "${TMPDIR:-/tmp}/sps-background-child"
+        echo started
+    expect:
+      equals:
+        timed_out: false
+        exit_code: 0
+        stdout:
+          utf8: 'started
+
+            '
+  - op: run
+    target: box
+    in:
+      bash_script: |-
+        sleep 2
+        child="${TMPDIR:-/tmp}/sps-background-child"
+        state=$(awk '{print $3}' /proc/$(cat "$child")/stat 2>/dev/null)
+        if [ -z "$state" ] || [ "$state" = Z ]; then echo gone; else echo alive; fi
+    expect:
+      equals:
+        stdout:
+          utf8: 'alive
+
+            '
+  - op: process.start
+    target: box
+    in:
+      bash_script: |-
+        sleep 1000 >/dev/null 2>&1 &
+        echo $! > "${TMPDIR:-/tmp}/sps-background-process-child"
+    as: starter
+  - op: process.wait
+    target: starter
+    expect:
+      equals:
+        exit_code: 0
+      eventually_ms: 30000
+  - op: run
+    target: box
+    in:
+      bash_script: |-
+        sleep 2
+        child="${TMPDIR:-/tmp}/sps-background-process-child"
+        state=$(awk '{print $3}' /proc/$(cat "$child")/stat 2>/dev/null)
+        if [ -z "$state" ] || [ "$state" = Z ]; then echo gone; else echo alive; fi
+    expect:
+      equals:
+        stdout:
+          utf8: 'alive
+
+            '
+  rules:
+  - provider-api/run-background-survives
+  proves: []
 - id: contract.run_timeout_ends_command
   title: A command that passes its timeout ends with its children and returns timed_out.
   steps:

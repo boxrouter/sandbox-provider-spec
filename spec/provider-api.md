@@ -198,6 +198,10 @@ signal N ended the command.
 - The `env` of a command and the `environment` of a `create`, names and values together at most <!-- rule: provider-api/environment-limit -->
   65536 bytes of UTF-8, **MUST** reach the program.
 
+- When a command of `run` or `process.start` ends by itself, with no timeout and no cancel, a
+  process that it left running in the background, with its standard output and standard error
+  redirected elsewhere, **MUST** keep running until it exits, something in the sandbox ends it, or <!-- rule: provider-api/run-background-survives -->
+  the sandbox stops running.
 - When `timeout_ms` passes, a provider **MUST** end the command and every process that the command <!-- rule: provider-api/run-timeout-ends-command -->
   started, and **MUST** return the output so far with `timed_out: true`.
 

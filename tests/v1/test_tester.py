@@ -124,6 +124,8 @@ class LocalProvider(Provider, manifest=False):
         self.created_labels: list[Mapping[str, str]] = []
         self.environment: dict[str, str] = {}
         self.processes: dict[str, Any] = {}
+        #: What a started process gets on top of the sandbox's environment.
+        self.process_environment: dict[str, str] = {}
         self.closed = False
 
     async def aclose(self) -> None:
@@ -217,8 +219,10 @@ class LocalProvider(Provider, manifest=False):
         await self.get(sandbox_id)
         process = await asyncio.create_subprocess_exec(
             *request.argv,
+            env={**os.environ, **self.environment, **self.process_environment},
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
+            start_new_session=True,
         )
         process_id = f"proc-{next(self.counter)}"
         self.processes[process_id] = process
@@ -1161,7 +1165,12 @@ class ContractProvider(LocalProvider, manifest=False):
         self.filter_labels = True
         self.repeat_destroy = True
         self.kill_group = True
+        self.keep_background = True
+        self.keep_process_background = True
+        #: The process groups of each sandbox's commands that ended; `destroy` ends them.
+        self.groups: dict[str, list[int]] = {}
         self._timeout_directory = tempfile.TemporaryDirectory(prefix="sps-contract-")
+        self.process_environment = {"TMPDIR": self._timeout_directory.name}
         self.timeout_child = Path(self._timeout_directory.name) / "sps-timeout-child"
 
     async def create(self, request: CreateRequest, *, idempotency_key: str) -> Sandbox:
@@ -1197,6 +1206,9 @@ class ContractProvider(LocalProvider, manifest=False):
     async def destroy(self, sandbox_id: str) -> DestroyResult:  # type: ignore[override]  # pylint: disable=arguments-differ
         if not self.repeat_destroy and (await self.get(sandbox_id)).state == "destroyed":
             raise SpsError("conflict", "already destroyed")
+        for group in self.groups.pop(sandbox_id, []):
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(group, 9)
         return await super().destroy(sandbox_id)
 
     async def run(self, sandbox_id: str, request: RunRequest) -> RunResult:  # type: ignore[override]  # an older provider: no idempotency_key
@@ -1235,6 +1247,7 @@ class ContractProvider(LocalProvider, manifest=False):
             await asyncio.wait_for(process.wait(), request.timeout_ms / 1000)
             await asyncio.gather(*readers)
             timed_out = False
+            self._ended(sandbox_id, process.pid, keep=self.keep_background)
         except TimeoutError:
             if self.kill_group:
                 os.killpg(process.pid, 9)
@@ -1292,6 +1305,23 @@ class ContractProvider(LocalProvider, manifest=False):
             raise SpsError("unsupported", "user selection is not claimed")
         return await super().process_start(sandbox_id, request)
 
+    async def process_output(
+        self, sandbox_id: str, process_id: str, *, cursor: str | None = None, wait_ms: int = 0
+    ) -> OutputPage:
+        page = await super().process_output(sandbox_id, process_id, cursor=cursor, wait_ms=wait_ms)
+        if page.state == "exited":
+            group = self.processes[process_id].pid
+            self._ended(sandbox_id, group, keep=self.keep_process_background)
+        return page
+
+    def _ended(self, sandbox_id: str, group: int, *, keep: bool) -> None:
+        """A command ended by itself: remember its process group, or kill it at once."""
+        if keep:
+            self.groups.setdefault(sandbox_id, []).append(group)
+        else:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(group, 9)
+
 
 CONTRACT_TESTS = (
     "contract.discovery_valid",
@@ -1314,6 +1344,7 @@ CONTRACT_TESTS = (
     "contract.files_write_directory",
     "contract.files_read_directory",
     "contract.cost_priced_from_discovery",
+    "contract.run_background_survives",
     "contract.run_timeout_ends_command",
     "contract.destroy_repeat",
     "contract.cost_final",
@@ -1369,6 +1400,8 @@ def test_contract_providers_have_distinct_timeout_directories() -> None:
         ),
         ("filter_labels", ["contract.list_label_filter"]),
         ("repeat_destroy", ["contract.destroy_repeat"]),
+        ("keep_background", ["contract.run_background_survives"]),
+        ("keep_process_background", ["contract.run_background_survives"]),
     ],
 )
 def test_a_provider_that_breaks_a_promise_fails_its_contract_test(
