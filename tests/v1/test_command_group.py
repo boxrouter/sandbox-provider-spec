@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import shutil
 import signal
 import subprocess
 import time
@@ -93,6 +94,26 @@ def test_a_signal_that_ends_the_program_adds_nothing_to_its_standard_error() -> 
     held = start("kill -s KILL $$", uuid.uuid4().hex)
     out, err = held.communicate(timeout=4)
     assert (held.returncode, out, err) == (128 + signal.SIGKILL, "", "")
+
+
+def sudo_without_a_password() -> bool:
+    if os.getuid() == 0 or shutil.which("sudo") is None:
+        return False
+    return subprocess.run(["sudo", "-n", "true"], capture_output=True, check=False).returncode == 0
+
+
+@pytest.mark.skipif(
+    not sudo_without_a_password(), reason="needs a user, not root, with passwordless sudo"
+)
+def test_a_stop_ends_another_users_process_that_ignores_term() -> None:
+    """The program is `sudo`, which the stop's own user may signal, and root's shell below it,
+    which it may not: a plain `kill` of the group reaches the first alone, and succeeds."""
+    run_id = uuid.uuid4().hex
+    held = start("""exec sudo -n sh -c "trap '' TERM; echo \\$\\$; exec sleep 30" """, run_id)
+    roots = child_of(held)
+    assert stop(run_id)
+    assert held.wait(timeout=2) == -signal.SIGTERM
+    assert gone(roots, within_s=7)
 
 
 def test_run_to_limit_stops_only_a_command_that_has_not_answered() -> None:

@@ -48,7 +48,12 @@ exit "$?"
 #: Ends the command of the run id in `$1`. The held process is the one whose words hold
 #: `sps-run:<id>`; the pattern's `[:]` keeps this shell and its `grep` from matching themselves.
 #: The held process gets `TERM` first, so that the provider's call ends at once.
-_STOP = """end() { kill -s "$@" 2>/dev/null || sudo -n kill -s "$@" 2>/dev/null; }
+#:
+#: Signals go through `sudo` first: a group can hold processes of several users, and a `kill` that
+#: reaches only some of them still succeeds. The `kill` is the one of the shell that `sudo`
+#: starts, because the `kill` program of some images refuses `-s <signal> -- -<group>`.
+_STOP = """as_root() { sudo -n sh -c 'kill -s "$@"' kill "$@" 2>/dev/null; }
+end() { as_root "$@" || kill -s "$@" 2>/dev/null; }
 held= groups=
 for found in $(grep -al "sps-run[:]$1" /proc/[0-9]*/cmdline 2>/dev/null); do
     found=${found#/proc/}
