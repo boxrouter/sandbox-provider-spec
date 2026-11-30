@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.9.5 — 2026-11-30
+
+- The implementer guide says that a package must not attach extra work to a yes-or-no fact that its class states `true`, because a router's `create` asks for every such fact.
+
 ## 0.9.4 — 2026-11-30
 
 - Bump: patch
