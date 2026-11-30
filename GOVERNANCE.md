@@ -52,6 +52,9 @@ yes/no knob, offering it means declaring it `true`.
 - Public releases come as weekly trains: the first release of each week (UTC) is published, and the
   maintainers publish a release between trains only for a fix that cannot wait. The repository's
   `main` branch follows every change. Pin a published release, not `main`.
+- A release that changes what implementers build against is a fix that cannot wait by
+  definition: the maintainers publish it as soon as it is tagged, never at the next weekly
+  train, so an API-breaking release can never sit unpublished behind the train.
 - A patch release changes no file's meaning. It carries updated declarations and evidence,
   new run reports, new tests for existing values, new registry identifiers, and
   documentation.

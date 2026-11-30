@@ -63,7 +63,7 @@ These changes need a new major version:
 - A request field that every provider must accept.
 - A new meaning for an existing word, or a word that narrows what a consumer concluded from the words it knows.
 
-Release tags such as `v0.5.205` count the tools and the files that this repository carries, not the API. Public releases come weekly. The capability, declaration, request, and matching formats are a working draft (`sandbox-provider-spec/0.1`): until they reach a major version, a minor release of a format may change what a file means ([versioning](GOVERNANCE.md#versioning)). The [changelog](CHANGELOG.md) lists every change.
+Release tags such as `v0.5.205` count the tools and the files that this repository carries, not the API. Public releases come weekly, except a release that changes what implementers build against, which publishes as soon as it is tagged ([versioning](GOVERNANCE.md#versioning)). The capability, declaration, request, and matching formats are a working draft (`sandbox-provider-spec/0.1`): until they reach a major version, a minor release of a format may change what a file means ([versioning](GOVERNANCE.md#versioning)). The [changelog](CHANGELOG.md) lists every change.
 
 ## Clients
 
