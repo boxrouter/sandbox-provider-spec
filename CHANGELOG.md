@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.4 — 2026-11-30
+
+- `sandbox_provider_spec.v1.idempotency.IDEMPOTENCY_WINDOW_SECONDS` (86400): how long after a keyed call a repeat of its key must answer from the first one, as the rules `provider-api/idempotent-create`, `snapshot-idempotent` and `image-idempotent` state. A provider package that keeps data to answer a repeat reads it from here.
+
 ## 0.10.3 — 2026-11-30
 
 - `command_group`: the stop sends its signals through `sudo` first, with the `kill` of a shell. Before, a stop that did
