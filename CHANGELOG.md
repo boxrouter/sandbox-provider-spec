@@ -3,6 +3,16 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.12 — 2026-11-30
+
+- `sandbox_provider_spec.v1.public_network.public_addresses` resolves a host and refuses it unless
+  every answer is a public address. `sandbox_provider_spec.v1.public_transport` applies it to an
+  `httpcore` connection pool (`PublicNetworkBackend`) and to a WebSocket (`connect_websocket`,
+  which follows no redirect). The addresses are tried in order within the one connect timeout.
+- `HttpProvider`'s optional `terminal_address` is now `terminal_addresses`, which answers every
+  address to dial, in order.
+- The `http` extra names `httpcore`, which it already installed.
+
 ## 0.10.11 — 2026-11-30
 
 - Refreshed provider reports from the prober.
