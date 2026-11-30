@@ -1031,6 +1031,15 @@ class ExampleCloud:
             raise ApiError(400, "invalid_request", f"{path} is a directory")
         return int(stat.get("size", 0)), _untar(chunks)
 
+    def _exec_user(self, machine_id: str) -> tuple[int, int]:
+        """The user and group ids that commands run as, who own a written file from its creation."""
+        script = "import os; print(os.getuid(), os.getgid())"
+        result = self.exec_command(machine_id, [*_PYTHON, "-c", script], None, {}, 60.0)
+        if result["killed"] or result["code"] != 0:
+            raise ApiError(502, "provider_error", f"write failed: {result['err'][-200:]}")
+        uid, gid = result["out"].split()
+        return int(uid), int(gid)
+
     def write_file(
         self, machine_id: str, path: str, size: int, body: Iterator[bytes]
     ) -> dict[str, Any]:
@@ -1050,6 +1059,7 @@ class ExampleCloud:
             if _removing(exc):
                 raise ApiError(404, "not_found", f"unknown machine {machine_id}") from None
             raise ApiError(502, "provider_error", f"write failed: {exc}") from exc
+        uid, gid = self._exec_user(machine_id)
 
         def tar_stream() -> Iterator[bytes]:
             out: queue.Queue[bytes | Exception | None] = queue.Queue(maxsize=32)
@@ -1060,6 +1070,7 @@ class ExampleCloud:
                         info = tarfile.TarInfo(name)
                         info.size = size
                         info.mode = 0o644
+                        info.uid, info.gid = uid, gid
                         info.mtime = int(time.time())
                         archive.addfile(info, _IterRead(body))
                 except Exception as exc:  # noqa: BLE001 - forward producer failures to the caller

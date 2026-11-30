@@ -615,6 +615,13 @@ def test_a_built_image_starts_machines_with_the_settings_it_was_built_with(serve
         machine_id = made["machine_id"]
         result = _exec(server.port, machine_id, "id -u; pwd; echo $MODE")
         assert result["out"].split() == ["65534", "/tmp", "built"]
+        # A written file belongs to the user that runs commands, who can therefore change it.
+        written = f"/machines/{machine_id}/fs?path=/tmp/received"
+        assert call(server.port, "PUT", written, raw=b"sent")[0] == 200
+        result = _exec(
+            server.port, machine_id, "printf more >>/tmp/received; stat -c '%u %s' /tmp/received"
+        )
+        assert result["out"].split() == ["65534", "8"], result
         status, usage = call_json(server.port, "GET", f"/images/{image['image_id']}/usage")
         assert status == 200 and usage["machine_id"] is None
     finally:
