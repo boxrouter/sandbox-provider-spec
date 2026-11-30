@@ -3,6 +3,15 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.9.14 — 2026-11-30
+
+- When a command of `run` or `process.start` ends by itself, a process that it left running in the
+  background, with its standard output and standard error redirected elsewhere, MUST keep running
+  until it exits, something in the sandbox ends it, or the sandbox stops running (new rule
+  `provider-api/run-background-survives`). The timeout rule is unchanged. The new test
+  `contract.run_background_survives` checks both operations. Earlier reports keep standing for the
+  tests they ran.
+
 ## 0.9.13 — 2026-11-30
 
 - Refreshed provider reports from the prober.
