@@ -6082,6 +6082,20 @@ tests:
   rules:
   - provider-api/files-directory-invalid
   proves: []
+- id: contract.files_read_directory
+  title: A files.read on a path that is a directory answers invalid_request.
+  steps:
+  - op: create
+    as: box
+  - op: files.read_bytes
+    target: box
+    in:
+      path: /tmp
+    expect:
+      error: invalid_request
+  rules:
+  - provider-api/files-read-directory
+  proves: []
 - id: contract.cost_priced_from_discovery
   title: Every calculated cost line names an item and unit discovery prices, at that price.
   steps:

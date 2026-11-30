@@ -1246,6 +1246,11 @@ class ContractProvider(LocalProvider, manifest=False):
             timed_out=timed_out,
         )
 
+    async def files_read(self, sandbox_id: str, path: str) -> FileStream:
+        if Path(path).is_dir():
+            raise SpsError("invalid_request", "the path is a directory")
+        return await super().files_read(sandbox_id, path)
+
     async def files_write(
         self,
         sandbox_id: str,
@@ -1286,6 +1291,7 @@ CONTRACT_TESTS = (
     "contract.run_output_limit",
     "contract.output_utf8",
     "contract.files_write_directory",
+    "contract.files_read_directory",
     "contract.cost_priced_from_discovery",
     "contract.run_timeout_ends_command",
     "contract.destroy_repeat",

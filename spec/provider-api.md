@@ -248,6 +248,8 @@ result. A consumer that needs only a prefix may close a read early.
 - A `files.write` whose `path` is a directory **MUST** answer `invalid_request` and change <!-- rule: provider-api/files-directory-invalid -->
   nothing: never a reported success that moved or replaced the directory.
 
+- A `files.read` whose `path` is a directory **MUST** answer `invalid_request`. <!-- rule: provider-api/files-read-directory -->
+
 - When the parent directory of a `files.write` path is missing, a provider **MUST** do one of two <!-- rule: provider-api/files-write-parents -->
   things: create every missing directory on the path, as `mkdir -p` would, and write the file; or
   refuse with `not_found` and create nothing. A consumer relies on neither: to have parents

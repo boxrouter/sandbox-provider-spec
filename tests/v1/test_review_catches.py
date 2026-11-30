@@ -415,6 +415,30 @@ def test_a_write_onto_a_directory_with_a_wrong_code_fails() -> None:
     assert "directory_write_wrong_code" in str(found[WRITE_DIR]["reason"])
 
 
+# --- contract.files_read_directory ------------------------------------------------------
+
+READ_DIR = "contract.files_read_directory"
+
+
+class DirReadRefusing(LocalProvider, manifest=False):
+    """Answers `invalid_request` to a `files.read` of a directory."""
+
+    async def files_read(self, sandbox_id: str, path: str) -> Any:
+        if Path(path).is_dir():
+            raise SpsError("invalid_request", "path is a directory")
+        return await super().files_read(sandbox_id, path)
+
+
+def test_a_read_of_a_directory_is_refused() -> None:
+    found = rows(DirReadRefusing(), (READ_DIR,))
+    assert found[READ_DIR]["result"] == "passed", found[READ_DIR]
+
+
+def test_a_read_of_a_directory_with_a_wrong_code_fails() -> None:
+    found = rows(LocalProvider(), (READ_DIR,))
+    assert found[READ_DIR]["result"] == "error"
+
+
 # --- contract.cost_priced_from_discovery -------------------------------------------------
 
 PRICED = "contract.cost_priced_from_discovery"
