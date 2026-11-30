@@ -3,6 +3,13 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.9.8 — 2026-11-30
+
+- The tester's `snapshot.list` and `image.list` steps, its end-of-run sweeps of snapshots and images, and the lists
+  `account.stored_artifacts` reads now wait out `rate_limited` for the `retry_after_seconds` the provider states,
+  within the run's rate-limit budget, as the sandbox list already did. One limited list no longer leaves a report
+  unclean.
+
 ## 0.9.7 — 2026-11-30
 
 - A `files.read` whose `path` is a directory MUST answer `invalid_request` (new rule
