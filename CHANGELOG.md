@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.9.13 — 2026-11-30
+
+- Refreshed provider reports from the prober.
+
 ## 0.9.12 — 2026-11-30
 
 - Kubi driver: `files.exists` is a native failure when its `test` command ends `lost`, killed or timed out, or exits with a code other than 0 or 1. Before, each of these read as a missing path.
