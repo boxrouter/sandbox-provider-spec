@@ -3,6 +3,11 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.10 — 2026-11-30
+
+- Added `command_deadline`: the one way a provider package ends a command at its limit from inside the
+  sandbox, together with every process of its group, also on BusyBox images and when the caller is gone.
+
 ## 0.10.9 — 2026-11-30
 
 - `v1.testing.assert_claimed_asks_are_accepted`: a provider package checks, over its own fake,
