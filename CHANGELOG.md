@@ -3,6 +3,12 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.13 — 2026-11-30
+
+- `connect_websocket` always connects directly, never through an environment proxy: the address
+  that is checked is the one that is dialed.
+- The template adapter opens its terminal with `connect_websocket`, which follows no redirect.
+
 ## 0.10.12 — 2026-11-30
 
 - `sandbox_provider_spec.v1.public_network.public_addresses` resolves a host and refuses it unless
