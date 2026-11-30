@@ -3,6 +3,12 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.17 — 2026-11-30
+
+- `providers/runcloud` carries its go-live evidence: the prober baseline, core and coverage
+  reports against the contributed 0.2.2 wheel (baseline and core pass), and the local accept
+  report with verdict `ready`.
+
 ## 0.10.16 — 2026-11-30
 
 - Archil's declaration claims `processes.cancel`, with the live report as its evidence.
