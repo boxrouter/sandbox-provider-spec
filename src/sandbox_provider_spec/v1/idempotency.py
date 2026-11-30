@@ -32,7 +32,12 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 
-__all__ = ["attempt", "first_send", "fresh_key", "resend"]
+__all__ = ["IDEMPOTENCY_WINDOW_SECONDS", "attempt", "first_send", "fresh_key", "resend"]
+
+#: How long after a keyed call a repeat of its key must answer from the first one (the rules
+#: `provider-api/idempotent-create`, `snapshot-idempotent` and `image-idempotent`: 24 hours).
+#: A package that keeps what it needs to answer a repeat keeps it at least this long.
+IDEMPOTENCY_WINDOW_SECONDS = 24 * 3600
 
 _FRESH: ContextVar[str | None] = ContextVar("sandbox_provider_spec_fresh_key", default=None)
 _ATTEMPT: ContextVar[tuple[str, int] | None] = ContextVar(
