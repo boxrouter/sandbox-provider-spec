@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.11 — 2026-11-30
+
+- Refreshed provider reports from the prober.
+
 ## 0.10.10 — 2026-11-30
 
 - Added `command_deadline`: the one way a provider package ends a command at its limit from inside the
