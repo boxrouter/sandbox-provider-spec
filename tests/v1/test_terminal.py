@@ -19,6 +19,7 @@ import httpx
 import pytest
 import websockets.asyncio.client
 import websockets.exceptions
+from websockets.asyncio.server import serve as websocket_server
 
 from sandbox_provider_spec.driver import NativeFailure, NotRun, Unsupported
 from sandbox_provider_spec.v1 import (
@@ -30,6 +31,7 @@ from sandbox_provider_spec.v1 import (
     TerminalLink,
     TerminalRequest,
     from_json,
+    http_client,
 )
 from sandbox_provider_spec.v1.http_client import HttpProvider
 from sandbox_provider_spec.v1.server import TERMINAL_FRAME_BYTES, create_app
@@ -637,7 +639,7 @@ def test_the_client_never_sends_its_token_to_the_link(
 
     async def main() -> None:
         provider = client(served)
-        original = websockets.asyncio.client.connect
+        original = http_client._LinkConnect  # pylint: disable=protected-access
 
         async def spy(url: str, **kwargs: Any) -> Any:
             seen.append(dict(kwargs.get("additional_headers") or {}))
@@ -645,11 +647,11 @@ def test_the_client_never_sends_its_token_to_the_link(
 
         try:
             link = await provider.terminal_link("sbx-17", TerminalRequest())
-            monkeypatch.setattr(websockets.asyncio.client, "connect", spy)
+            monkeypatch.setattr(http_client, "_LinkConnect", spy)
             terminal = await provider.terminal_connect(link)
             await terminal.close()
         finally:
-            monkeypatch.setattr(websockets.asyncio.client, "connect", original)
+            monkeypatch.setattr(http_client, "_LinkConnect", original)
             await provider.aclose()
 
     run(main())
@@ -665,14 +667,45 @@ def test_plain_websocket_links_are_refused_for_a_remote_host() -> None:
         )
         try:
             now = datetime.now(UTC)
-            with pytest.raises(SpsError, match="plain WebSocket"):
-                await provider.terminal_connect(TerminalLink("ws://api.example.test/x", {}, now))
+            for plain in ("ws://api.example.test/x", "ws://127.0.0.1:1/x"):
+                with pytest.raises(SpsError, match="plain WebSocket"):
+                    await provider.terminal_connect(TerminalLink(plain, {}, now))
             with pytest.raises(SpsError, match="not a WebSocket"):
                 await provider.terminal_connect(TerminalLink("https://api.example.test/x", {}, now))
         finally:
             await provider.aclose()
 
     run(main())
+
+
+def test_a_terminal_link_that_redirects_is_refused() -> None:
+    reached: list[str] = []
+
+    async def other(socket: Any) -> None:
+        reached.append("other")
+        await socket.wait_closed()
+
+    async def main() -> None:
+        async with websocket_server(other, "127.0.0.1", 0) as target:
+            location = f"ws://127.0.0.1:{target.sockets[0].getsockname()[1]}/x"
+
+            def redirect(connection: Any, _request: Any) -> Any:
+                response = connection.respond(302, "moved")
+                response.headers["Location"] = location
+                return response
+
+            async with websocket_server(other, "127.0.0.1", 0, process_request=redirect) as first:
+                address = f"127.0.0.1:{first.sockets[0].getsockname()[1]}"
+                provider = HttpProvider(f"http://{address}", TOKEN)
+                try:
+                    link = TerminalLink(f"ws://{address}/x", {}, datetime.now(UTC))
+                    with pytest.raises(SpsError):
+                        await provider.terminal_connect(link)
+                finally:
+                    await provider.aclose()
+
+    run(main())
+    assert not reached
 
 
 # --- the tester's driver ---------------------------------------------------------------------

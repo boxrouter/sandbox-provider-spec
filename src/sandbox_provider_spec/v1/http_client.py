@@ -13,7 +13,7 @@ import json
 import re
 import secrets
 import ssl
-from collections.abc import AsyncIterable, AsyncIterator, Mapping, Sequence
+from collections.abc import AsyncIterable, AsyncIterator, Awaitable, Callable, Mapping, Sequence
 from datetime import datetime
 from types import MappingProxyType
 from typing import Any, TypeVar
@@ -138,6 +138,13 @@ def _is_loopback(host: str) -> bool:
         return ipaddress.ip_address(host).is_loopback
     except ValueError:
         return False
+
+
+class _LinkConnect(websockets.asyncio.client.connect):
+    """The connection to a terminal link. It follows no redirect, as the requests follow none."""
+
+    def process_redirect(self, exc: Exception) -> Exception | str:
+        return exc
 
 
 def _id(value: str, what: str) -> str:
@@ -332,7 +339,7 @@ def _refusal(status: int, body: bytes | bytearray | None) -> SpsError:
 # `static_discovery` is optional (it raises NotImplementedError by design), and a server
 # reached over HTTP states none, so pylint's abstract-method does not apply.
 # pylint: disable-next=too-many-public-methods,abstract-method
-class HttpProvider(Provider, manifest=False):
+class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-instance-attributes
     """A native provider, reached at `base_url` with the account's bearer `token`.
 
     `transport` lets the caller supply its own `httpx` async transport (for example one that
@@ -352,6 +359,7 @@ class HttpProvider(Provider, manifest=False):
         allow_plain_http: bool = False,
         strict: bool = False,
         terminal_ssl_context: ssl.SSLContext | None = None,
+        terminal_address: Callable[[str, int], Awaitable[str]] | None = None,
     ) -> None:
         parts = urlsplit(base_url)
         if parts.scheme not in ("http", "https") or not parts.hostname:
@@ -373,6 +381,7 @@ class HttpProvider(Provider, manifest=False):
         self._plain_http_ok = allow_plain_http
         self._strict = strict
         self._terminal_ssl_context = terminal_ssl_context
+        self._terminal_address = terminal_address
         self.base_url = base_url.rstrip("/")
         self.credentials = MappingProxyType({})
         self._client = provider_client(
@@ -953,8 +962,13 @@ class HttpProvider(Provider, manifest=False):
         """Connect to a terminal link, sending only its URL and `headers`: never this provider's
         `Authorization` header, so that a link works for a client with no account token.
 
-        A `wss://` link is verified with `terminal_ssl_context`, or without one against the
-        system's trust store: `transport` does not carry this connection.
+        `transport` does not carry this connection, so two arguments say what `transport` says for
+        the requests. A `wss://` link is verified with `terminal_ssl_context`, or without one
+        against the system's trust store. `terminal_address`, when given, is asked for the IP
+        address to dial for the link's host and port; it bounds its own wait, and raises `OSError`
+        or `ValueError` to refuse. TLS still verifies the link's host name. A redirect is never
+        followed, and a `ws://` link is taken only where plain HTTP is allowed: with
+        `allow_plain_http`, or on loopback for a provider that is itself on loopback.
 
         A refusal before the upgrade (a used or expired link) is an `SpsError` whose code is the
         one in the refusal's error body, or the one that its HTTP status names."""
@@ -963,17 +977,24 @@ class HttpProvider(Provider, manifest=False):
             raise SpsError(
                 "provider_error", "The terminal link is not a WebSocket URL", outcome="unknown"
             )
-        if parts.scheme == "ws" and not (self._plain_http_ok or _is_loopback(parts.hostname)):
+        on_loopback = _is_loopback(parts.hostname) and _is_loopback(
+            urlsplit(self.base_url).hostname or ""
+        )
+        if parts.scheme == "ws" and not (self._plain_http_ok or on_loopback):
             raise SpsError(
                 "provider_error", "The terminal link is plain WebSocket", outcome="unknown"
             )
-        tls: dict[str, Any] = {}
+        options: dict[str, Any] = {}
         if parts.scheme == "wss" and self._terminal_ssl_context is not None:
-            tls["ssl"] = self._terminal_ssl_context
+            options["ssl"] = self._terminal_ssl_context
         try:
-            socket = await websockets.asyncio.client.connect(
+            if self._terminal_address is not None:
+                port = parts.port or (443 if parts.scheme == "wss" else 80)
+                options["host"] = await self._terminal_address(parts.hostname, port)
+                options["port"] = port
+            socket = await _LinkConnect(
                 link.url,
-                **tls,
+                **options,
                 additional_headers=dict(link.headers),
                 proxy=None,
                 compression=None,
@@ -984,7 +1005,7 @@ class HttpProvider(Provider, manifest=False):
             raise _refusal(error.response.status_code, error.response.body) from None
         except TimeoutError:
             raise SpsError("timeout", "The terminal link did not answer in time") from None
-        except (websockets.exceptions.WebSocketException, OSError):
+        except (websockets.exceptions.WebSocketException, OSError, ValueError):
             raise SpsError("unavailable", "Could not connect to the terminal link") from None
         return _WebSocketTerminal(socket, strict=self._strict)
 
