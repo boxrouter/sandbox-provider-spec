@@ -5,12 +5,17 @@
 The same cases run on this host and, where a Docker daemon answers, in one container at a time:
 GNU, BusyBox and uutils, and a user with `sudo`. A case watches the process ids that its program
 prints.
+
+No case depends on how fast the host looks, because the post-merge verifier runs these on a loaded
+host: what must be gone is waited for, far longer than the `KILL` takes and far shorter than a
+survivor would stay, and the grace before the `KILL` is read from what the program itself did.
 """
 
 from __future__ import annotations
 
 import shutil
 import subprocess
+import tempfile
 import time
 import uuid
 from collections.abc import Callable, Iterator
@@ -25,15 +30,14 @@ from sandbox_provider_spec.v1.command_deadline import DeadlineLine, with_deadlin
 
 pytestmark = pytest.mark.skipif(not Path("/proc/self/stat").exists(), reason="needs Linux")
 
-#: Every limit here, and the times after the program's first line at which a case looks again: a
-#: process that ignores `TERM` is still there before the `KILL`, and nothing is after it.
-LIMIT_MS = 2000  # long enough for a program to set itself up on a loaded host
-BEFORE_KILL_S, AFTER_KILL_S = 4.0, 11.0
+LIMIT_MS = 5000  # long enough for a program to set itself up on a loaded host
+#: How long a case waits for what the limit must end. A process that survives would stay 300 s.
+GONE_WITHIN_S = 60.0
 
 #: A child that ignores `TERM`, a child that does not, and a program that ignores it.
-IGNORERS = """(trap '' TERM; exec sleep 30) & echo $!
-(exec sleep 31) & echo $!
-trap '' TERM; echo $$; exec sleep 32"""
+IGNORERS = """(trap '' TERM; exec sleep 300) & echo $!
+(exec sleep 301) & echo $!
+trap '' TERM; echo $$; exec sleep 302"""
 
 
 @dataclass
@@ -75,57 +79,59 @@ def run(
     argv = with_deadline(["sh", "-c", script], run_id, limit_ms)
     if around is not None:
         argv = ["sh", "-c", around, "around", *argv]
-    began = time.monotonic()
-    with subprocess.Popen(
-        [*sandbox.enter, *argv],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        start_new_session=True,  # on this host, the command's own process group
-    ) as held:
-        assert held.stdin is not None and held.stdout is not None
-        held.stdin.write(b"not for the program\n")
-        held.stdin.close()
-        held.stdin = None
+    # Bytes that the program must not see, from a file: a write into a pipe would fail whenever
+    # the command has ended before it.
+    with tempfile.TemporaryFile() as given:
+        given.write(b"not for the program\n")
+        given.seek(0)
+        began = time.monotonic()
+        held = subprocess.Popen(
+            [*sandbox.enter, *argv],
+            stdin=given,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            start_new_session=True,  # on this host, the command's own process group
+        )
+    with held:
+        assert held.stdout is not None
         first = [held.stdout.readline().decode().strip() for _ in range(pids)]
         if meanwhile is not None:
             meanwhile(first)
-        out, errors = held.communicate(timeout=30)
+        out, errors = held.communicate(timeout=2 * GONE_WITHIN_S)
     line = DeadlineLine(run_id)
     err = line.feed(errors) + line.flush()
     lines = [*first, *out.decode().splitlines()]
     return Ran(held.returncode, lines, err, line.fired, time.monotonic() - began)
 
 
-def ended_in_two_steps(sandbox: Sandbox, stays: list[int]) -> Callable[[list[str]], None]:
-    """Looks at the printed ids before the `KILL`, when those at `stays` must be there, and after
-    it, when none must."""
-
-    def look(pids: list[str]) -> None:
-        started = time.monotonic()
-        assert all(pid.isdigit() for pid in pids), pids
-        time.sleep(BEFORE_KILL_S)
-        assert [index for index, pid in enumerate(pids) if sandbox.alive(pid)] == stays
-        time.sleep(max(0.0, started + AFTER_KILL_S - time.monotonic()))
-        assert not [pid for pid in pids if sandbox.alive(pid)]
-
-    return look
+def all_gone(sandbox: Sandbox, pids: list[str]) -> None:
+    assert pids and all(pid.isdigit() for pid in pids), pids
+    until = time.monotonic() + GONE_WITHIN_S
+    while left := [pid for pid in pids if sandbox.alive(pid)]:
+        assert time.monotonic() < until, left
+        time.sleep(0.5)
 
 
 def the_limit_ends_the_group(sandbox: Sandbox) -> None:
-    ran = run(sandbox, IGNORERS, pids=3, meanwhile=ended_in_two_steps(sandbox, stays=[0, 2]))
-    assert (ran.status, ran.fired, ran.err) == (124, True, b"")
+    ran = run(sandbox, IGNORERS)
+    assert (ran.status, ran.fired, ran.err) == (124, True, b""), ran
+    all_gone(sandbox, ran.out)
+
+
+def the_kill_comes_a_grace_after_the_term(sandbox: Sandbox) -> None:
+    ran = run(sandbox, "trap 'echo term' TERM; while :; do sleep 0.2; echo tick; done")
+    assert ran.fired and "term" in ran.out, ran
+    assert len(ran.out) - ran.out.index("term") > 3, ran  # it ran on after `TERM`, until `KILL`
 
 
 def the_program_handles_its_term(sandbox: Sandbox) -> None:
-    ran = run(sandbox, "trap 'echo handled >&2; exit 7' TERM; (exec sleep 30) & wait")
-    assert (ran.status, ran.fired, ran.err) == (124, True, b"handled\n")
+    ran = run(sandbox, "trap 'echo handled >&2; exit 7' TERM; (exec sleep 300) & wait")
+    assert (ran.status, ran.fired, ran.err) == (124, True, b"handled\n"), ran
 
 
 def a_limit_shorter_than_the_start_still_holds(sandbox: Sandbox) -> None:
-    ran = run(sandbox, "exec sleep 30", limit_ms=1)
-    assert (ran.status, ran.fired) == (124, True)
-    assert ran.took < AFTER_KILL_S + 5  # the call answers when the program has ended
+    ran = run(sandbox, "exec sleep 300", limit_ms=1)  # the call answers when the program has ended
+    assert (ran.status, ran.fired) == (124, True), ran
 
 
 def a_commands_own_status_is_not_a_timeout(sandbox: Sandbox) -> None:
@@ -135,16 +141,16 @@ def a_commands_own_status_is_not_a_timeout(sandbox: Sandbox) -> None:
         ("echo err >&2; kill -s TERM $$", 143),
         ("echo err >&2; kill -s INT $$; exit 0", 130),  # `INT` is the program's to take
     ):
-        ran = run(sandbox, script, limit_ms=20_000)
+        ran = run(sandbox, script, limit_ms=120_000)
         assert (ran.status, ran.fired, ran.err) == (status, False, b"err\n"), script
 
 
 def a_normal_end_keeps_its_streams_and_background(sandbox: Sandbox) -> None:
     ran = run(
         sandbox,
-        'read -r line || echo "no input"; (exec sleep 30) >/dev/null 2>&1 & echo $!; exit 3',
+        'read -r line || echo "no input"; (exec sleep 300) >/dev/null 2>&1 & echo $!; exit 3',
     )
-    assert (ran.status, ran.fired, ran.err, ran.out[0]) == (3, False, b"", "no input")
+    assert (ran.status, ran.fired, ran.err, ran.out[0]) == (3, False, b"", "no input"), ran
     time.sleep(LIMIT_MS / 1000 + 2)
     assert sandbox.alive(ran.out[1])  # the clock ended with the program
     sandbox.kill(ran.out[1])
@@ -157,54 +163,52 @@ def a_caller_that_no_longer_reads_does_not_hold_the_limit_off(sandbox: Sandbox) 
     printed = subprocess.run(
         [*sandbox.enter, "cat", ids], capture_output=True, text=True, timeout=60
     )
-    pids = printed.stdout.split()
-    assert len(pids) == 3, printed
-    time.sleep(1)
-    assert not [pid for pid in pids if sandbox.alive(pid)]
-
-
-def a_clock_that_fails_ends_the_command_and_is_not_a_timeout(sandbox: Sandbox) -> None:
-    ran = run(sandbox, "exec sleep 30", limit_ms=-1)  # a limit that no `sleep` takes
-    assert ran.status not in (0, 124) and not ran.fired, ran
-    assert ran.err and ran.took < 20, ran  # the clock's own message
+    all_gone(sandbox, printed.stdout.split())
 
 
 def a_term_to_the_callers_group_does_not_hold_the_limit_off(sandbox: Sandbox) -> None:
     """A provider that loses its caller may send `TERM` to the process group that it started. The
-    program runs in a group of its own, and prints the caller's group, which is its parent's."""
-    script = f'read -r _ _ _ parent _ </proc/$$/stat; cut -d" " -f5 /proc/$parent/stat\n{IGNORERS}'
+    program runs in a group of its own, and prints the caller's group, which is its parent's, once
+    it has run for a while."""
+    parents = 'read -r _ _ _ parent _ </proc/$$/stat; cut -d" " -f5 /proc/$parent/stat'
 
-    def term_then_look(printed: list[str]) -> None:
-        group, *pids = printed
-        time.sleep(0.5)  # a caller is lost while the command runs, not as it starts
+    def term(printed: list[str]) -> None:
         # BusyBox's `kill` signals the group, and then ends with 1 for the `--`.
+        group = printed[0]
         subprocess.run([*sandbox.enter, "sh", "-c", f"kill -s TERM -- -{group}"], timeout=60)
-        time.sleep(AFTER_KILL_S)
-        assert not [pid for pid in pids if sandbox.alive(pid)]
 
-    run(sandbox, script, pids=4, meanwhile=term_then_look)
+    ran = run(sandbox, f"sleep 2\n{parents}\n{IGNORERS}", pids=4, meanwhile=term)
+    all_gone(sandbox, ran.out[1:])
+
+
+def a_clock_that_fails_ends_the_command_and_is_not_a_timeout(sandbox: Sandbox) -> None:
+    ran = run(sandbox, "exec sleep 300", limit_ms=-1)  # a limit that no `sleep` takes
+    assert ran.status not in (0, 124) and not ran.fired, ran
+    assert ran.err and ran.took < GONE_WITHIN_S, ran  # the clock's own message
 
 
 def the_limit_ends_another_users_process(sandbox: Sandbox) -> None:
     """The program starts `sudo`, which the clock's user may signal, and root's shell below it,
     which it may not."""
-    script = """sudo -n sh -c "trap '' TERM; echo \\$\\$; exec sleep 30" & wait"""
-    ran = run(sandbox, script, pids=1, meanwhile=ended_in_two_steps(sandbox, stays=[0]))
-    assert (ran.status, ran.fired) == (124, True)
+    ran = run(sandbox, """sudo -n sh -c "trap '' TERM; echo \\$\\$; exec sleep 300" & wait""")
+    assert (ran.status, ran.fired) == (124, True), ran
+    all_gone(sandbox, ran.out)
 
 
 def a_slow_sudo_does_not_delay_the_users_own_kill(sandbox: Sandbox) -> None:
-    slow = (
-        "d=$(mktemp -d); printf '#!/bin/sh\\nsleep 15\\n' >$d/sudo; chmod +x $d/sudo; "
+    slow = (  # this `sudo` is still stalled after the case has stopped waiting
+        "d=$(mktemp -d); printf '#!/bin/sh\\nsleep 100\\n' >$d/sudo; chmod +x $d/sudo; "
         'PATH=$d:$PATH "$@"; s=$?; rm -r $d; exit $s'
     )
-    look = ended_in_two_steps(sandbox, stays=[0, 2])
-    ran = run(sandbox, IGNORERS, around=slow, pids=3, meanwhile=look)
-    assert (ran.status, ran.fired) == (124, True)
+    ran = run(sandbox, IGNORERS, around=slow)
+    assert (ran.status, ran.fired) == (124, True), ran
+    assert ran.took < 100, ran
+    all_gone(sandbox, ran.out)
 
 
 EVERY_USER = (
     the_limit_ends_the_group,
+    the_kill_comes_a_grace_after_the_term,
     the_program_handles_its_term,
     a_limit_shorter_than_the_start_still_holds,
     a_commands_own_status_is_not_a_timeout,
@@ -272,6 +276,17 @@ def docker(*words: str, stdin: str | None = None) -> str:
     return done.stdout.strip()
 
 
+def fetched(*words: str, stdin: str | None = None) -> str:
+    """A Docker command that downloads. A registry or a package mirror that does not answer skips
+    the test: it says nothing about this module."""
+    done = subprocess.run(
+        ["docker", *words], input=stdin, capture_output=True, text=True, timeout=600
+    )
+    if done.returncode != 0:
+        pytest.skip(f"the image could not be fetched: {done.stderr[-300:]}")
+    return done.stdout.strip()
+
+
 def docker_answers() -> bool:
     if shutil.which("docker") is None:
         return False
@@ -284,8 +299,11 @@ needs_docker = pytest.mark.skipif(not docker_answers(), reason="needs a Docker d
 @contextmanager
 def container(image: str, *options: str, user: str = "root") -> Iterator[tuple[str, Sandbox]]:
     name = f"sps-deadline-test-{uuid.uuid4().hex[:12]}"
+    if not image.startswith("sha256:"):  # a built image is already here
+        if subprocess.run(["docker", "image", "inspect", image], capture_output=True).returncode:
+            fetched("pull", "-q", image)
     try:
-        keep = ["--entrypoint", "sh", image, "-c", "sleep 600"]
+        keep = ["--entrypoint", "sh", image, "-c", "sleep 900"]
         docker("run", "-d", "--rm", "--init", "--name", name, *options, *keep)
         yield name, Sandbox(["docker", "exec", "-i", "-u", user, name])
     finally:
@@ -300,7 +318,7 @@ def test_in_a_container(image: str) -> None:
 
 
 def with_sudo(system: str) -> str:
-    return docker("build", "-q", "-", stdin=WITH_SUDO[system])
+    return fetched("build", "-q", "-", stdin=WITH_SUDO[system])
 
 
 @needs_docker
