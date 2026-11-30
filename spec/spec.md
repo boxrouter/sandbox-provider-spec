@@ -155,7 +155,7 @@ stopped one look the same from inside; they differ in the operation that brings 
    ports named when the sandbox was created, another pauses only sandboxes created as
    persistent. A tool that creates a sandbox for a request **MUST**, when it creates it, <!-- rule: tools/configure-gates-at-creation -->
    configure every gate the request names and provision what the request asks of the
-   facts: the size, with a CPU and memory ceiling when `size_is_ceiling: true`, reserved only at the class's smallest allocation when `burstable: true`, architecture and egress addresses chosen, the region pinned,
+   facts: the size, with a CPU and memory ceiling when `size_is_ceiling: true`, with less than the size reserved when `burstable: true`, architecture and egress addresses chosen, the region pinned,
    `lifetime_seconds` with its `at_end`, and `long_running`; run commands as root the way the
    match granted, and with timeouts long enough for `run_seconds` and `process_seconds`; and
    set whatever the provider needs at creation to meet the baseline, such as opening

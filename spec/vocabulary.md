@@ -616,7 +616,7 @@ map in [catalog.yaml](catalog.yaml).
 | --- | --- | --- | --- |
 | `sizes`, `disk_mib` | The CPU, memory and disk the provider allocates. Most providers tie CPU and memory together, so sizes are combinations. | `cpu_min`, `memory_min_mib`, `disk_min_mib` | a declared size has at least that much of each |
 | `size_is_ceiling` | A sandbox created with a declared size cannot use more CPU time or memory than that size, however many processes it runs. | `size_is_ceiling: true` | it is `true` |
-| `burstable` | A sandbox can be created to use up to its declared size while only the smallest allocation the class offers is reserved for it, so it is guaranteed less than its size. | `burstable: true` | it is `true` |
+| `burstable` | A sandbox can be created to use up to its declared size while less than that size is reserved for it, so it is guaranteed less than its size. | `burstable: true` | it is `true` |
 | `max_lifetime_seconds` | The longest a sandbox may run continuously: at least 300, as a number, {at_least: N} or unlimited. Never written unknown; left out, it is unknown. | `lifetime_seconds` | the maximum is at least that |
 | `extendable_lifetime` | The lifetime of a running sandbox can be lengthened. | `extendable_lifetime: true` | it is `true` |
 | `long_running` | A sandbox is not stopped for being idle or unattended; this is separate from how long it may live (max_lifetime_seconds). | `long_running: true` | it is `true` |
