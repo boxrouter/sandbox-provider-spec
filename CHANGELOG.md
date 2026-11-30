@@ -3,6 +3,12 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.9.7 — 2026-11-30
+
+- A `files.read` whose `path` is a directory MUST answer `invalid_request` (new rule
+  `provider-api/files-read-directory`, as the operation's description already said). The new test
+  `contract.files_read_directory` checks it. Earlier reports keep standing for the tests they ran.
+
 ## 0.9.6 — 2026-11-30
 
 - Bump: patch
