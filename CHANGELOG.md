@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.22 — 2026-11-30
+
+- runcloud's provider reports now carry its first production acceptance result (`accept-production.json`).
+
 ## 0.10.21 — 2026-11-30
 
 - A burstable sandbox reserves less than its size, and the provider chooses how much: the `burstable` description and
