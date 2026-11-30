@@ -3,6 +3,13 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.7 — 2026-11-30
+
+- `HttpProvider` takes an optional `terminal_ssl_context`, which verifies a terminal link's
+  `wss://` connection. `transport` does not carry that connection, so a caller whose transport
+  trusts another certificate authority passes the same context here. Without it the link is
+  verified against the system's trust store, as before.
+
 ## 0.10.6 — 2026-11-30
 
 - The tests `contract.run_timeout_ends_command` and `processes.cancel.true` now have the process and
