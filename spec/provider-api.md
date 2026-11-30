@@ -696,10 +696,10 @@ names its own.
   tester leaves out the assertions about labels read back and filtered, lists snapshots by
   `sandbox_id`, and checks all the rest.
 - `snapshot.delete` **MUST** return once the provider has accepted it, and a restore after it <!-- rule: provider-api/snapshot-delete -->
-  **MUST** answer `not_found`. A repeated delete **MUST** succeed with state `deleted`, and an id
-  that the provider has no record of **MUST** be `not_found`. A variant with `deletable: false`
-  refuses the delete with `unsupported`. Deleting a snapshot never affects a sandbox that was
-  restored from it.
+  **MUST** answer `not_found`. Within 24 hours of the delete, a repeated delete **MUST** succeed
+  with state `deleted`. An id that the provider has no record of **MUST** be `not_found`. A variant
+  with `deletable: false` refuses the delete with `unsupported`. Deleting a snapshot never affects
+  a sandbox that was restored from it.
 - `snapshot.cost` **MUST** return a cost (section 10) whose `sandbox_id` is the saved sandbox and <!-- rule: provider-api/snapshot-cost -->
   whose `snapshot_id` is the snapshot, with lines of the item `snapshot` only: its storage, and a
   charge for each capture where the provider bills one. The status is `accruing` while the

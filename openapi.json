@@ -2283,7 +2283,7 @@
           "optional"
         ],
         "summary": "Delete a snapshot",
-        "description": "Section `snapshots`. Returns once the provider has accepted it; afterwards a restore from the snapshot is `not_found`. A repeated delete succeeds with state `deleted`. A sandbox already restored from it is not affected.",
+        "description": "Section `snapshots`. Returns once the provider has accepted it; afterwards a restore from the snapshot is `not_found`. Within 24 hours of the delete, a repeated delete succeeds with state `deleted`. A sandbox already restored from it is not affected.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyOptional"
