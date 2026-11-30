@@ -22,12 +22,12 @@
     },
     {
       "check": "r17.concurrent-destroy",
-      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22cfc-8663-72de-ae60-d751dbed30f8, code no_eligible_route).",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22e94-a096-742f-9b4f-53ef722b3441, code no_eligible_route).",
       "status": "refused"
     },
     {
       "check": "r17.egress-denied",
-      "reason": "Cloud's matcher reports runcloud's declaration offers no network_lockdown (request id 01a22cfc-895f-784b-aab9-1dd940592249, code no_eligible_route).",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no network_lockdown (request id 01a22e94-a4ce-7ffd-b8a6-e2a0d0f1a759, code no_eligible_route).",
       "status": "refused"
     },
     {
@@ -37,7 +37,7 @@
     },
     {
       "check": "r17.exec-while-paused",
-      "reason": "Cloud's matcher reports runcloud's declaration offers no pause_resume (request id 01a22cfc-a75c-724d-9d78-bf3c7e74b8d9, code no_eligible_route).",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no pause_resume (request id 01a22e94-bd2a-708c-901d-69b46d2676cc, code no_eligible_route).",
       "status": "refused"
     },
     {
@@ -52,7 +52,7 @@
     },
     {
       "check": "r2a.cli-processes",
-      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22d01-924f-7d53-a974-776f13164e1b, code no_eligible_route).",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22e99-8138-7ec8-b00a-f30ea627bb29, code no_eligible_route).",
       "status": "refused"
     },
     {
@@ -87,7 +87,7 @@
     },
     {
       "check": "r2a.processes",
-      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22d07-a172-7561-91d7-84e42d9a22e4, code no_eligible_route).",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22e9f-823c-7e9a-a54d-def370036740, code no_eligible_route).",
       "status": "refused"
     },
     {
@@ -97,12 +97,12 @@
     },
     {
       "check": "r2a.sps-operations",
-      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22d07-e93b-74dd-b8ea-9f61101df038, code no_eligible_route).",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no processes (request id 01a22e9f-bebc-77b8-a3da-f0b14818d174, code no_eligible_route).",
       "status": "refused"
     },
     {
       "check": "r2a.terminals",
-      "reason": "Cloud's matcher reports runcloud's declaration offers no terminal (request id 01a22d07-ed1b-7636-a164-59ef79a8d4e2, code no_eligible_route).",
+      "reason": "Cloud's matcher reports runcloud's declaration offers no terminal (request id 01a22e9f-c510-70ff-851a-2893e9faa967, code no_eligible_route).",
       "status": "refused"
     },
     {
@@ -142,7 +142,7 @@
     },
     {
       "check": "r8.forced-fallback",
-      "reason": "Cloud refuses an invalid runcloud key at connect (request id 01a22d08-102b-759b-ab6b-5280f85739fe, code credentials_rejected).",
+      "reason": "Cloud refuses an invalid runcloud key at connect (request id 01a22e9f-dd3a-70e6-aa7b-a175f95dad3d, code credentials_rejected).",
       "status": "refused"
     },
     {
@@ -191,7 +191,7 @@
       "status": "pass"
     }
   ],
-  "cloud_commit": "0233be03df32a7270849d9fb65c6bf45d38bc328",
+  "cloud_commit": "3b6d089a0ad4bcff1de1926861ff4ce757441ee7",
   "counts": {
     "pass": 18,
     "provider-independent": 11,
@@ -199,11 +199,11 @@
   },
   "env": "local",
   "estimated_cost_usd": 0.243,
-  "finished_at": "2026-11-30T15:17:21.017640+00:00",
+  "finished_at": "2026-11-30T22:42:49.811122+00:00",
   "level": "byok",
   "provider": "runcloud",
-  "qa_run_id": "qa-20261130T150224Z-ad485f",
+  "qa_run_id": "qa-20261130T222810Z-1bfd5a",
   "schema": "boxrouter.provider-accept-report/1",
-  "started_at": "2026-11-30T15:02:24.290911+00:00",
+  "started_at": "2026-11-30T22:28:10.621442+00:00",
   "verdict": "ready"
 }
