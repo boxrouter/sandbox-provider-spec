@@ -44,7 +44,7 @@
     "contract.output_utf8": "sha256:895e9b0008d1585820083dc5c36db45d97caff78b63dbcff853287c7227447b9",
     "contract.run_background_survives": "sha256:73b5f5b369e8ab4211df47889b100c42d4272e9fa8f53e789ff92857857a16f7",
     "contract.run_output_limit": "sha256:faf620dee13967dc8ee4b7ed24eec11ef49d100e30e9f297f2c8f527fe8c2d67",
-    "contract.run_timeout_ends_command": "sha256:026b177b2f33671614cdeb3d509cacd2a9f1f74602c9b3d41cb14bda264c5673",
+    "contract.run_timeout_ends_command": "sha256:1c94e13e9fee562e80f80b118baef1c3722d5e405b3b1c211a1ccaca35eb642b",
     "contract.stored_artifacts": "sha256:ca96c55d36a059844bb505d3263c7d506dab27f9a27b65b89c4d9b2fee152817",
     "contract.unclaimed_operations_refused": "sha256:f72743c591a031dfba2a7e1186884df7d1cfdea351194258c2a7fb582448150e",
     "contract.unclaimed_sections_refused": "sha256:b33447b9a2e54e18e14499c464030e8c4ad38fd5a90013051c4df1b9728ec760",
@@ -87,14 +87,14 @@
   "clean": true,
   "driver": {
     "name": "RouterDriver",
-    "version": "0.10.17"
+    "version": "0.10.22"
   },
-  "finished_at": "2026-11-30T16:57:23.104509+00:00",
+  "finished_at": "2026-11-30T19:53:14.610207+00:00",
   "provider": "runcloud",
-  "revision": "fc08fa24939973ac5e3a214da6a7c28631fff5f9",
-  "run_id": "public-aa67d49beb37c9d8e002",
+  "revision": "17eeada55b0ba8dc8070094bacbe91cc1a5c6d5d",
+  "run_id": "public-4f0b399892fda5c7424f",
   "sdk_versions": {
-    "sandbox-provider-spec": "0.10.17"
+    "sandbox-provider-spec": "0.10.22"
   },
   "selected_tests": [
     "baseline.create_env",
@@ -181,8 +181,8 @@
     "baseline.files_write_binary"
   ],
   "spec": "sandbox-provider-spec/0.1",
-  "started_at": "2026-11-30T16:45:29.380425+00:00",
-  "suite_digest": "sha256:c4b96644534baf8a70e7a73f6eac50f9cb13072a8c122e8744c92e6b06f00497",
+  "started_at": "2026-11-30T19:41:37.710785+00:00",
+  "suite_digest": "sha256:bf4386fe6d5cdb132d9f8f0a44c0d2eb5c0b13d9181999d0d8328fd892b093aa",
   "tests": [
     {
       "class": "default",
@@ -192,7 +192,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4895,
+      "duration_ms": 4059,
       "id": "baseline.create_env",
       "proves": [],
       "result": "passed",
@@ -228,7 +228,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4704,
+      "duration_ms": 4948,
       "id": "baseline.get",
       "proves": [],
       "result": "passed",
@@ -264,7 +264,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4723,
+      "duration_ms": 4519,
       "id": "baseline.list",
       "proves": [],
       "result": "passed",
@@ -296,7 +296,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 4704,
+      "duration_ms": 3858,
       "id": "baseline.destroy",
       "proves": [],
       "result": "passed",
@@ -337,7 +337,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4881,
+      "duration_ms": 4092,
       "id": "baseline.run_output",
       "proves": [],
       "result": "passed",
@@ -373,7 +373,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4842,
+      "duration_ms": 4026,
       "id": "baseline.run_exit_code",
       "proves": [],
       "result": "passed",
@@ -406,7 +406,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5022,
+      "duration_ms": 4069,
       "id": "baseline.run_separate_streams",
       "proves": [],
       "result": "passed",
@@ -449,7 +449,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4838,
+      "duration_ms": 5753,
       "id": "baseline.run_cwd",
       "proves": [],
       "result": "passed",
@@ -485,7 +485,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4897,
+      "duration_ms": 5589,
       "id": "baseline.run_env",
       "proves": [],
       "result": "passed",
@@ -521,7 +521,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5225,
+      "duration_ms": 4460,
       "id": "baseline.files_write",
       "proves": [],
       "result": "passed",
@@ -572,7 +572,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5199,
+      "duration_ms": 6544,
       "id": "baseline.files_read",
       "proves": [],
       "result": "passed",
@@ -622,7 +622,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 21285,
+      "duration_ms": 22183,
       "id": "baseline.process_stream",
       "proves": [],
       "result": "passed",
@@ -687,7 +687,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5270,
+      "duration_ms": 5121,
       "id": "baseline.environment_bash",
       "proves": [],
       "result": "passed",
@@ -721,7 +721,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4993,
+      "duration_ms": 5067,
       "id": "baseline.environment_python3",
       "proves": [],
       "result": "passed",
@@ -755,7 +755,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6042,
+      "duration_ms": 5416,
       "id": "baseline.outbound_network",
       "proves": [],
       "result": "passed",
@@ -805,7 +805,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 16786,
+      "duration_ms": 14358,
       "id": "baseline.loopback_private",
       "proves": [],
       "result": "passed",
@@ -846,7 +846,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 5685,
+      "duration_ms": 7069,
       "id": "images.v1.prepare_oci",
       "proves": [],
       "result": "passed",
@@ -942,7 +942,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1692,
+      "duration_ms": 1820,
       "id": "images.v1.idempotent_prepare",
       "proves": [],
       "result": "passed",
@@ -984,7 +984,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 1638,
+      "duration_ms": 1687,
       "id": "images.v1.get_and_list",
       "proves": [],
       "result": "passed",
@@ -1054,7 +1054,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6661,
+      "duration_ms": 5915,
       "id": "custom_images.oci",
       "proves": [
         {
@@ -1116,7 +1116,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5658,
+      "duration_ms": 4961,
       "id": "baseline.process_eof_is_not_exit",
       "proves": [],
       "result": "passed",
@@ -1151,7 +1151,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 96,
+      "duration_ms": 100,
       "id": "contract.discovery_valid",
       "proves": [],
       "result": "passed",
@@ -1195,7 +1195,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 2,
+      "duration_ms": 1,
       "id": "contract.stored_artifacts",
       "proves": [],
       "reason": "the provider reports no stored_artifacts",
@@ -1223,7 +1223,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6546,
+      "duration_ms": 5845,
       "id": "contract.idempotent_create_same_body",
       "proves": [],
       "result": "passed",
@@ -1296,7 +1296,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4819,
+      "duration_ms": 6328,
       "id": "contract.idempotent_create_other_body",
       "proves": [],
       "result": "passed",
@@ -1333,7 +1333,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5782,
+      "duration_ms": 3843,
       "id": "contract.create_meets_stated_facts",
       "proves": [],
       "result": "passed",
@@ -1373,7 +1373,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 10225,
+      "duration_ms": 11451,
       "id": "contract.list_label_filter",
       "proves": [],
       "result": "passed",
@@ -1461,7 +1461,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 19192,
+      "duration_ms": 4597,
       "id": "contract.not_found_codes",
       "proves": [],
       "result": "passed",
@@ -1494,7 +1494,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 74,
+      "duration_ms": 92,
       "id": "contract.unsupported_unclaimed",
       "proves": [],
       "result": "passed",
@@ -1535,7 +1535,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 9964,
+      "duration_ms": 8972,
       "id": "contract.run_background_survives",
       "proves": [],
       "result": "passed",
@@ -1619,7 +1619,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 16196,
+      "duration_ms": 27284,
       "id": "contract.run_timeout_ends_command",
       "proves": [],
       "result": "passed",
@@ -1660,6 +1660,28 @@
           },
           "operation": "run",
           "result": "passed"
+        },
+        {
+          "observations": {
+            "timed_out": {
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "b64": "Z29uZQo=",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
         }
       ]
     },
@@ -1671,7 +1693,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 283929,
+      "duration_ms": 287729,
       "id": "contract.files_1gib_roundtrip",
       "proves": [],
       "result": "passed",
@@ -1729,7 +1751,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 12847,
+      "duration_ms": 11034,
       "id": "contract.destroy_repeat",
       "proves": [],
       "result": "passed",
@@ -1817,7 +1839,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 69007,
+      "duration_ms": 67461,
       "id": "contract.lifetime_ends",
       "proves": [],
       "result": "passed",
@@ -1857,7 +1879,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 31721,
+      "duration_ms": 30092,
       "id": "contract.cost_final",
       "proves": [],
       "result": "passed",
@@ -1929,7 +1951,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4938,
+      "duration_ms": 4310,
       "id": "contract.files_write_missing_parent",
       "proves": [],
       "result": "passed",
@@ -1966,7 +1988,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 5877,
+      "duration_ms": 5088,
       "id": "contract.idempotent_create_after_destroy",
       "proves": [],
       "result": "passed",
@@ -2008,7 +2030,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5778,
+      "duration_ms": 6049,
       "id": "contract.create_meets_stated_values",
       "proves": [],
       "result": "passed",
@@ -2039,7 +2061,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 20,
+      "duration_ms": 32,
       "id": "contract.unclaimed_sections_refused",
       "proves": [],
       "result": "passed",
@@ -2062,7 +2084,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4839,
+      "duration_ms": 6036,
       "id": "contract.unclaimed_operations_refused",
       "proves": [],
       "result": "passed",
@@ -2090,7 +2112,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 7795,
+      "duration_ms": 6361,
       "id": "contract.user_selection_unclaimed",
       "proves": [],
       "result": "passed",
@@ -2122,7 +2144,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6104,
+      "duration_ms": 6043,
       "id": "contract.destroy_consistent",
       "proves": [],
       "result": "passed",
@@ -2156,7 +2178,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6935,
+      "duration_ms": 6682,
       "id": "contract.labels_max",
       "proves": [],
       "result": "passed",
@@ -2189,7 +2211,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5009,
+      "duration_ms": 5569,
       "id": "contract.argv_element_limit",
       "proves": [],
       "result": "passed",
@@ -2221,7 +2243,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5713,
+      "duration_ms": 6217,
       "id": "contract.environment_limit",
       "proves": [],
       "result": "passed",
@@ -2248,7 +2270,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4846,
+      "duration_ms": 4392,
       "id": "contract.run_output_limit",
       "proves": [],
       "result": "passed",
@@ -2284,7 +2306,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5406,
+      "duration_ms": 5692,
       "id": "contract.output_utf8",
       "proves": [],
       "result": "passed",
@@ -2331,7 +2353,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 7173,
+      "duration_ms": 5620,
       "id": "contract.files_write_directory",
       "proves": [],
       "result": "passed",
@@ -2363,7 +2385,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5801,
+      "duration_ms": 4892,
       "id": "contract.files_read_directory",
       "proves": [],
       "result": "passed",
@@ -2391,7 +2413,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 4883,
+      "duration_ms": 6525,
       "id": "contract.cost_priced_from_discovery",
       "proves": [],
       "reason": "cost_source_reported",
@@ -2425,7 +2447,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 260,
+      "duration_ms": 272,
       "id": "router.fields_refused_unrouted",
       "proves": [],
       "result": "passed",
@@ -2443,7 +2465,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 0,
+      "duration_ms": 1,
       "id": "router.preferences_accepted",
       "proves": [],
       "reason": "not_claimed: the class is not routed",
@@ -2600,7 +2622,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 7601,
+      "duration_ms": 4997,
       "id": "router.batch2_fields_refused_unrouted",
       "proves": [],
       "result": "passed",
@@ -2926,7 +2948,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 409,
+      "duration_ms": 390,
       "id": "router.image_fields_refused_unrouted",
       "proves": [],
       "result": "passed",
@@ -2993,7 +3015,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 10877,
+      "duration_ms": 11363,
       "id": "baseline.no_metadata",
       "proves": [],
       "result": "passed",
@@ -3025,7 +3047,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6635,
+      "duration_ms": 4276,
       "id": "baseline.files_write_binary",
       "proves": [],
       "result": "passed",

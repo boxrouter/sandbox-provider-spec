@@ -72,14 +72,14 @@
   "clean": true,
   "driver": {
     "name": "RouterDriver",
-    "version": "0.10.17"
+    "version": "0.10.22"
   },
-  "finished_at": "2026-11-30T17:20:21.057323+00:00",
+  "finished_at": "2026-11-30T20:16:06.174788+00:00",
   "provider": "runcloud",
-  "revision": "fc08fa24939973ac5e3a214da6a7c28631fff5f9",
-  "run_id": "public-faf8cb63573bf0225537",
+  "revision": "17eeada55b0ba8dc8070094bacbe91cc1a5c6d5d",
+  "run_id": "public-477e8e571f434fa6daf2",
   "sdk_versions": {
-    "sandbox-provider-spec": "0.10.17"
+    "sandbox-provider-spec": "0.10.22"
   },
   "selected_tests": [
     "coverage.guest_user.selectable",
@@ -151,8 +151,8 @@
     "coverage.facts.guest_reserved_tcp_ports.8080"
   ],
   "spec": "sandbox-provider-spec/0.1",
-  "started_at": "2026-11-30T16:57:24.158732+00:00",
-  "suite_digest": "sha256:c4b96644534baf8a70e7a73f6eac50f9cb13072a8c122e8744c92e6b06f00497",
+  "started_at": "2026-11-30T19:53:18.381477+00:00",
+  "suite_digest": "sha256:bf4386fe6d5cdb132d9f8f0a44c0d2eb5c0b13d9181999d0d8328fd892b093aa",
   "tests": [
     {
       "class": "default",
@@ -162,7 +162,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 8287,
+      "duration_ms": 5110,
       "id": "coverage.guest_user.selectable",
       "proves": [
         {
@@ -263,7 +263,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4314,
+      "duration_ms": 5613,
       "id": "coverage.facts.arch.amd64",
       "proves": [
         {
@@ -302,7 +302,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5270,
+      "duration_ms": 5178,
       "id": "coverage.facts.arch.arm64",
       "proves": [
         {
@@ -342,7 +342,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5428,
+      "duration_ms": 5084,
       "id": "coverage.facts.root.by_default",
       "proves": [
         {
@@ -381,7 +381,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6380,
+      "duration_ms": 4904,
       "id": "coverage.facts.root.sudo",
       "proves": [
         {
@@ -420,7 +420,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6018,
+      "duration_ms": 4493,
       "id": "coverage.facts.root.per_command",
       "proves": [
         {
@@ -456,7 +456,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4697,
+      "duration_ms": 4983,
       "id": "coverage.facts.kernel_features.fuse",
       "proves": [
         {
@@ -492,7 +492,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4666,
+      "duration_ms": 4399,
       "id": "coverage.facts.kernel_features.ebpf",
       "proves": [
         {
@@ -528,7 +528,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6062,
+      "duration_ms": 4536,
       "id": "coverage.facts.kernel_features.nested_cgroups",
       "proves": [
         {
@@ -564,7 +564,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 4784,
+      "duration_ms": 4724,
       "id": "coverage.facts.kernel_features.netfilter",
       "proves": [
         {
@@ -657,7 +657,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 7526,
+      "duration_ms": 6790,
       "id": "coverage.facts.package_manager.apt",
       "proves": [
         {
@@ -694,7 +694,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6625,
+      "duration_ms": 14113,
       "id": "coverage.facts.package_manager.apk",
       "proves": [
         {
@@ -732,7 +732,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5397,
+      "duration_ms": 4521,
       "id": "coverage.facts.package_manager.dnf",
       "proves": [
         {
@@ -770,7 +770,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5345,
+      "duration_ms": 5705,
       "id": "coverage.facts.package_manager.pacman",
       "proves": [
         {
@@ -808,7 +808,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5650,
+      "duration_ms": 4290,
       "id": "coverage.facts.package_manager.none",
       "proves": [
         {
@@ -846,7 +846,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6300,
+      "duration_ms": 4319,
       "id": "coverage.facts.libc.glibc",
       "proves": [
         {
@@ -883,7 +883,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5167,
+      "duration_ms": 4344,
       "id": "coverage.facts.libc.musl",
       "proves": [
         {
@@ -925,7 +925,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 15442,
+      "duration_ms": 14610,
       "id": "coverage.facts.on_memory_exhausted.process_killed",
       "proves": [
         {
@@ -966,7 +966,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 15517,
+      "duration_ms": 15556,
       "id": "coverage.facts.on_memory_exhausted.sandbox_ended",
       "proves": [
         {
@@ -1004,7 +1004,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 9739,
+      "duration_ms": 8836,
       "id": "coverage.facts.disk_in_memory.true",
       "proves": [
         {
@@ -1043,7 +1043,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 9673,
+      "duration_ms": 9155,
       "id": "coverage.facts.disk_in_memory.false",
       "proves": [
         {
@@ -1138,7 +1138,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 605200,
+      "duration_ms": 604305,
       "id": "coverage.facts.max_run",
       "proves": [
         {
@@ -1189,7 +1189,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 604943,
+      "duration_ms": 604778,
       "id": "coverage.facts.max_process",
       "proves": [
         {
@@ -1246,7 +1246,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 0,
+      "duration_ms": 5,
       "id": "coverage.docker.host",
       "proves": [
         {
@@ -1305,7 +1305,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 12,
+      "duration_ms": 21,
       "id": "coverage.desktop.control",
       "proves": [
         {
@@ -1329,7 +1329,7 @@
     {
       "class": "default",
       "cleanup": [],
-      "duration_ms": 2,
+      "duration_ms": 3,
       "id": "coverage.desktop.live_view",
       "proves": [
         {
@@ -1828,7 +1828,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5400,
+      "duration_ms": 4385,
       "id": "coverage.custom_images.prepare.registry",
       "proves": [
         {
@@ -1881,7 +1881,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5337,
+      "duration_ms": 4348,
       "id": "coverage.custom_images.defaults.registry",
       "proves": [
         {
@@ -1983,7 +1983,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1595,
+      "duration_ms": 1575,
       "id": "coverage.custom_images.prepare.idempotent",
       "proves": [
         {
@@ -2040,7 +2040,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 1506,
+      "duration_ms": 1475,
       "id": "coverage.custom_images.prepare.delete",
       "proves": [
         {
