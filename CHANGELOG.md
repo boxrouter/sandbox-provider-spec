@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.9.9 — 2026-11-30
+
+- The implementer guide no longer states which asks a router sends. Its "Stated facts" paragraph links to Provider API section 4, which holds that rule, and still says that a package must not attach extra provider work to a fact being asked.
+
 ## 0.9.8 — 2026-11-30
 
 - The tester's `snapshot.list` and `image.list` steps, its end-of-run sweeps of snapshots and images, and the lists
