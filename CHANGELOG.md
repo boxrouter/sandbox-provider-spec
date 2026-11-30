@@ -3,6 +3,13 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.8 — 2026-11-30
+
+- `HttpProvider` holds a terminal link's connection to the rules of its requests. It follows no
+  redirect, and it takes a `ws://` link only with `allow_plain_http`, or on loopback for a provider
+  that is itself on loopback. A new optional `terminal_address` is asked for the address to dial, so
+  that a caller applies its own address check to the link.
+
 ## 0.10.7 — 2026-11-30
 
 - `HttpProvider` takes an optional `terminal_ssl_context`, which verifies a terminal link's
