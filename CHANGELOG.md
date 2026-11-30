@@ -3,6 +3,24 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.1 — 2026-11-30
+
+- Provider API `run`: `output_limit_bytes` states what an absent field means — the schema's
+  `default: 16777216` becomes prose: a provider SHOULD keep up to 16 MiB per stream and MAY keep
+  less, never under 524288 bytes or under `limits.output_bytes` when that is smaller, and a
+  stream it cut short carries its `truncated` flag true (new rule
+  `provider-api/output-absent-limit`, listed in `untested.yaml`). A provider that already keeps
+  the full 16 MiB is unchanged.
+- Section 13 of the specification now names macOS, Windows, Android, iOS and other kinds of
+  agent machine as additions a later version may make, and says this version does not describe
+  runtimes that grant capabilities per interface (WebAssembly components and JavaScript
+  isolates) or an agent harness's own process controls — which a later version may describe
+  under the same additive rules — instead of calling them a different kind of sandbox. The
+  rules `scope/linux-is-the-default` and `scope/other-systems-are-additive` now cover another
+  kind of machine, not only another operating system; the README, CONTRIBUTING, the overview,
+  the implementation guide, the provider template and Provider API section 13 say the same.
+  No vocabulary, schema or behaviour change.
+
 ## 0.10.0 — 2026-11-30
 
 - The `hidden_secrets` section is removed. A credential that a program uses without reading it is no
