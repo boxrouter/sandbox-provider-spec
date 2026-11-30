@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.20 — 2026-11-30
+
+- Refreshed provider reports from the prober.
+
 ## 0.10.19 — 2026-11-30
 
 - `command_deadline` sends its `TERM` and its delayed `KILL` from a session of their own. Before, a
