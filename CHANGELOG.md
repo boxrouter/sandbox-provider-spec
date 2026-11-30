@@ -3,6 +3,11 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.9.4 — 2026-11-30
+
+- Bump: patch
+A `match` answer whose route states a size with an unknown disk size now encodes `size.disk_mib: null`, as `SandboxSize` requires; encoding such an answer failed before.
+
 ## 0.9.3 — 2026-11-29
 
 - Refreshed provider reports from the prober.
