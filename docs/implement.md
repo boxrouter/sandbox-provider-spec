@@ -117,10 +117,12 @@ client relies on; open an issue before adding one.
 [optional sections](#optional-sections) that you claim. `ready: false` means that the class takes no
 new sandboxes now, while existing sandboxes keep working.
 
-**Stated facts.** A router's `create` asks, in its `resources`, for every yes-or-no fact that your
-class states `true`, such as `long_running` or `extendable_lifetime`. Your package must not attach
-extra work to such a fact, such as one more call to your platform or a different rule for retries
-and cleanup, because every routed create would pay for it.
+**Stated facts.** A `create` can ask, in its `resources`, for a yes-or-no fact that your class
+states `true`, such as `long_running`:
+[Provider API section 4](../spec/provider-api.md#4-creating-a-sandbox) says what your `create` must
+do then (rule `provider-api/create-meets-stated-facts`). Your package must not attach extra
+provider work to a fact being asked, such as one more call to your platform or a different rule for
+retries and cleanup.
 
 **Prices.** Stating prices is optional. You can write your price list in minutes by copying your own
 price page, or leave `prices` empty and return `usage` costs, whose quantities the consumer prices.
