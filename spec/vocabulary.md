@@ -22,7 +22,6 @@ compares with which kinds an allowlist or denylist contains:
 | `network_lockdown` | `max_allow` | `allow` |
 | `network_lockdown` | `max_deny` | `deny`, for `denylist` |
 | `network_lockdown` | `entry_kinds` | kinds of entries in `allow` for `allowlist` or `deny` for `denylist` |
-| `hidden_secrets` | `max_inject_into` | `inject_into` |
 | `volumes` | `max_mounts` | `mounts` |
 | `tcp_ports` | `max_tcp_ports` | `ports` |
 
@@ -332,69 +331,6 @@ supplied when the switch happens; limits apply to the starting policy's entries.
 
 An egress control that code in the sandbox can bypass, such as a proxy a program may choose
 not to use, does not qualify as this gate.
-
-### hidden_secrets
-
-Credentials a program uses without being able to read them: the provider adds them to
-outgoing requests on the program's behalf. Credentials a program reads for itself are
-ordinary environment variables. Its required setting, `inject_into`, is a nonempty list of
-host names whose requests receive the secrets. It uses the host-name syntax described
-under [network_lockdown](#network_lockdown), including single labels such as `localhost` and
-the leading `*.` wildcard prefix; the name after that prefix may not consist only of digits
-and dots. Repeated identical entries are refused. When the request also names
-`network_lockdown`, its starting policy must let every named host through by name: `open` has
-no restriction, an allowlist must list an exact host or cover it with a wildcard, and a
-denylist must not list or cover an exact host.
-For an `inject_into` wildcard, an allowlist
-needs the same wildcard or one for a parent domain, and a denylist must not block any name under
-it. A wildcard does not promise to cover its bare domain; a request that needs both lists
-both. `deny_all` and an allowlist with no name entries let no host through by name. This check
-considers only the starting policy, even if the sandbox can switch later. A service a program
-must call at an address of the provider's instead of the real host is not this gate.
-
-| Knob | Values | Meaning |
-| --- | --- | --- |
-| `rotates` | yes/no | A secret's value can change while the sandbox runs, and later requests carry the new value. |
-| `scrubs_responses` | yes/no | The provider removes a secret's value from responses before code in the sandbox reads them. |
-| `injection` | `sets_header` | How the secret reaches a request: the provider sets a request header to carry the supplied secret. |
-| `header_templates` | yes/no | Whether the provider can use each request's named header templates for this secret. A request must name `true` to select headers. |
-| `transparent` | yes/no | The secret reaches requests from any client, including one that ignores the sandbox's proxy variables (`HTTP_PROXY`, `HTTPS_PROXY`), such as Node's built-in `fetch`. Without it, only clients that honour those variables get the secret. |
-| `intercepts` | `injected_hosts`, `all_https` | Which HTTPS connections the provider terminates to do it. A client that pins certificates or uses its own certificate authorities rather than the system's, or runs in a container inside the sandbox, rejects the provider's certificate on those. |
-
-The secrets never appear in a request ([requests](spec.md#8-requests)). The tool that
-creates the sandbox supplies them to
-the provider.
-
-`headers` is an optional `hidden_secrets` setting. It is a nonempty list of objects with a
-required HTTP-token `name` and optional text `prefix` and `suffix`, which default to empty.
-Header names are compared case-insensitively and may not repeat. Prefixes and suffixes may
-not contain C0 controls other than HTAB, DEL or C1 controls. No other fields are accepted. When a request includes `headers`,
-it must also name `header_templates: true` and `injection: sets_header`; it must list one or
-more distinct exact DNS hostnames in `inject_into` (no wildcard, scheme, path, port or IP).
-For every HTTPS request to each listed host, the provider sets each selected header to its
-prefix, followed by the supplied secret value, followed by its suffix. All selected headers
-use that same secret value.
-
-- The provider **MUST** add each secret to the outgoing requests bound for the hosts in <!-- rule: hidden_secrets/injected -->
-  `inject_into`, sent the way an ordinary HTTP client sends them, honouring the sandbox's
-  proxy variables, and satisfying the declared `injection` mode.
-- Code in the sandbox **MUST NOT** be able to read a secret's value. <!-- rule: hidden_secrets/unreadable -->
-- With `rotates: true`, a secret's new value **MUST** reach requests made after the call that <!-- rule: hidden_secrets/rotates -->
-  changes it returns, from processes already running, with no new sandbox.
-- With `scrubs_responses: true`, a response from a host in `inject_into` whose headers or <!-- rule: hidden_secrets/scrubs-responses -->
-  uncompressed body contain a secret's value verbatim **MUST** reach code in the sandbox with
-  the value removed or replaced by the secret's placeholder.
-- With `injection: sets_header`, a request to a host in `inject_into` **MUST** carry the secret <!-- rule: hidden_secrets/injection -->
-  in a request header, though code sent no credential. `header_templates: true` establishes
-  support for the selected names and affixes described above; `sets_header` alone does not.
-- With `transparent: true`, a request to a host in `inject_into` from a client that ignores <!-- rule: hidden_secrets/transparent -->
-  the sandbox's proxy variables **MUST** carry the secret too.
-- With `intercepts: injected_hosts`, an HTTPS connection to a host not in `inject_into` <!-- rule: hidden_secrets/intercepts -->
-  **MUST** present that host's own certificate.
-- A variant **MUST** add each secret to requests for every host in an `inject_into` setting <!-- rule: hidden_secrets/max-inject-into -->
-  that fits its declared `max_inject_into` limit.
-- With `inject_wildcards: true`, an `inject_into` entry `*.example.com` **MUST** add each secret to requests for every name under `example.com`. <!-- rule: hidden_secrets/wildcards -->
-  A wildcard is not promised to cover the bare domain; a request that needs both lists both.
 
 ### snapshots
 

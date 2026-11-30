@@ -27,11 +27,9 @@ from sandbox_provider_spec import (
     coverage_network,
     coverage_ports,
     coverage_probe,
-    coverage_secrets,
     coverage_ssh,
     coverage_v2,
     coverage_v3,
-    coverage_v4,
     coverage_v5,
     coverage_v6,
     process_eof,
@@ -489,70 +487,6 @@ class Runner:
             raise NotRun("idle_fixture_window_invalid")
         return cast(int, budget)
 
-    def _secret_receiver(
-        self,
-        value: str,
-        replacement: str | None = None,
-        header: str = "X-SPS-Secret",
-        expected_value: str | None = None,
-    ) -> Mapping[str, object]:
-        """An owned guest fixture observes native injection, never supplies it."""
-        nonce, observer = self.fixtures["run_nonce"], uuid4().hex
-        receiver = self.driver.call(
-            "create",
-            None,
-            {
-                "lifetime_seconds": 300,
-                "requirements": {"previews": {"access": "public", "ports": [7777]}},
-            },
-        )
-        files = {
-            "/tmp/sps-receiver.py": (
-                suite_path().parent / "fixtures/secret_receiver.py"
-            ).read_bytes(),
-            "/tmp/sps-receiver-config": json.dumps(
-                {
-                    "nonce": nonce,
-                    "observer": observer,
-                    "value": value,
-                    "values": [value] + ([replacement] if replacement else []),
-                    "header": header,
-                    "expected_value": expected_value or value,
-                }
-            ).encode(),
-        }
-        for path, data in files.items():
-            self.driver.call(
-                "files.write", receiver, {"path": path, "data": base64.b64encode(data).decode()}
-            )
-        self.driver.call(
-            "process.start",
-            receiver,
-            {"bash_script": "python3 /tmp/sps-receiver.py", "timeout_ms": 270000},
-        )
-        deadline = time.monotonic() + 30
-        while not self.driver.call(
-            "files.exists", receiver, {"path": "/tmp/sps-receiver-ready"}
-        ).get("exists"):
-            if time.monotonic() >= deadline:
-                raise NativeFailure("receiver_not_ready")
-            time.sleep(0.2)
-        link = self.driver.call("preview.link", receiver, {"port": 7777, "access": "public"})
-        url = str(link["url"]).rstrip("/")
-        host = urllib.parse.urlsplit(url).hostname
-        if not host:
-            raise NativeFailure("receiver_link_invalid")
-        return {
-            "hosts": [host],
-            "health_url": url + "/health/" + str(nonce),
-            "url": url + "/inject/" + str(nonce),
-            "receipt_url": url + "/receipt/" + str(nonce),
-            "coverage_url": url + "/inject/" + str(nonce) + "?sps_run=" + str(nonce),
-            "observations_url": url + "/observations/" + str(nonce),
-            "echo_url": url + "/echo/" + str(nonce) + "?sps_run=" + str(nonce),
-            "observer_headers": {"X-SPS-Observer": observer},
-        }
-
     def _test_operation(
         self, operation: str, target: object, inputs: Mapping[str, Any]
     ) -> Mapping[str, object]:
@@ -601,24 +535,10 @@ class Runner:
             return coverage_v3.connection_closed(self.driver, target, inputs)
         if operation == "fixture.coverage_reserved_ports":
             return coverage_ports.observe(self.driver, inputs)
-        if operation == "fixture.coverage_secret":
-            return coverage_secrets.observe(self.driver, inputs, self._secret_receiver)
         if operation == "fixture.coverage_identity_token":
             return coverage_v5.identity_token(self.driver, inputs, self.fixtures)
         if operation == "fixture.coverage_egress_proxy":
             return coverage_v5.egress_proxy(self.driver, inputs, self.fixtures)
-        if operation == "fixture.coverage_secret_header":
-            return coverage_v4.secret_header(self.driver, inputs, str(self.fixtures["run_nonce"]))
-        if operation == "fixture.coverage_secret_body":
-            return coverage_v4.secret_body(self.driver, inputs, str(self.fixtures["run_nonce"]))
-        if operation == "fixture.coverage_secret_hosts":
-            return coverage_v4.secret_hosts(
-                self.driver, target, inputs, str(self.fixtures["run_nonce"])
-            )
-        if operation == "fixture.coverage_secret_wildcard":
-            return coverage_v4.secret_wildcard(
-                self.driver, target, inputs, str(self.fixtures["run_nonce"])
-            )
         if operation == "fixture.coverage_active_lifetime":
             return coverage_lifecycle.active_lifetime(self.driver, target, inputs)
         if operation == "probe.websocket":
@@ -706,14 +626,6 @@ class Runner:
             if result.get("exit_code") == 77:
                 raise NotRun("account_guest_root_unavailable")
             return result
-        if operation == "fixture.secret_receiver":
-            return self._secret_receiver(
-                str(inputs["value"]),
-                header=str(inputs.get("header", "X-SPS-Secret")),
-                expected_value=str(inputs["expected_value"])
-                if "expected_value" in inputs
-                else None,
-            )
         if operation == "fixture.volume_visibility":
             return volume_visibility(self.driver, inputs)
         if operation == "fixture.snapshot_ticker_start":

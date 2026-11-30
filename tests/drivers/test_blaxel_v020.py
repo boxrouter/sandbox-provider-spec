@@ -13,8 +13,6 @@ from blaxel.core.sandbox.types import SandboxUpdateNetwork
 
 from sandbox_provider_spec.driver import Reserved, Resource, Unsupported
 from sandbox_provider_spec.drivers import blaxel as native
-from sandbox_provider_spec.runner import Runner
-from sandbox_provider_spec.suite import Test as Scenario
 
 
 def _binding(
@@ -26,20 +24,6 @@ def _binding(
         "sandbox", Reserved("sps-v11-test", sandbox), cleanup or (lambda: {"result": "deleted"})
     )
     return driver, {"resource": owned}
-
-
-def test_unimplemented_rotation_cannot_prove_a_negative_capability() -> None:
-    result = Runner(native.BlaxelDriver()).run_test(
-        Scenario(
-            "rotation",
-            "Rotation needs a native mapping",
-            ({"op": "secret.rotate"},),
-            ({"gate": "hidden_secrets", "knob": "rotates", "value": False},),
-        )
-    )
-    assert result["result"] == "not_run"
-    assert result["reason"] == "native_secret_rotation_unimplemented"
-    assert result["cleanup"] == []
 
 
 def test_create_calls_the_pinned_sandbox_sdk(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -590,13 +574,6 @@ def test_snapshot_delete_again_calls_sdk_snapshot_delete_again() -> None:
     result = driver.call("snapshot.delete_again", target, {})
     assert result == {"native_delete_attempted": True}
     assert deleted == ["snapshot-1", "snapshot-1"]
-
-
-def test_secret_create_owns_a_write_only_value() -> None:
-    observed = native.BlaxelDriver().call("secret.create", None, {"value": "opaque"})
-    owned = cast(Resource, observed["resource"])
-    assert owned.kind == "secret_value"
-    assert owned.native == "opaque"
 
 
 @pytest.mark.parametrize(

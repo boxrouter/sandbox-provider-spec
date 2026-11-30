@@ -358,30 +358,6 @@ def test_guest_precondition_skip_is_not_a_pass() -> None:
     assert result["reason"] == "guest_fixture_unavailable"
 
 
-def test_receiver_allocation_is_cleaned_when_startup_fails() -> None:
-    class ReceiverDriver(NativeDriver):
-        def files_write(self, target: object, inputs: Inputs) -> Observation:
-            del target, inputs
-            return {}
-
-        def process_start(self, target: object, inputs: Inputs) -> Observation:
-            del target, inputs
-            raise RuntimeError("receiver startup failed")
-
-    driver = ReceiverDriver()
-    result = Runner(driver).run_test(
-        Scenario(
-            "receiver",
-            "failed fixture startup",
-            ({"op": "fixture.secret_receiver", "in": {"value": "sps-generated-test-secret"}},),
-            (),
-        )
-    )
-    assert result["result"] == "error"
-    assert result["cleanup"] == [{"kind": "sandbox", "result": "deleted"}]
-    assert driver.closed == ["sandbox"]
-
-
 @pytest.mark.parametrize("buffered", [False, True])
 def test_stream_proof_rejects_output_delivered_only_after_self_exit(
     monkeypatch: pytest.MonkeyPatch,

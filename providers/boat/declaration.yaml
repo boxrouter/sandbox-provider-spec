@@ -13,6 +13,12 @@ resources:
   - cpu: 4
     memory_mib: 8192
     disk_mib: 48637
+  - cpu: 8
+    memory_mib: 16384
+    disk_mib: 105858
+  - cpu: 16
+    memory_mib: 32768
+    disk_mib: 239372
   default_size:
     cpu: 4
     memory_mib: 8192
@@ -22,11 +28,16 @@ resources:
   needs:
     max_lifetime_seconds:
     - paid_plan
+    sizes:
+    - paid_plan
   unmet_limits:
     max_lifetime_seconds:
       paid_plan: 7200
+    sizes:
+      paid_plan:
+        cpu: 4
+        memory_mib: 8192
   gpus: unknown
-  disk_mib: 48637
   regions: unknown
   located_in: [DE, FI, FR]
   paused_retention_seconds: unknown
@@ -73,16 +84,13 @@ evidence:
     quote: Each sandbox is a full Linux virtual machine with its own kernel.
   resources.sizes:
     source: https://docs.boat.dev/machines
-    read: '2026-11-05'
-    quote: '`small` | **$0.018** | 2 vCPU | 4 GB | 51 GB; `default` | **$0.036** | 4 vCPU | 8 GB | 51 GB'
+    read: '2026-11-27'
+    quote: '`small` | **$0.018** | 2 vCPU | 4 GB | 51 GB; `default` | **$0.036** | 4 vCPU | 8 GB | 51 GB; `large`
+      | **$0.072** | 8 vCPU | 16 GB | 111 GB; `xlarge` \* | **$0.200** | 16 vCPU | 32 GB | 251 GB'
   resources.located_in:
     source: https://docs.boat.dev/compliance
     read: '2026-11-10'
     quote: Sandboxes run on machines in Germany, Finland and France.
-  resources.disk_mib:
-    source: https://docs.boat.dev/machines
-    read: '2026-11-11'
-    quote: '`small` | **$0.018** | 2 vCPU | 4 GB | 51 GB; `default` | **$0.036** | 4 vCPU | 8 GB | 51 GB'
   resources.default_size:
     source: https://docs.boat.dev/machines
     read: '2026-11-01'
@@ -99,6 +107,14 @@ evidence:
     source: https://docs.boat.dev/long-running-tasks/auto-stop
     read: '2026-11-01'
     quote: On the free trial, you cannot turn off auto-stop, and the TTL cannot be more than 2 hours.
+  resources.needs.sizes:
+    source: https://docs.boat.dev/machines
+    read: '2026-11-27'
+    quote: '`large` needs your first payment. The [free trial](https://docs.boat.dev/free-trial.md) cannot use it.'
+  resources.unmet_limits.sizes.paid_plan:
+    source: https://docs.boat.dev/machines
+    read: '2026-11-27'
+    quote: '`large` needs your first payment. The [free trial](https://docs.boat.dev/free-trial.md) cannot use it.'
   gates.processes.0.input:
     tests:
     - processes.input.false

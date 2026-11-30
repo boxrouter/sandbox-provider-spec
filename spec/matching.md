@@ -263,15 +263,14 @@ with the offered ceiling. If the request leaves the knob out, that conflict does
 - A request that combines `kernel_features` with an `image` **MUST** be refused before matching. <!-- rule: matching/kernel-features-with-image -->
 
 - A count limit left out or `unknown` **MUST** admit a single item, and no more. <!-- rule: matching/unknown-limit -->
-  This single-item rule does not apply to `allow_wildcards` or `inject_wildcards`; wildcard
+  This single-item rule does not apply to `allow_wildcards`; wildcard
   entries require the corresponding limit to be `true` as stated below.
 - An allowlist or denylist **MUST** fit only when every entry kind in its `allow` or `deny` <!-- rule: matching/allowlist-entry-kinds -->
   list is named in the variant's `entry_kinds`; a missing or `unknown` `entry_kinds` admits
   none. The request's entry kinds may be combined in one list, and its entry count still has
   to fit `max_allow` or `max_deny`, respectively.
 - A request whose allowlist has a wildcard entry **MUST NOT** fit a variant without <!-- rule: matching/wildcards -->
-  `allow_wildcards: true`; a request whose `inject_into` has a wildcard entry **MUST NOT**
-  fit a variant without `inject_wildcards: true`.
+  `allow_wildcards: true`.
 - A request that lists a port a `previews` variant declares in `reserved_ports` **MUST NOT** <!-- rule: matching/reserved-ports -->
   fit that variant; a variant that lists none reserves none.
 

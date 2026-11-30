@@ -257,42 +257,6 @@ def test_root_runs_through_the_sdk_selector_and_policy_updates_live(
     assert cast(NetworkPolicy, calls["policy"]).mode == "deny-all"
 
 
-def test_a_secret_is_a_header_on_its_hosts_within_the_requested_lockdown() -> None:
-    open_policy = native._with_secret("s3cret", ["receiver.example"], None)  # pylint: disable=protected-access
-    assert set(open_policy.allow) == {"*", "receiver.example"}
-    locked = native._with_secret(  # pylint: disable=protected-access
-        "s3cret", ["receiver.example"], {"policy": "allowlist_domains", "allow": ["pypi.org"]}
-    )
-    assert set(locked.allow) == {"pypi.org", "receiver.example"}
-    (rule,) = locked.allow["receiver.example"]
-    assert rule.transform[0].headers == {"X-SPS-Secret": "s3cret"}
-    with pytest.raises(Unsupported):
-        native._with_secret("s3cret", ["h"], {"policy": "allowlist_ips", "allow": ["1.1.1.1/32"]})  # pylint: disable=protected-access
-
-
-def test_a_rotation_replaces_the_running_policy_with_the_new_value() -> None:
-    updates: list[NetworkPolicy] = []
-
-    class Box:
-        def update_network_policy(self, policy: NetworkPolicy) -> None:
-            updates.append(policy)
-
-    driver = native.VercelDriver()
-    secret = driver.own(
-        "secret_value",
-        native.SecretValue("old", {"policy": "allowlist_domains", "allow": ["pypi.org"]}),
-        lambda: {"result": "already_released"},
-    )
-    box = driver.own("sandbox", Reserved("sps-example", Box()), lambda: {"result": "deleted"})
-    driver.secret_rotate(
-        {"resource": secret},
-        {"value": "new", "sandbox": {"resource": box}, "hosts": ["receiver.example"]},
-    )
-    (policy,) = updates
-    assert set(policy.allow) == {"pypi.org", "receiver.example"}
-    assert policy.allow["receiver.example"][0].transform[0].headers == {"X-SPS-Secret": "new"}
-
-
 def test_a_zero_timeout_sets_no_command_deadline() -> None:
     kill_after = native._kill_after  # pylint: disable=protected-access
     assert kill_after({"timeout_ms": 0}) is None

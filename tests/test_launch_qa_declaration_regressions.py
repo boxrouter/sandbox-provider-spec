@@ -129,12 +129,6 @@ def test_e2b_name_filter_scope_admits_the_proven_name_authorities(name: str) -> 
     assert result["results"]["e2b"]["failed"] == []
 
 
-def test_blaxel_missing_rotation_mapping_is_not_evidence_of_provider_absence() -> None:
-    declaration = load(ROOT / "providers/blaxel/declaration.yaml")
-    assert declaration["gates"]["hidden_secrets"][0]["rotates"] == "unknown"
-    assert "gates.hidden_secrets.0.rotates" not in declaration["evidence"]
-
-
 def test_vercel_keeps_both_native_proven_lifetime_end_states() -> None:
     declaration = load(ROOT / "providers/vercel/declaration.yaml")
     assert declaration["lifetime_timer"]["at_end"] == ["destroyed", "stopped"]

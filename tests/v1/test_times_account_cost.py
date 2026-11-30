@@ -1,12 +1,11 @@
 # SPDX-FileCopyrightText: BoxRouter, Inc.
 # SPDX-License-Identifier: Apache-2.0
-"""Secrets on create, `Sandbox.times`, `account.cost` and the `created_at` hint on `cost`."""
+"""`Sandbox.times`, `account.cost` and the `created_at` hint on `cost`."""
 
 from __future__ import annotations
 
 import asyncio
 import json
-import logging
 from collections.abc import AsyncIterable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,8 +23,6 @@ from sandbox_provider_spec.v1 import (
     Limits,
     Provider,
     Sandbox,
-    Secret,
-    SecretHeader,
     SpsError,
     WireError,
     from_json,
@@ -37,7 +34,6 @@ from sandbox_provider_spec.v1.types import TimeKind
 from sandbox_provider_spec.v1.wire import parse_timestamp, timestamp
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "spec" / "provider-api-1.0-examples"
-VALUE = "known-secret-value-7f3a9c"
 IDEM = "key-12345678"
 START = datetime(2026, 11, 13, 10, tzinfo=UTC)
 END = datetime(2026, 11, 13, 11, tzinfo=UTC)
@@ -45,16 +41,6 @@ END = datetime(2026, 11, 13, 11, tzinfo=UTC)
 
 def example(name: str) -> Any:
     return json.loads((EXAMPLES / f"{name}.json").read_text(encoding="utf-8"))
-
-
-def secret_body(**fields: Any) -> dict[str, Any]:
-    """A create body with one secret, as a caller sends it."""
-    secret = {"placeholder": "{{KEY}}", "value": VALUE, "hosts": ["api.example.com"]}
-    return {
-        "requirements": {"hidden_secrets": {"inject_into": ["api.example.com"]}},
-        "secrets": [secret],
-        **fields,
-    }
 
 
 class Recorder(Provider, manifest=False):
@@ -140,145 +126,6 @@ def send(method: str, path: str, **kwargs: Any) -> httpx.Response:
 
 def create(body: dict[str, Any], **kwargs: Any) -> httpx.Response:
     return send("POST", "/v1/sandboxes", json=body, headers={"Idempotency-Key": IDEM}, **kwargs)
-
-
-# --- secrets --------------------------------------------------------------------------------
-
-
-def test_secret_example_round_trips_and_a_create_carries_it() -> None:
-    secret = from_json(Secret, example("Secret"))
-    assert secret.headers == (SecretHeader("Authorization", "Bearer ", ""),)
-    assert to_json(secret) == example("Secret")
-    request = from_json(CreateRequest, secret_body())
-    assert request.secrets == (Secret("{{KEY}}", VALUE, ("api.example.com",)),)
-    assert to_json(request) == {
-        **to_json(CreateRequest(requirements=secret_body()["requirements"])),
-        "secrets": secret_body()["secrets"],
-    }
-
-
-def test_secret_value_is_left_out_of_every_repr() -> None:
-    request = from_json(CreateRequest, secret_body())
-    assert VALUE not in repr(request)
-    assert VALUE not in repr(request.secrets[0])
-    assert VALUE not in str(request)
-
-
-def test_secret_reaches_the_provider_and_no_response_carries_it(
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    with caplog.at_level(logging.DEBUG):
-        reply = create(secret_body())
-    assert reply.status_code == 201
-    assert VALUE not in reply.text
-    request = Recorder.calls[0][1][0]
-    assert request.secrets[0].value == VALUE
-    assert not [record for record in caplog.records if VALUE in record.getMessage()]
-
-
-def test_secrets_need_the_hidden_secrets_requirement() -> None:
-    body = secret_body()
-    for requirements in ({}, {"network_lockdown": {"policy": "open"}}):
-        reply = create({**body, "requirements": requirements})
-        assert reply.status_code == 400
-        assert VALUE not in reply.text
-    reply = create({"secrets": body["secrets"]})
-    assert reply.status_code == 400
-    assert VALUE not in reply.text
-    assert Recorder.calls == []
-
-
-@pytest.mark.parametrize(
-    "secret",
-    [
-        {"placeholder": "", "value": VALUE, "hosts": ["a.example"]},
-        {"placeholder": "{{K}}", "value": "", "hosts": ["a.example"]},
-        {"placeholder": "{{K}}", "value": VALUE, "hosts": []},
-        {"placeholder": "{{K}}", "value": VALUE, "hosts": ["a.example", "a.example"]},
-        {"placeholder": "{{K}}", "value": VALUE, "hosts": ["a.example"], "extra": VALUE},
-        {"placeholder": "{{K}}", "value": VALUE, "hosts": ["a.example"], "headers": []},
-        {"placeholder": "{{K}}", "value": VALUE, "hosts": ["a.example"], "headers": [{}]},
-        {
-            "placeholder": "{{K}}",
-            "value": VALUE,
-            "hosts": ["bad host"],
-            "headers": [{"name": "a b"}],
-        },
-        {"placeholder": "{{K}}", "value": 12345, "hosts": ["a.example"]},
-        {"placeholder": "{{K}}", "hosts": ["a.example"]},
-    ],
-)
-def test_a_malformed_secret_is_refused_without_its_value(secret: dict[str, Any]) -> None:
-    reply = create(secret_body(secrets=[secret]))
-    assert reply.status_code == 400
-    assert VALUE not in reply.text and "12345" not in reply.text
-    assert Recorder.calls == []
-
-
-def test_secret_values_stay_out_of_errors_about_other_fields(
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    """The error of a create that is wrong elsewhere may quote the whole body: it must not
-    show a secret value, in plain, `repr` or JSON spelling."""
-    tricky = "q\"u\\o'te-" + VALUE
-    secret = {"placeholder": "{{K}}", "value": tricky, "hosts": ["api.example.com"]}
-    bodies = [
-        secret_body(secrets=[secret], lifetime_seconds=None, at_end="destroyed"),  # a `not` rule
-        secret_body(secrets=[secret], sandbox_class=5),
-        secret_body(secrets=[secret], labels={"bad key": "x"}),
-        secret_body(secrets=[secret], unknown_field=tricky),
-        secret_body(secrets=[secret], env={"A": tricky, "B": 1}),
-    ]
-    with caplog.at_level(logging.DEBUG):
-        for body in bodies:
-            reply = create(body)
-            assert reply.status_code == 400, reply.text
-            assert VALUE not in reply.text
-            assert tricky not in reply.text
-            assert json.dumps(tricky)[1:-1] not in reply.text
-    assert Recorder.calls == []
-    assert not [record for record in caplog.records if VALUE in record.getMessage()]
-
-
-def test_secret_values_stay_out_of_a_failing_provider_and_the_wire_error(
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    Recorder.explode = RuntimeError(f"upstream refused {VALUE}")
-    with caplog.at_level(logging.DEBUG):
-        reply = create(secret_body())
-    assert reply.status_code == 500
-    assert VALUE not in reply.text
-    assert not [record for record in caplog.records if VALUE in record.getMessage()]
-    # the client side: a request that does not fit its schema names no value either
-    with pytest.raises(WireError) as raised:
-        to_json(CreateRequest(secrets=[Secret("{{K}}", VALUE, [])]))
-    assert VALUE not in str(raised.value)
-
-
-def test_secret_value_never_reaches_a_log_through_the_client(
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    seen: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen.append(request)
-        return httpx.Response(201, json=example("Sandbox"))
-
-    async def main() -> Sandbox:
-        client = HttpProvider(
-            "https://api.example.test", "tok", transport=httpx.MockTransport(handler)
-        )
-        try:
-            return await client.create(
-                from_json(CreateRequest, secret_body()), idempotency_key=IDEM
-            )
-        finally:
-            await client.aclose()
-
-    with caplog.at_level(logging.DEBUG):
-        asyncio.run(main())
-    assert json.loads(seen[0].content)["secrets"][0]["value"] == VALUE
-    assert VALUE not in "".join(record.getMessage() for record in caplog.records)
 
 
 # --- Sandbox.times --------------------------------------------------------------------------

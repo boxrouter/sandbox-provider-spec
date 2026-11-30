@@ -51,8 +51,6 @@ read `differs` here; they prove nothing about a router-enforced one. `extendable
   asks for it and Luxor accepts it).
 - `default_size`: "Unset options fall back to service defaults of 2 vCPU, 4096 MB, and a 5 GiB root disk." (/docs/sandbox/sessions).
 - `idle_shutdown: unsupported`: "Sandboxes are not paused for inactivity" (/docs/sandbox/product).
-- `hidden_secrets` is not declared: Luxor replaces a `secrets://NAME` placeholder that the code itself sends, which is
-  not the standard's `sets_header` (a secret added to requests that carry no credential).
 
 ## Left `unknown` or unclaimed, and why
 
@@ -72,7 +70,6 @@ read `differs` here; they prove nothing about a router-enforced one. `extendable
     row no longer needs them: it borrows the artifact without calling the provider, so the adapter can claim
     `source: provider_artifact` once a run proves it. A create from a registry image works.
   - `labels.update`: Luxor's session tags and metadata are fixed at create.
-  - `hidden_secrets`: see above.
   - `user_selection`, `file_stream_max_bytes` (the 1 GiB rows need a rerun from the AWS test server on a clean tree).
 - `contract.lifetime_ends` follows the router-enforced timer; coverage rows that did not pass
   (`differs`: arm64, root by default, other package managers, musl, disk in memory; `error`:

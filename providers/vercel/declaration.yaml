@@ -16,6 +16,8 @@ resources:
     memory_mib: 4096
   - cpu: 4
     memory_mib: 8192
+  - cpu: 8
+    memory_mib: 16384
   default_size:
     cpu: 2
     memory_mib: 4096
@@ -75,9 +77,15 @@ resources:
   needs:
     max_lifetime_seconds:
     - pro_plan
+    sizes:
+    - pro_plan
   unmet_limits:
     max_lifetime_seconds:
       pro_plan: 2700
+    sizes:
+      pro_plan:
+        cpu: 4
+        memory_mib: 8192
 lifetime_timer:
   enforced_by: provider
   counts_paused_time: false
@@ -113,12 +121,6 @@ gates:
   - input: false
     cancel: true
     reattach: true
-  hidden_secrets:
-  - rotates: unknown
-    scrubs_responses: false
-    injection: sets_header
-    intercepts: injected_hosts
-    transparent: true
   custom_images:
   - source: provider_artifact
   terminal:
@@ -147,7 +149,7 @@ evidence:
       Hobby plan and up to 24 hours on Pro and Enterprise plans.
   resources.sizes:
     source: https://vercel.com/docs/sandbox/pricing
-    read: '2026-10-22'
+    read: '2026-11-27'
     quote: You can provision 1 or an even number of vCPUs between 2 and 32 depending on your plan. The
       default is 2 vCPUs. ... Each vCPU includes 2 GB of memory.
   resources.default_size:
@@ -209,6 +211,14 @@ evidence:
     read: '2026-09-30'
     quote: The default timeout is 5 minutes. You can extend it programmatically up to 45 minutes on the
       Hobby plan and up to 24 hours on Pro and Enterprise plans.
+  resources.needs.sizes:
+    source: https://vercel.com/docs/sandbox/pricing
+    read: '2026-11-27'
+    quote: 'Plan | Maximum vCPUs | Maximum memory ... Hobby | 4 | 8GB ... Pro | 8 | 16GB'
+  resources.unmet_limits.sizes.pro_plan:
+    source: https://vercel.com/docs/sandbox/pricing
+    read: '2026-11-27'
+    quote: 'Plan | Maximum vCPUs | Maximum memory ... Hobby | 4 | 8GB ... Pro | 8 | 16GB'
   lifetime_timer.enforced_by:
     tests:
     - lifetime_timer.at_end.destroyed
@@ -298,22 +308,6 @@ evidence:
     tests:
     - processes.reattach.true
     report: reports/prober-default-core.json
-  gates.hidden_secrets.0.scrubs_responses:
-    tests:
-    - coverage.hidden_secrets.scrubs_responses.false
-    report: reports/prober-default-coverage.json
-  gates.hidden_secrets.0.injection:
-    tests:
-    - coverage.hidden_secrets.injection.sets_header
-    report: reports/prober-default-coverage.json
-  gates.hidden_secrets.0.intercepts:
-    tests:
-    - coverage.hidden_secrets.intercepts.injected_hosts
-    report: reports/prober-default-coverage.json
-  gates.hidden_secrets.0.transparent:
-    tests:
-    - coverage.hidden_secrets.transparent.true
-    report: reports/prober-default-coverage.json
   gates.custom_images.0.source:
     tests:
     - custom_images.provider_artifact

@@ -453,3 +453,29 @@ def test_a_refused_connect_on_the_libraries_own_transport_is_sent_again_once() -
     finally:
         connections.observe_failures(None)
     assert heard == ["yes", "second"]
+
+
+@pytest.mark.parametrize(
+    "timeout",
+    [None, httpx.Timeout(None), httpx.Timeout(None, connect=10.0), httpx.Timeout(30.0, read=None)],
+)
+def test_an_http2_client_without_a_read_bound_is_refused(timeout: object) -> None:
+    """httpcore never resets a response that is closed early, so the data it leaves unread holds a
+    shared HTTP/2 connection until a read timeout marks the connection failed (E2B's envd client and
+    Luxor's data client had `read=None`: two abandoned large reads and every later call got no
+    answer)."""
+    with pytest.raises(ValueError, match="needs a read timeout"):
+        connections.provider_client(http2=True, timeout=timeout)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "timeout", [5.0, httpx.Timeout(60.0, connect=10.0), httpx.Timeout(None, read=60.0)]
+)
+def test_an_http2_client_with_a_read_bound_is_built(timeout: object) -> None:
+    client = connections.provider_client(http2=True, timeout=timeout)  # type: ignore[arg-type]
+    assert client.timeout.read is not None
+
+
+def test_an_http1_client_may_have_no_read_bound() -> None:
+    """A response that stops early closes its own connection on HTTP/1.1: nothing is shared."""
+    assert connections.provider_client(timeout=None).timeout.read is None

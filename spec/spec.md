@@ -234,7 +234,6 @@ Some things a program might expect are not in the baseline, because providers di
 | `pause_resume` | Pause a sandbox with a call and resume it later. | `keeps` | | |
 | `previews` | A URL that reaches a port in the sandbox. | `access` (must be named), `credential`, `revocable`, `link_lifetime_seconds`, `websocket`, `loopback`, `any_port`, `survives_pause` | `ports` (required) | `max_ports`, `reserved_ports` |
 | `network_lockdown` | Limits what the sandbox can connect to, enforced by the provider outside the sandbox. | `policy` (must be named; a request names exactly one; a request using `open` requires `switchable: true`), `changeable`, `switchable` | `allow` (host names or addresses; required for an allowlist), `deny` (host names or addresses; required for a denylist), `switches_to` (required with `switchable: true`) | `max_allow`, `max_deny`, `allow_wildcards`, `entry_kinds` |
-| `hidden_secrets` | Credentials the provider adds to outgoing requests, which code in the sandbox cannot read. | `rotates`, `scrubs_responses`, `injection`, `header_templates`, `transparent`, `intercepts` | `inject_into` (required), `headers` (optional) | `max_inject_into`, `inject_wildcards` |
 | `snapshots` | Save a sandbox and create new sandboxes from the save. | `keeps`, `original_after` (must be named), `deletable`, `retention_seconds` | | |
 | `volumes` | Storage that outlives the sandboxes that mount it. | `sharing`, `read_only_mounts`, `kind` (must be named) | `mounts` (required) | `max_mounts` |
 | `custom_images` | The sandbox starts from an environment the request brings. | `source`, `prepared`, `image_config`, `image_defaults`, `runs_entrypoint`, `build_context` | the request's `image` (see below) | |
@@ -328,11 +327,11 @@ A checker **MUST** refuse, before any matching, a request that has any of these:
 - an allowlist or a denylist with nothing in it
 - an `allow` or `deny` entry that is neither a host name nor an IPv4 address or range, or has a port, path or IPv6 address
 - a wildcard in `deny`
-- a hostname outside the [network hostname syntax](vocabulary.md#network_lockdown), including an `inject_into` host
+- a hostname outside the [network hostname syntax](vocabulary.md#network_lockdown)
 - `previews` or `tcp_ports` without `ports`
 - `file_stream_bytes` naming neither `read` nor `write`
 - a port outside 1 to 65535
-- a value listed twice in a knob or resource list, or a repeated port, `allow` or `deny` entry, or `inject_into` host
+- a value listed twice in a knob or resource list, or a repeated port, `allow` or `deny` entry
 - an empty `region`, `image`, `dockerfile`, `private_oci` or `provider_artifact` string, or an `image` outside the four exact shapes shown above
 - `credential` on `previews` unless `access` is `private` or a list that includes `private` (`"any"` does not count)
 - `idle_seconds` without `custom_idle_time: true`
@@ -346,11 +345,6 @@ A checker **MUST** refuse, before any matching, a request that has any of these:
 - `read_only` on a mount unless `read_only_mounts` is true
 - `root`, `package_manager`, `libc` or `kernel_features` together with an `image`
 - `idle_shutdown` together with `long_running`
-- `hidden_secrets` without `inject_into`
-- `hidden_secrets.headers` without `header_templates: true` and `injection: sets_header`, or `header_templates: true` without `headers`
-- `hidden_secrets.headers` that do not name distinct HTTP-token headers, contain fields beyond `name`, `prefix` and `suffix`, or use non-text affixes or affixes with C0 controls other than HTAB, DEL or C1 controls
-- `hidden_secrets.headers` with wildcard, scheme, path, port or IP entries in `inject_into`
-- an `inject_into` host an allowlist does not list or cover by name, a denylist lists or covers by name, or with `deny_all`; a wildcard host needs the same or a parent wildcard allowlist, and a denylist must not block any name under it
 - `volumes` without `mounts`
 - a mount outside the [mount shape](vocabulary.md#volumes): a missing or additional field, an invalid provider name, an empty volume name, a non-absolute path, or a repeated `(provider, volume, path)` tuple
 - pins to more than one provider, through `mounts`, a `provider_artifact` image or extensions
@@ -500,13 +494,6 @@ built on an earlier candidate reads them as words its version does not define.
     whether clients that ignore `HTTP_PROXY` and `HTTPS_PROXY` are also proxied; `fails_closed`
     says whether outbound connections fail rather than bypass the proxy while it is
     unreachable.
-  - `hidden_secrets.injection: replaces_placeholder`: code sends a placeholder provided by
-    the tool in a request header, and the provider replaces it there. `injection: adds_body_field`
-    says the provider adds a named field holding the secret to JSON object bodies on POST,
-    PUT or PATCH requests, leaving the other fields unchanged. `sets_header` promises to add
-    the secret to a request header when code sends no credential. Only `header_templates: true`
-    promises support for request-selected header names and affixes; replacing a conflicting
-    header already sent by code remains waitlisted.
   - `workload_identity`: code proves its identity to an outside service with a short-lived
     OIDC token issued by the provider. The tool sets up the token's audience and, for injected
     delivery, the hosts and header that receive it; the request carries none of them.
@@ -547,8 +534,7 @@ built on an earlier candidate reads them as words its version does not define.
   accelerators other than GPUs, such as TPUs, and accelerator topology; IPv6 addresses in allowlists and denylists;
   allowlist or denylist entries limited to ports or protocols; joining a sandbox to the account's
   own private network, such as a VPN or VPC; inbound TCP or UDP traffic that wakes a sandbox idle
-  shutdown paused; credentials the provider adds to connections other than HTTP, such as database
-  or SSH logins; placeholders for hidden secrets replaced outside request headers or in request bodies;
+  shutdown paused;
   snapshots of one directory,
   restored into another sandbox; volumes attached to or detached from a running sandbox,
   and snapshots of a volume; systemd running as the first process and starting services;

@@ -117,18 +117,6 @@ GATES: Final[dict[str, Gate]] = {
         settings=("allow", "deny", "switches_to"),
         limits=("max_allow", "max_deny", "allow_wildcards", "entry_kinds"),
     ),
-    "hidden_secrets": Gate(
-        knobs={
-            "rotates": Knob(FLAG),
-            "scrubs_responses": Knob(FLAG),
-            "injection": Knob(PICK, ("sets_header",)),
-            "header_templates": Knob(FLAG),
-            "intercepts": Knob(PICK, ("injected_hosts", "all_https")),
-            "transparent": Knob(FLAG),
-        },
-        settings=("inject_into", "headers"),
-        limits=("max_inject_into", "inject_wildcards"),
-    ),
     "snapshots": Gate(
         knobs={
             "keeps": Knob(PICK, KEEPS),

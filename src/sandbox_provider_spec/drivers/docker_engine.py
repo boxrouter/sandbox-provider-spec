@@ -66,7 +66,6 @@ class DockerDriver(ImageSnapshotDriver):  # pylint: disable=too-many-public-meth
         "process.cancel": "Docker's exec API has no individual exec cancellation operation",
         "process.reattach": "Docker's exec API cannot attach a new reader to a running exec",
         "lifetime.extend": "Docker Engine has no native container lifetime timer",
-        "secret.create": "Standalone Docker Engine has no hidden HTTP credential injection",
         "idle.select_duration": "Docker Engine has no native idle shutdown timer",
         "ssh.access": "Docker Engine has no SSH access operation; exec is not SSH",
     }
@@ -255,8 +254,6 @@ class DockerDriver(ImageSnapshotDriver):  # pylint: disable=too-many-public-meth
                 private = settings
             elif gate == "previews":
                 raise Unsupported("Docker Engine port publishing is not a hosted preview link")
-            elif gate == "hidden_secrets":
-                raise Unsupported("Docker Engine has no hidden HTTP credential injection")
             elif gate not in OPERATION_GATES | {"live_resize"}:
                 raise NotRun("gate_mapping_unavailable")
         resources = inputs.get("resources", {})

@@ -130,24 +130,6 @@ class SandboxPage:
 
 
 @dataclass(frozen=True)
-class SecretHeader:
-    name: str  # an HTTP header name
-    prefix: str = ""
-    suffix: str = ""
-
-
-@dataclass(frozen=True)
-class Secret:
-    """One write-only credential of a create (needs the `hidden_secrets` section). The value is
-    never returned, logged or put in an error, and is left out of `repr`."""
-
-    placeholder: str  # what code in the sandbox sees
-    value: str = field(repr=False)
-    hosts: Sequence[str]
-    headers: Sequence[SecretHeader] = ()
-
-
-@dataclass(frozen=True)
 class Preferences:
     """Routing preferences of a `create` on a routed class (`routed: true`, provider-api.md
     section 27). They only steer the router's choice; they never relax `resources`,
@@ -188,7 +170,6 @@ class CreateRequest:
     env: Mapping[str, str] = field(default_factory=dict)
     labels: Mapping[str, str] = field(default_factory=dict)
     snapshot: str | None = None  # restore from this snapshot (needs the `snapshots` section)
-    secrets: Sequence[Secret] = field(default=(), repr=False)  # write-only; see `Secret`
     # Routing preferences; a class that is not routed refuses a request that carries them.
     preferences: Preferences | None = None
     # The fields below are only for a routed class (provider-api.md section 27): a class that is

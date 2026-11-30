@@ -6,10 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-import pytest
-
 import sandbox_provider_spec
-from sandbox_provider_spec.matcher import Rejected, validate_request
 
 
 def _knob_values(definition: dict[str, Any], *, include_request_any: bool = False) -> list[Any]:
@@ -50,10 +47,6 @@ def _request(gate: str, knob: str, value: Any) -> dict[str, Any]:
             requirements[gate].update({"policy": "allowlist", "allow": ["api.example.com"]})
             if knob == "switchable" and value:
                 requirements[gate]["switches_to"] = ["deny_all"]
-    elif gate == "hidden_secrets":
-        requirements[gate]["inject_into"] = ["api.example.com"]
-        if knob == "header_templates" and value:
-            requirements[gate]["headers"] = [{"name": "Authorization"}]
     elif gate == "volumes":
         requirements[gate].update(
             {
@@ -123,31 +116,3 @@ def test_catalog_gates_knobs_and_values_are_accepted_by_their_schemas() -> None:
                 assert errors == [], (
                     f"declaration-only catalog value {gate}.{knob}={value!r}: {errors}"
                 )
-
-
-def test_hidden_secret_header_templates_pass_the_schema_and_matcher_validator() -> None:
-    request = {
-        "requirements": {
-            "hidden_secrets": {
-                "inject_into": ["api.example.com"],
-                "injection": "sets_header",
-                "header_templates": True,
-                "headers": [{"name": "Authorization", "prefix": "Bearer "}],
-            }
-        }
-    }
-    assert sandbox_provider_spec.schema_errors(request, "request-schema.json") == []
-    validate_request(request)
-
-    missing_templates = {
-        "requirements": {
-            "hidden_secrets": {
-                "inject_into": ["api.example.com"],
-                "injection": "sets_header",
-                "headers": [{"name": "Authorization"}],
-            }
-        }
-    }
-    assert sandbox_provider_spec.schema_errors(missing_templates, "request-schema.json") == []
-    with pytest.raises(Rejected, match="needs header_templates: true"):
-        validate_request(missing_templates)

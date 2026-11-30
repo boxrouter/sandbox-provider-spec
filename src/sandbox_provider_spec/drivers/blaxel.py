@@ -271,7 +271,6 @@ def _delete_when_idle(seconds: int) -> dict[str, object]:
 class BlaxelDriver(Driver):  # pylint: disable=too-many-public-methods
     provider = "blaxel"
     sdk_versions = {"blaxel": version("blaxel")}
-    unobservable = {"secret.rotate": "native_secret_rotation_unimplemented"}
     unsupported = {
         "process.write_stdin": "Blaxel SDK has no process stdin write operation",
         "process.close_stdin": "Blaxel SDK has no process stdin close operation",
@@ -353,7 +352,6 @@ class BlaxelDriver(Driver):  # pylint: disable=too-many-public-methods
         requirements = cast(Mapping[str, Mapping[str, Any]], inputs.get("requirements", {}))
         for gate, settings in requirements.items():
             if gate == "network_lockdown":
-                # Kept beside any secret routing hidden_secrets adds, whichever comes first.
                 network = cast(dict[str, Any], config.setdefault("network", {}))
                 locked = _network(settings)
                 proxy = cast(dict[str, Any], network.setdefault("proxy", {}))
@@ -405,24 +403,6 @@ class BlaxelDriver(Driver):  # pylint: disable=too-many-public-methods
                 config["ports"] = [{"target": port} for port in cast(list[int], settings["ports"])]
             elif gate == "snapshots":
                 config["snapshot_enabled"] = True
-            elif gate == "hidden_secrets":
-                if settings.get("injection", "sets_header") != "sets_header":
-                    raise Unsupported(
-                        "Blaxel's proxy adds configured headers; it replaces no placeholder "
-                        "a request sends"
-                    )
-                # The proxy adds the header to requests for these hosts; the value is a
-                # write-only routing secret. The proxy firewall keeps egress on the proxy.
-                network = cast(dict[str, Any], config.setdefault("network", {}))
-                proxy = cast(dict[str, Any], network.setdefault("proxy", {}))
-                proxy.setdefault("routing", []).append(
-                    {
-                        "destinations": list(cast(list[str], settings["inject_into"])),
-                        "headers": {"X-SPS-Secret": "{{SECRET:sps-secret}}"},
-                        "secrets": {"sps-secret": cast(str, resource(inputs["secret"]).native)},
-                    }
-                )
-                network["firewall"] = {"rulesets": ["proxy"]}
             # These need no native setting at creation; what the SDK lacks is reported by
             # the operation that uses it (a PTY, a TCP link). The
             # interpreter chooses the SDK's interpreter sandbox in `create`.
@@ -883,15 +863,6 @@ class BlaxelDriver(Driver):  # pylint: disable=too-many-public-methods
             if error.status_code != 404:
                 raise
         return confirmed_absent(gone, seconds=120)
-
-    def secret_create(self, target: object, inputs: Inputs) -> Observation:
-        # Blaxel keeps no secret object: the value is a write-only routing secret of the
-        # sandbox that names it, and ends with that sandbox.
-        del target
-        owned = self.own(
-            "secret_value", text(inputs, "value"), lambda: {"result": "already_released"}
-        )
-        return {"resource": owned}
 
     def interpreter_context(self, target: object, inputs: Inputs) -> Observation:
         native = box(target)

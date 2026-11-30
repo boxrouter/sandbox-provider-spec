@@ -588,6 +588,9 @@ SHARED_BEFORE_RUN_IMAGE = "sha256:876fa9cd90683078417ea2e4f99c506fcfdfd806e894ae
 SHARED_BEFORE_NOT_CLAIMED_ORDER = (
     "sha256:bb315997e72ff9857c626cf4e8d763432cf640785a15b0d4f7ddcdaa2845ddd2"
 )
+SHARED_BEFORE_HIDDEN_SECRETS_REMOVAL = (
+    "sha256:a44bc5f07c2c300d6fdbff1c49e44506a1a032f9d19a03b857526c38d6ae7241"
+)
 
 
 def test_only_the_recorded_previous_shared_digests_count() -> None:
@@ -596,9 +599,10 @@ def test_only_the_recorded_previous_shared_digests_count() -> None:
     0.5.52 changed runner.py (derived prepared-image, lifetime and size values) and SPS 0.5.54
     changed it again (`dockerfile_from`), the `fixture.sandbox_reach` step changed it once
     more (a dispatch line), driver.py's `Unsupported` gained a `details` map, runner.py gave
-    `custom_images.oci` the pinned Alpine image for a run that names no image (`run_image`), and
-    runner.py checks `not_claimed` before the per-step unsupported-operation scan, each
-    with no change to any check result that counts.
+    `custom_images.oci` the pinned Alpine image for a run that names no image (`run_image`),
+    runner.py checks `not_claimed` before the per-step unsupported-operation scan, and the
+    removal of the hidden-secret proofs and operations from proofs.py and runner.py changed it
+    again, each with no change to any check result that counts.
 
     A digest recorded under a shared digest from before either stands; one recorded under any
     other shared digest stays stale.
@@ -614,6 +618,7 @@ def test_only_the_recorded_previous_shared_digests_count() -> None:
         SHARED_BEFORE_UNSUPPORTED_DETAILS,
         SHARED_BEFORE_RUN_IMAGE,
         SHARED_BEFORE_NOT_CLAIMED_ORDER,
+        SHARED_BEFORE_HIDDEN_SECRETS_REMOVAL,
     ]
     assert all(isinstance(reason, str) and "\n" not in reason for reason in history.values())
     assert digests.shared_digest() not in {
@@ -626,6 +631,7 @@ def test_only_the_recorded_previous_shared_digests_count() -> None:
         SHARED_BEFORE_UNSUPPORTED_DETAILS,
         SHARED_BEFORE_RUN_IMAGE,
         SHARED_BEFORE_NOT_CLAIMED_ORDER,
+        SHARED_BEFORE_HIDDEN_SECRETS_REMOVAL,
     }
 
     catalog = load(spec_dir() / "catalog.yaml")
@@ -645,6 +651,9 @@ def test_only_the_recorded_previous_shared_digests_count() -> None:
         before_not_claimed_order = digests.check_digest(
             test, catalog, SHARED_BEFORE_NOT_CLAIMED_ORDER
         )
+        before_hidden_secrets = digests.check_digest(
+            test, catalog, SHARED_BEFORE_HIDDEN_SECRETS_REMOVAL
+        )
         unknown = digests.check_digest(test, catalog, "sha256:" + "0" * 64)
         assert old != current
         assert digests.check_digest_stands(test, current, suite.digest)
@@ -657,6 +666,7 @@ def test_only_the_recorded_previous_shared_digests_count() -> None:
         assert digests.check_digest_stands(test, before_unsupported_details, suite.digest)
         assert digests.check_digest_stands(test, before_run_image, suite.digest)
         assert digests.check_digest_stands(test, before_not_claimed_order, suite.digest)
+        assert digests.check_digest_stands(test, before_hidden_secrets, suite.digest)
         assert not digests.check_digest_stands(test, unknown, suite.digest)
         assert not digests.check_digest_stands(test, None, suite.digest)
 

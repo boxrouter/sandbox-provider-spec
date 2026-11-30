@@ -20,7 +20,6 @@ from typing import TypedDict, cast
 from daytona import (
     CreateSandboxFromImageParams,
     CreateSandboxFromSnapshotParams,
-    CreateSecretParams,
     CreateSnapshotParams,
     Daytona,
     DaytonaConfig,
@@ -29,7 +28,6 @@ from daytona import (
     Resources,
     Sandbox,
     SessionExecuteRequest,
-    UpdateSecretParams,
     VolumeMount,
 )
 from daytona.common.errors import (
@@ -39,11 +37,9 @@ from daytona.common.errors import (
     DaytonaTimeoutError,
 )
 from daytona.common.image import Context
-from daytona.common.secret import Secret
 from daytona.common.snapshot import Snapshot
 from daytona.common.volume import Volume
 from daytona.handle.pty_handle import PtyHandle
-from daytona_api_client.exceptions import NotFoundException as SecretNotFound
 from daytona_api_client_async.models.gpu_type import GpuType
 from daytona_api_client_async.models.sandbox_class import SandboxClass
 from daytona_toolbox_api_client.models.interpreter_context import InterpreterContext
@@ -134,7 +130,6 @@ class CreateOptions(TypedDict, total=False):
     network_allow_list: str
     domain_allow_list: str
     volumes: list[VolumeMount]
-    secrets: dict[str, str]
     kvm: bool
     linked_sandbox: str
     ephemeral: bool
@@ -214,16 +209,6 @@ class DaytonaDriver(ImageSnapshotDriver):  # pylint: disable=too-many-public-met
             if stale(volume.name, ttl_seconds):
                 self._delete_volume(volume.name)
                 swept.append(f"volume:{volume.name}")
-        cursor: str | None = None
-        while True:
-            page = self.client.secret.list(limit=200, cursor=cursor)
-            for item in page.items:
-                if stale(item.name, ttl_seconds):
-                    self._delete_secret(item.id)
-                    swept.append(f"secret:{item.name}")
-            cursor = page.next_cursor
-            if cursor is None:
-                break
         deadline = time.monotonic() + 600
         for snapshot in self._snapshot_inventory(deadline):
             if stale(snapshot.name, ttl_seconds):
@@ -338,12 +323,6 @@ class DaytonaDriver(ImageSnapshotDriver):  # pylint: disable=too-many-public-met
                     raise Unsupported("Pinned Daytona interpreter runs Python only")
                 if settings.get("rich_output") is True:
                     raise Unsupported("Pinned Daytona interpreter result exposes text only")
-            elif gate == "hidden_secrets":
-                secret = cast(Secret, resource(inputs["secret"]).native)
-                self.client.secret.update(
-                    secret.id, UpdateSecretParams(hosts=cast(list[str], settings["inject_into"]))
-                )
-                options["secrets"] = {"SPS_SECRET_PLACEHOLDER": secret.name}
             elif gate not in OPERATION_GATES | NO_CREATION_SETTING:
                 raise NotRun("gate_mapping_unavailable")
         resources = mapping(inputs, "resources")
@@ -894,55 +873,6 @@ class DaytonaDriver(ImageSnapshotDriver):  # pylint: disable=too-many-public-met
             if time.monotonic() >= deadline:
                 raise NotRun("native_process_still_running")
             time.sleep(0.1)
-
-    def secret_create(self, target: object, inputs: Inputs) -> Observation:
-        del target
-        name = self._new_name()
-        owned = self.own("secret", name, lambda: self._delete_reserved_secret(name))
-        native = self.client.secret.create(
-            CreateSecretParams(
-                name=name,
-                value=text(inputs, "value"),
-                hosts=cast(list[str] | None, inputs.get("hosts")),
-            )
-        )
-        owned.native = native
-        owned.cleanup = lambda: self._delete_secret(native.id)
-        return {"resource": owned}
-
-    def secret_rotate(self, target: object, inputs: Inputs) -> Observation:
-        native = cast(Secret, resource(target).native)
-        self.client.secret.update(native.id, UpdateSecretParams(value=text(inputs, "value")))
-        return {}
-
-    def _delete_secret(self, identity: str) -> Observation:
-        try:
-            self.client.secret.delete(identity)
-        except SecretNotFound:
-            pass
-        return confirmed_absent(lambda: self._secret_absent(identity), seconds=30)
-
-    def _secret_absent(self, identity: str) -> bool:
-        try:
-            self.client.secret.get(identity)
-        except SecretNotFound:
-            return True
-        return False
-
-    def _delete_reserved_secret(self, name: str) -> Observation:
-        cursor: str | None = None
-        while True:
-            page = self.client.secret.list(name=name, limit=200, cursor=cursor)
-            for item in page.items:
-                if item.name == name:
-                    self._delete_secret(item.id)
-            cursor = page.next_cursor
-            if cursor is None:
-                break
-        # Read again; only this run's exact random name can be removed.
-        if any(item.name == name for item in self.client.secret.list(name=name, limit=200).items):
-            raise NativeFailure("cleanup_not_confirmed")
-        return {"result": "deleted"}
 
     def pause(self, target: object, inputs: Inputs) -> Observation:
         if inputs.get("keeps", "files_only") == "files_only":

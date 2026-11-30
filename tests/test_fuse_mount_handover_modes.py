@@ -429,9 +429,14 @@ def test_sps123_source_and_check_digest_are_unchanged() -> None:
     test = tests["fuse_mount.provider_terminal_handover"]
     assert check_digests((test,)) == {
         "fuse_mount.provider_terminal_handover": (
-            "sha256:7ff6d4f7fa0efef8f855f39c48426c1dbcdf530944822affa1393f9f1fd1fffe"
+            "sha256:5273d77dfad408b5a3400ace78b1bdec23973ea2c7c056a887ac31d331e2c636"
         )
     }
+    # The removal of the hidden-secret proofs and operations from proofs.py and runner.py moved
+    # the shared digest; the digest recorded under the shared digest it displaced stands.
+    assert check_digest_stands(
+        test, "sha256:7ff6d4f7fa0efef8f855f39c48426c1dbcdf530944822affa1393f9f1fd1fffe", None
+    )
     # runner.py's `not_claimed` ordering moved the shared digest; the digest recorded under the
     # shared digest it displaced stands.
     assert check_digest_stands(

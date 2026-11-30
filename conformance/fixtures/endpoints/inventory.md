@@ -33,14 +33,10 @@ that deployment setup. Address fixtures use two distinct dedicated IPv4 addresse
 | `denylist_names_entries` | Controlled hostname entries denied by name-based tests. |
 | `denylist_names_urls` | One HTTP/HTTPS pair for each name entry, both using that exact controlled hostname. |
 | `egress_proxy_protocol` | Proxy protocol selected for egress-proxy tests: `http` or `socks5`; this service supports both. |
-| `hidden_secret_wildcard_host` | One wildcard receiver hostname for hidden-secret injection. |
-| `hidden_secret_wildcard_urls` | Two HTTPS request URLs: one for a direct child of the hidden-secret wildcard domain and one for a deeper subdomain. |
 | `max_allow_entries` | One through 32 distinct controlled hostnames used to prove allowlist entry limits. |
 | `max_allow_urls` | Same-length reachable URLs whose hostnames match `max_allow_entries` in order. |
 | `max_deny_entries` | Distinct controlled names or IPv4 ranges used to prove denylist entry limits. |
 | `max_deny_urls` | One HTTP/HTTPS URL pair for each `max_deny_entries` value. |
-| `max_inject_into_hosts` | Distinct receiver hostnames for generated-secret injection tests. |
-| `max_inject_into_urls` | Same-length HTTPS receiver URLs, each with the corresponding host. |
 | `outbound_http_url` | Direct plain-HTTP port 80 endpoint returning 2xx without a redirect. |
 | `outbound_tcp_echo` | Dedicated IPv4 and port 7000, echoing arbitrary payloads unchanged. |
 | `outbound_udp_echo` | Dedicated IPv4 and port 7001, echoing datagrams unchanged. |
@@ -80,7 +76,6 @@ suite and `coverage.yaml` never read them; keep them out of a fixtures file.
 | `link_lifetime_wait_seconds` | Preview-link observation interval, normally 300 seconds. |
 | `max_allow_count` | Derived from the number of entries in `max_allow_entries`. |
 | `max_deny_count` | Derived from the number of entries in `max_deny_entries`. |
-| `max_inject_into_count` | Derived from the number of hosts in `max_inject_into_hosts`. |
 | `max_lifetime_observed_seconds` | Derived lower bound from `max_lifetime_wait_ms`. |
 | `max_lifetime_seconds` | Requested lifetime for the active-sandbox observation. |
 | `max_lifetime_wait_ms` | Runner wait for the maximum-lifetime observation. |

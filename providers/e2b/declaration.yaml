@@ -109,9 +109,6 @@ gates:
   - commands: true
     files_write: true
     process_start: true
-  hidden_secrets:
-  - injection: sets_header
-    header_templates: true
 evidence:
   resources.compliance:
     source: https://docs.e2b.dev/faq/security-and-compliance
@@ -361,14 +358,6 @@ evidence:
     tests:
     - coverage.custom_images.prepare.registry
     report: reports/tester-default-coverage.json
-  gates.hidden_secrets.0.injection:
-    tests:
-    - coverage.hidden_secrets.injection.sets_header
-    report: reports/tester-default-coverage.json
-  gates.hidden_secrets.0.header_templates:
-    tests:
-    - hidden_secrets.header_templates
-    report: reports/tester-default-core.json
 lifetime_timer:
   enforced_by: provider
   counts_paused_time: false

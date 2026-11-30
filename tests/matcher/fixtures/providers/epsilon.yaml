@@ -17,8 +17,6 @@ gates:
     - {on_idle: destroyed}
   network_lockdown:
     - {policy: [denylist], changeable: true, entry_kinds: [addresses]}
-  hidden_secrets:
-    - {}
   tcp_ports:
     - {tls: none}
 evidence: {}

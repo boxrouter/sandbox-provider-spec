@@ -36,8 +36,6 @@ gates:
   network_lockdown:
     - {policy: deny_all, conflicts: [previews.access=public, resources.gpus]}
     - {policy: allowlist, entry_kinds: [names, addresses], max_allow: 5, allow_wildcards: true}
-  hidden_secrets:
-    - {max_inject_into: 2, inject_wildcards: true}
   snapshots:
     - {keeps: files_only, original_after: continues, deletable: true, retention_seconds: {at_least: 7200}, conflicts: [pause_resume.keeps=files_and_memory]}
     - {keeps: files_and_memory, original_after: continues, deletable: true, retention_seconds: {at_least: 7200}, resizes_on_restore: true}

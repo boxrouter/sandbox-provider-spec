@@ -23,7 +23,6 @@ gates:
     - {access: public, revocable: false, max_ports: unknown}
   network_lockdown:
     - {policy: allowlist, entry_kinds: [names], max_allow: 5}
-  hidden_secrets: unsupported
   snapshots: unsupported
   volumes: unsupported
   custom_images:

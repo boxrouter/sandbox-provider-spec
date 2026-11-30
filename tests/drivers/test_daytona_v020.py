@@ -162,22 +162,18 @@ def test_tagged_names_reach_daytona_creation_calls(monkeypatch: pytest.MonkeyPat
     client.create.return_value = SimpleNamespace(
         id="created-id", sandbox_class="container", gpu=False
     )
-    client.secret.create.return_value = SimpleNamespace(id="secret-id", name="owned")
     volume = Volume.model_construct(name="volume", state=VolumeState.READY)
     client.volume.create.return_value = volume
     monkeypatch.setattr(native, "CreateSandboxFromSnapshotParams", lambda **values: values)
     monkeypatch.setattr(native, "CreateSnapshotParams", lambda **values: values)
-    monkeypatch.setattr(native, "CreateSecretParams", lambda **values: values)
     driver = make_driver(monkeypatch, client, fixtures={"sps_task_id": "V16"})
     expected = re.compile(r"sps-r[0-9a-f]{8}-[0-9a-z]{5}-V16-[0-9a-f]{32}")
 
     driver.create(None, {"resources": {"cpu_min": 2}})
-    driver.call("secret.create", None, {"value": "test-value"})
     driver.call("volume.create", None, {})
 
     assert expected.fullmatch(client.snapshot.create.call_args.args[0]["name"])
     assert expected.fullmatch(client.create.call_args.args[0]["name"])
-    assert expected.fullmatch(client.secret.create.call_args.args[0]["name"])
     assert expected.fullmatch(client.volume.create.call_args.args[0])
 
 
@@ -857,23 +853,6 @@ def test_process_start_calls_native_session_command(monkeypatch: pytest.MonkeyPa
     sandbox.process.execute_session_command.assert_called_once()
     identity = cast(Mapping[str, object], result["identity"])
     assert identity["command"] == "cmd-1"
-
-
-def test_secret_operations_use_daytona_vault(monkeypatch: pytest.MonkeyPatch) -> None:
-    client = Spy()
-    client.secret.create.return_value = SimpleNamespace(id="secret-id", name="owned")
-    driver = make_driver(monkeypatch, client)
-    monkeypatch.setattr(native, "CreateSecretParams", lambda **values: values)
-    monkeypatch.setattr(native, "UpdateSecretParams", lambda **values: values)
-
-    result = driver.call("secret.create", None, {"value": "test-value", "hosts": ["api.example"]})
-    assert client.secret.create.call_args.args[0] == {
-        "name": client.secret.create.call_args.args[0]["name"],
-        "value": "test-value",
-        "hosts": ["api.example"],
-    }
-    assert driver.call("secret.rotate", result, {"value": "next-value"}) == {}
-    client.secret.update.assert_called_once_with("secret-id", {"value": "next-value"})
 
 
 def test_snapshot_delete_again_uses_native_snapshot_delete(monkeypatch: pytest.MonkeyPatch) -> None:

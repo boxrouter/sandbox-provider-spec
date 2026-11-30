@@ -5,7 +5,7 @@
 from types import SimpleNamespace
 
 import pytest
-from e2b import Sandbox, SandboxQuery, Secret, SecretException, Volume, VolumeException
+from e2b import Sandbox, SandboxQuery, Volume, VolumeException
 from e2b.api.client.api.templates import delete_templates_template_id, get_templates_template_id
 from e2b.template_sync import main as builder
 
@@ -170,33 +170,6 @@ def test_only_explicit_volume_entitlement_response_is_not_run(
     assert result["cleanup"] == [{"kind": "volume", "result": "deleted"}]
     if expected == "not_run":
         assert result["reason"] == "account_volumes_not_enabled"
-
-
-@pytest.mark.parametrize(
-    "message,expected",
-    [("403: Secrets are not available for this team", "not_run"), ("403: forbidden", "error")],
-)
-def test_secret_account_refusal_is_not_an_uncertain_allocation(
-    monkeypatch: pytest.MonkeyPatch, message: str, expected: str
-) -> None:
-    def create(*args: object, **kwargs: object) -> None:
-        del args, kwargs
-        raise SecretException(message)
-
-    monkeypatch.setattr(Secret, "create", create)
-    monkeypatch.setattr(
-        Secret, "destroy", lambda **kwargs: (_ for _ in ()).throw(RuntimeError("unconfirmed"))
-    )
-    result = Runner(native.E2BDriver()).run_test(
-        Scenario("secret", "refused", ({"op": "secret.create", "in": {"value": "sensitive"}},), ())
-    )
-    assert result["result"] == expected
-    if expected == "not_run":
-        assert result["reason"] == "account_secrets_not_available"
-        assert result["cleanup"] == [{"kind": "secret_reservation", "result": "already_released"}]
-    else:
-        assert result["cleanup"][0]["result"] == "error"  # type: ignore[index]
-    assert "sensitive" not in str(result)
 
 
 @pytest.mark.parametrize("fails", [False, True])

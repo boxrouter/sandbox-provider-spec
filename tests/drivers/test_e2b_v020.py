@@ -40,8 +40,6 @@ TASK_OPERATIONS = (
     "resize",
     "run",
     "run.as_root",
-    "secret.create",
-    "secret.rotate",
     "snapshot.delete_again",
     "snapshot.restore_begin",
     "snapshot.restore_wait",
@@ -897,32 +895,21 @@ def test_terminal_operations_use_native_pty_or_command_handle(
         assert calls == [("connect", 42)]
 
 
-def test_secret_create_rotate_and_snapshot_delete_call_native_sdk(
+def test_snapshot_delete_again_calls_native_sdk(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[object] = []
-    monkeypatch.setattr(
-        Secret, "create", lambda name, value, **_opts: calls.append(("create", name, value))
-    )
-    monkeypatch.setattr(
-        Secret, "update", lambda name, value, **_opts: calls.append(("update", name, value))
-    )
     monkeypatch.setattr(
         Sandbox,
         "delete_snapshot",
         lambda snapshot_id, **_opts: calls.append(("snapshot.delete", snapshot_id)),
     )
     driver = native.E2BDriver()
-    created = driver.secret_create(None, {"value": "secret-value"})
-    driver.secret_rotate({"resource": created["resource"]}, {"value": "rotated-value"})
     snapshot = driver.own(
         "snapshot", SimpleNamespace(snapshot_id="snapshot-id"), lambda: {"result": "deleted"}
     )
     driver.snapshot_delete_again({"resource": snapshot}, {})
-    create_call = cast(tuple[str, str, str], calls[0])
-    assert create_call[0] == "create" and create_call[2] == "secret-value"
-    assert calls[1] == ("update", create_call[1], "rotated-value")
-    assert calls[2] == ("snapshot.delete", "snapshot-id")
+    assert calls == [("snapshot.delete", "snapshot-id")]
 
 
 def test_volume_create_kind_and_read_use_sdk_calls(monkeypatch: pytest.MonkeyPatch) -> None:

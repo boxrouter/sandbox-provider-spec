@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from sandbox_provider_spec.check import check_request, spec_dir
+from sandbox_provider_spec.check import UNKNOWN_WORD, check_request, spec_dir
 from sandbox_provider_spec.load import load
 from sandbox_provider_spec.matcher import Registry, Snapshot, declared_fit, match, match_restore
 from sandbox_provider_spec.matcher.matching import ProviderResult
@@ -104,71 +104,15 @@ def test_checker_and_matcher_agree_on_network_entries(
 
 
 @pytest.mark.rule("request/refused-before-matching")
-@pytest.mark.parametrize(
-    ("host", "accepted"),
-    [
-        pytest.param("localhost", True, id="single-label-localhost"),
-        pytest.param("1.2.3.4", False, id="ipv4-is-not-a-hostname"),
-        pytest.param("123", False, id="numeric-label-is-not-a-hostname"),
-        pytest.param("*.example.com", True, id="wildcard-secret-hostname"),
-        pytest.param("*.123.4", False, id="wildcard-numeric-hostname"),
-        pytest.param("*.*.example.com", False, id="multiple-wildcard-labels"),
-        pytest.param("", False, id="empty-hostname"),
-        pytest.param("app", True, id="single-label"),
-        pytest.param("a" * 63, True, id="maximum-label-length"),
-        pytest.param("a" * 64, False, id="overlong-label"),
-        pytest.param(".".join(["a" * 63] * 3 + ["a" * 61]), True, id="maximum-host-length"),
-        pytest.param(".".join(["a" * 63] * 3 + ["a" * 62]), False, id="overlong-host"),
-        pytest.param("a.com.", False, id="trailing-dot"),
-        pytest.param("a.com\n", False, id="trailing-line-feed"),
-        pytest.param("localhost\n", False, id="localhost-line-feed"),
-        pytest.param("a.com\r\n", False, id="trailing-crlf"),
-        pytest.param("localhost\r\n", False, id="localhost-crlf"),
-    ],
-)
-def test_checker_and_matcher_agree_on_secret_destination_hostnames(
-    host: str, accepted: bool
-) -> None:
-    request = {"requirements": {"hidden_secrets": {"inject_into": [host]}}}
-    assert (check_request(request) == []) is accepted
-    result = match(request, [], registry=REGISTRY)
-    assert (result["rejected"] is None) is accepted
-
-
-@pytest.mark.rule("request/refused-before-matching")
-@pytest.mark.parametrize(
-    ("host", "policy", "entries", "accepted"),
-    [
-        pytest.param("*.example.com", "allowlist", ["*.example.com"], True, id="same-wildcard"),
-        pytest.param(
-            "*.sub.example.com", "allowlist", ["*.example.com"], True, id="parent-wildcard"
-        ),
-        pytest.param(
-            "*.example.com", "allowlist", ["api.example.com"], False, id="exact-allow-host"
-        ),
-        pytest.param(
-            "*.example.com", "denylist", ["api.example.com"], False, id="denied-name-under"
-        ),
-        pytest.param("*.example.com", "denylist", ["example.com"], False, id="denied-bare-domain"),
-        pytest.param("*.example.com", "denylist", ["com"], False, id="denied-parent-domain"),
-        pytest.param(
-            "*.example.com", "denylist", ["other.googleapis.com"], True, id="denied-name-outside"
-        ),
-    ],
-)
-def test_checker_and_matcher_agree_on_secret_destination_policy(
-    host: str, policy: str, entries: list[str], accepted: bool
-) -> None:
-    listing = "allow" if policy == "allowlist" else "deny"
-    request = {
-        "requirements": {
-            "network_lockdown": {"policy": policy, listing: entries},
-            "hidden_secrets": {"inject_into": [host]},
-        }
-    }
-    assert (check_request(request) == []) is accepted
-    result = match(request, [], registry=REGISTRY)
-    assert (result["rejected"] is None) is accepted
+def test_the_hidden_secrets_gate_is_gone_and_a_request_naming_it_is_refused() -> None:
+    """BoxRouter saves a secret and delivers it through its gateway; no provider gate does it."""
+    assert "hidden_secrets" not in load(spec_dir() / "catalog.yaml")["gates"]
+    request = {"requirements": {"hidden_secrets": {"inject_into": ["api.example.com"]}}}
+    assert check_request(request) == [f"{UNKNOWN_WORD}: hidden_secrets"]
+    rejected = match(request, [_declaration("alpha")], registry=REGISTRY)["rejected"]
+    assert rejected is not None
+    assert rejected["reason"] == "unrecognised_word"
+    assert "hidden_secrets" not in rejected["details"]["known"]
 
 
 @pytest.mark.rule("request/refused-before-matching")
@@ -187,23 +131,6 @@ def test_open_switch_target_requires_switchable_true() -> None:
     result = match(request, [], registry=REGISTRY)
     assert result["rejected"] is not None
     assert result["rejected"]["reason"] == "setting"
-
-
-@pytest.mark.rule("request/refused-before-matching")
-def test_open_network_policy_allows_secret_destinations() -> None:
-    request = {
-        "requirements": {
-            "network_lockdown": {
-                "policy": "open",
-                "switchable": True,
-                "switches_to": ["deny_all"],
-            },
-            "hidden_secrets": {"inject_into": ["api.example.com"]},
-        }
-    }
-    assert check_request(request) == []
-    result = match(request, [], registry=REGISTRY)
-    assert result["rejected"] is None
 
 
 def _declaration(name: str) -> dict[str, Any]:

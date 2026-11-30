@@ -148,14 +148,9 @@ The supplementary tests also use these driver operations:
 | `fixture.coverage_open_connection` | A `connection_harness`; opens and observes an HTTPS stream to its `stream_url`, returning an opaque live connection. |
 | `fixture.coverage_connection_update` | A live `connection` and a same-kind `new_policy`; starts the ten-second observation window immediately before one native policy update and returns the connection with its deadline. |
 | `fixture.coverage_connection_closed` | The updated `connection` and `window_seconds: 10`; returns whether the stream closed within the window. A false result requires stream data to continue after the window. |
-| `fixture.coverage_secret_hosts` | Sandbox target, generated test-only `value`, `hosts` and matching HTTPS `urls`; sends one ordinary proxied request from the sandbox to each URL and checks that each controlled receiver got the secret. Runner reachability controls bound the endpoints; the result never includes the secret value. |
-| `fixture.coverage_secret_wildcard` | Sandbox target, generated test-only `value`, an `inject_into` wildcard host and an HTTPS URL whose hostname is under that wildcard but is not its bare domain; sends one ordinary proxied request from the sandbox and checks that the controlled receiver got the secret. It returns only `wildcard_host_received` and never the secret value. |
-| `fixture.coverage_secret_body` | A JSON field name and generated test-only secret; sends `POST`, `PUT` and `PATCH` JSON objects with other test fields from the sandbox to a controlled receiver, then checks that the named field holds the secret and all other fields are unchanged in all three requests. Returns only booleans and never the secret value. |
-| `fixture.coverage_secret_header` | A header name and generated test-only secret; configures hidden-secret injection for that header and sends a request from the sandbox to a controlled receiver with the same header set to `dummy`. Returns `header_count` (the number of received values for the header) and `carries_secret` (whether its sole value is the generated secret), never the secret value. |
 | `fixture.coverage_egress_proxy` | `probe` (`routes`, `any_tcp`, `transparent` or `fails_closed`) and the request requirements; creates and cleans up a short-lived sandbox, supplying the fixture proxy's address and credentials through the provider SDK at creation. A controlled proxy records carried connections and controlled HTTP, HTTPS and TCP destinations report their observed source address. Returns only booleans. The `fails_closed` probe uses an unreachable proxy and confirms HTTP and HTTPS connections fail without reaching a destination. Raw TCP is outside that probe because it requests `traffic: http`. |
 | `fixture.coverage_identity_token` | `delivery` (`environment`, `injected` or `any`), optional `custom_audience` and `audience`; creates two test sandboxes with tokens configured at creation. For `any`, it uses a delivery mode offered by the tested variant. It reads each token from the documented environment variable or captures it at a controlled HTTPS receiver for injected delivery, and verifies the issuer's discovery document, published keys, signature and future `exp`. It confirms the two `sub` values differ, and for injected delivery confirms code cannot read the token. With `custom_audience: true`, it checks the token's `aud` against `audience`. Both the issuer URL and `jwks_uri` must use HTTPS and resolve only to globally routable addresses. Returns only `{verified: true, aud: <value>}`; tokens, subjects and receiver details never enter the report. |
 | `ssh.access` | A `credential` kind; returns private connection material, the server public key as `host_key` when the SDK provides one, and an owned revocable native access handle. |
-| `secret.rotate` | Existing secret binding, generated replacement `value`, running `sandbox` binding and `hosts`; updates the native vault or running injection policy without recreating the sandbox. |
 | `tcp.link` | A listed guest port and TLS kind; returns a public host and port. |
 | `fixture.coverage_private_network` | `members` (two or three sandbox bindings), optional `outside` sandbox binding and optional `ip_version`; starts a TCP echo listener on a random port in each member, obtains each listener's private endpoint from the provider SDK, and opens a TCP connection from every other member to it. With `outside`, confirms member connections first, then checks that sandbox cannot connect to those endpoints. With `ip_version`, resolves the SDK-provided endpoint as needed and checks its address family. Returns `members_reached`, `outside_blocked` when requested, and `ip_version_matches` when requested; private endpoints stay out of the report. |
 | `terminal.disconnect`, `terminal.reattach`, `terminal.end` | Disconnect and reconnect to the same native terminal, and end a detached one. In the 1.0 driver `terminal.open` with `reattachable: true` opens the terminal under a name (the request's `id`); `terminal.disconnect` closes its connection and the program keeps running; `terminal.reattach` returns a new terminal resource on the same name (once the terminal is gone, the first `terminal.output` or `terminal.wait` reports `not_found`); `terminal.end` ends it. All three need a class that claims `terminal` with `reattach: true`. |
@@ -209,7 +204,7 @@ Missing fixtures produce `not_run`. In the core suite, network-lockdown tests us
 and allowlist controls; preview lifetime tests use `link_lifetime_wait_seconds`; image
 tests use image references and markers; mount-count tests use `max_mounts` and `volume_kind`.
 Resize, allocation, GPU, lifetime and idle observations use their corresponding size and
-timing fixtures. The hidden-secret tests generate their own test-only secret and receiver.
+timing fixtures.
 Common fixture names are below. Supplementary denylist tests also need the
 [denylist proof fixtures](#denylist-proof-fixtures).
 
@@ -232,8 +227,6 @@ Common fixture names are below. Supplementary denylist tests also need the
 | `allowed_ip_range_url` | A second literal-IPv4 HTTP endpoint on a different address from `allowed_ip_url`, inside `allowed_ip_range`, reachable from an unrestricted guest. The range allowlist test probes both addresses. |
 | `allowed_ip_range` | One IPv4 range with a prefix length of 24 or shorter (`/0` to `/24`) that covers the addresses of `allowed_ip_url` and `allowed_ip_range_url`. When `denied_url` uses a literal IPv4 address, that address must fall outside this range. A host name is not an address in the range. |
 | `max_allow_entries`, `wildcard_domains` | Allowlist domain lists for limit and wildcard tests; the allowed endpoint must match and the denied endpoint must remain outside them. `max_allow_entries` must be a list of 1 through 32 distinct strings, compared case-sensitively, with one matching URL per entry in `max_allow_urls`. |
-| `max_inject_into_hosts`, `max_inject_into_urls` | A nonempty list of distinct host names and same-length HTTPS URLs, with each URL's hostname exactly matching the host at the same position. The controlled endpoints record only whether that run's generated secret arrived; no secret value is returned or written to a report. |
-| `hidden_secret_wildcard_host`, `hidden_secret_wildcard_urls` | One `*.` wildcard hostname for a controlled receiver domain and two HTTPS URLs resolving to the controlled receiver: one direct child and one deeper subdomain under the wildcard. The receiver records only whether that run's generated secret arrived at each host. |
 | `oci_image`, `provider_artifact_image`, `image_marker` | An OCI reference or existing provider-native artifact, and expected controlled text in its `/etc/os-release`. Existing artifacts are borrowed and never deleted. The `images.v1.*` tests prepare `oci_image` and look for `image_marker` when both are given, and otherwise prepare a pinned Alpine image (`prepared_oci_image`, `prepared_oci_marker`); `conformance/fixtures/runner-images.yaml` is one pinned Ubuntu image for every run (for a provider whose machines are Ubuntu-only). |
 | `standard_base_dockerfile` | A Dockerfile whose single `FROM` is the provider's own standard image, written the way the provider accepts it, followed by exactly these four lines: `COPY copied.txt /opt/sps-copy`, `COPY binary.bin /opt/sps-binary`, `ADD added.txt /opt/sps-added` and `ADD bundle.bin /opt/sps-bundle/`. `coverage.custom_images.prepare.dockerfile_standard_base_context` prepares it with its own build context. A provider that accepts a Dockerfile only on its standard image supplies it; for any other provider the test is not run. |
 | `private_oci_image`, `private_oci_username`, `private_oci_password`, `private_oci_marker` | A fresh, unique-per-run image in an isolated private registry that rejects anonymous pulls and cannot be read with provider-managed credentials; username and password are its only valid pull credentials. The image holds `/etc/sps-private-oci-marker` containing the run-unique `private_oci_marker` text, and needs whatever else the provider's evidence says an image must contain. The test supplies the credentials with `image.prepare` and verifies the sandbox started from that image, without prescribing whether the driver resolves the image then or at sandbox creation. Credentials are never recorded in reports. |
@@ -262,16 +255,14 @@ fixture file: independently supplied values are overwritten by the validated inp
 | `test_size_value` | One-element list of the concrete size from `test_size`, with `cpu_min`, `memory_min_mib` and optional `disk_min_mib` renamed to `cpu`, `memory_mib` and `disk_mib`. |
 | `test_gpu_models`, `gpu_model`, `gpu_name_pattern` | One-element registry-model list from `test_gpu.gpu_model`, reviewed native display-name string, and display-name pattern string, respectively. |
 | `max_allow_count`, `max_deny_count` | Integer counts of the distinct entries in validated `max_allow_entries` or `max_deny_entries`. |
-| `max_inject_into_count` | Number of distinct hosts in `max_inject_into_hosts`. |
 
 The tests that read the `egress_harness`, `connection_harness`, echo-endpoint and
 private-registry fixtures need servers you operate. The repository does not include them. A
 provider that cannot host them still gets every baseline, fact and non-network gate test: run
 with `--test` and a prefix to select those, and leave the network gates undeclared. The tests
 that need hosted endpoints have these ids: every `network_lockdown.` and
-`coverage.network_lockdown.` test, every `coverage.facts.outbound_traffic.` test,
-`coverage.custom_images.private_oci`, `coverage.hidden_secrets.max_inject_into` and
-`coverage.hidden_secrets.wildcards`. Select the other tests by repeating `--test` for each
+`coverage.network_lockdown.` test, every `coverage.facts.outbound_traffic.` test
+and `coverage.custom_images.private_oci`. Select the other tests by repeating `--test` for each
 remaining prefix, such as `baseline.`, `processes.` or
 `coverage.previews.`.
 
@@ -425,8 +416,6 @@ and its digest) cannot be given on the command line.
 | `fuse_mount_handover_controller_digest` | Python only: the digest of the source files of the handover controller. |
 | `fuse_mount_prerequisites` | What must hold before the mount tests run (the volume, its credentials and its kind). |
 | `guest_reserved_tcp_ports` | A map `{candidates, provider_executables}` naming the TCP ports the guest may reserve for itself. |
-| `hidden_secret_wildcard_host` | One `*.` wildcard host name of a controlled receiver, for a hidden secret's `inject_into`. |
-| `hidden_secret_wildcard_urls` | Two HTTPS URLs on that receiver: a direct child of the wildcard and a deeper subdomain. |
 | `idle_activity_settings` | The `idle_shutdown` setting for observing a long-running command across the idle interval. |
 | `idle_after_wait_ms` | Milliseconds to wait until after the effective idle interval, before reading state. |
 | `idle_before_wait_ms` | Milliseconds to wait, shorter than the idle interval, while the sandbox must still be active. |
@@ -440,8 +429,6 @@ and its digest) cannot be given on the command line.
 | `max_allow_urls` | Reachable URLs, one per `max_allow_entries` item in the same order. |
 | `max_deny_entries` | Distinct controlled names or IPv4 ranges, to prove the denylist entry limit. |
 | `max_deny_urls` | One HTTP and one HTTPS URL for each `max_deny_entries` item. |
-| `max_inject_into_hosts` | Distinct receiver host names, for the `inject_into` limit. |
-| `max_inject_into_urls` | HTTPS URLs, one per host of `max_inject_into_hosts` in the same order. |
 | `max_lifetime_seconds` | The lifetime, in seconds, that the max-lifetime test asks `create` for. |
 | `max_lifetime_wait_ms` | Milliseconds, at least 1000, that the max-lifetime test waits and then observes. |
 | `max_live_sandboxes` | How many sandboxes the runner may hold at once (an integer, default 1). |
@@ -482,7 +469,6 @@ The run derives these from the fixtures above, so a run refuses a value for them
 | `link_lifetime_wait_ms` | `link_lifetime_wait_seconds` |
 | `max_allow_count` | `max_allow_entries` |
 | `max_deny_count` | `max_deny_entries` |
-| `max_inject_into_count` | `max_inject_into_hosts` |
 | `max_lifetime_observed_seconds` | `max_lifetime_wait_ms` |
 | `prepared_oci_image` | `oci_image` |
 | `prepared_oci_marker` | `image_marker` |
@@ -648,7 +634,7 @@ An elapsed observation bound is `not_run`; it does not establish a native comman
 
 | Operation | Inputs | Native observation |
 | --- | --- | --- |
-| `create` | Optional `environment`, `lifetime_seconds` (300 when left out, on a provider with a lifetime timer), `at_end`, `resources`, prepared `image`, `secret`, and `volumes` (`volume`, `path`, optional `read_only`); `read_only: true` mounts that volume read-only and requires `requirements.volumes.read_only_mounts: true`; `join` may name an earlier sandbox binding whose `private_network` the new sandbox joins; Docker coverage also supplies the driver-specific `user` input described above; gate tests supply `requirements`. | Owned `resource`, opaque `identity`; provider-specific opaque context can accompany it. |
+| `create` | Optional `environment`, `lifetime_seconds` (300 when left out, on a provider with a lifetime timer), `at_end`, `resources`, prepared `image`, and `volumes` (`volume`, `path`, optional `read_only`); `read_only: true` mounts that volume read-only and requires `requirements.volumes.read_only_mounts: true`; `join` may name an earlier sandbox binding whose `private_network` the new sandbox joins; Docker coverage also supplies the driver-specific `user` input described above; gate tests supply `requirements`. | Owned `resource`, opaque `identity`; provider-specific opaque context can accompany it. |
 | `create.stated_facts` | None. The tester gives it the class's discovery. | Creates a sandbox whose `resources` ask every yes-or-no fact (a boolean `resources` field of the request schema, such as `extendable_lifetime` or `long_running`) that the class states `true`, as a router's create asks them. A refusal as `unsupported` is the failure `stated_fact_refused`; `not_run` when the class states none of them (the tester does not count it). The created sandbox. |
 | `resize` | Running sandbox target; `resources` selects a different declared CPU and memory size using the same resource-request shape as `create`. | Native resize operation returns after applying the new resources; later observations check allocation, running processes and files. |
 | `get` | Sandbox target. | `state`: `active`, `paused`, `stopped`, or `destroyed`; `active` is the specification's `running`. |
@@ -720,11 +706,9 @@ An elapsed observation bound is `not_run`; it does not establish a native comman
 | `volume.reload` | Sandbox target; no additional inputs. | Native refresh of mounted volumes when needed by the visibility fixture, after both writers' markers are confirmed in durable storage. |
 | `fixture.volume_visibility` | Volume and two live writable sandbox bindings with distinct controlled markers; `timeout_ms`. | Mutual cross-mount contents, allowing native background publication and a bounded native refresh. |
 | `idle.select_duration` | Sandbox target, `idle_seconds`. | Native selector absence where observable. A default idle timeout alone cannot prove that customization is unavailable. |
-| `fixture.secret_receiver` | Generated test-only `value`. | An owned native sandbox runs a controlled HTTP receiver; opaque per-run endpoints and observer headers stay out of reports. |
 | `fixture.coverage_http_rules` | Sandbox target and the controlled receiver's `allowed_url`, `wrong_method_url` and `outside_path_url`. | Sends guest GET and POST requests to the HTTPS receiver, then confirms GET `/allowed/x` matched by `/allowed/**` succeeded, POST `/allowed/x` and GET `/other` failed, and only the matching request reached the receiver. It first checks that the receiver and matching request work outside the sandbox. |
 | `fixture.coverage_http_rule_deny` | Sandbox target and the controlled receiver's `get_url` and `post_url`. | Checks both requests from the runner, then sends guest GET and POST requests and confirms GET succeeded, POST was refused, and the receiver saw only GET. |
 | `fixture.root_attack` | Sandbox target. | Root attempts native Linux network mutations without requiring guest CLI tools; subsequent egress probes check enforcement. |
-| `secret.create` | Generated test-only `value`. | Owned opaque native secret binding. Material is never a request setting or report field. |
 | `lifetime.extend` | Sandbox target; `lifetime_seconds`. | Native timer extension success; the test observes survival past the original deadline. |
 | `lifetime.observe_paused_countdown` | Paused sandbox target, `original_lifetime_seconds`. | Boolean `counts_paused_time` from authoritative native timer metadata or an expiry event, without resuming or resetting it. If pause and expiry have indistinguishable states and no timer observation exists, `not_run`. |
 | `long_running.observe` | Sandbox target. | `idle_disabled` from authoritative native configuration; missing metadata is `not_run`. |
@@ -742,9 +726,7 @@ tests call `get` on the source after capture and expect `stopped` and `destroyed
 `volume.create_many`, `volume.observe_mounts`, `fixture.volume_visibility`,
 `fixture.process_state`, `environment.observe` and `run.each_url` are runner test
 composition: they repeat native volume creation, file writes/reads, or guest commands.
-They add no provider feature. The hidden-secret receiver is ordinary guest test code:
-it records only this run's nonce and generated credential, never supplies the injection,
-and its sandbox and process share the test's cleanup ledger. The streaming workload
+They add no provider feature. The streaming workload
 prints a chunk, pauses and exits on its own; a runner clock checks that its first chunk
 arrives before the workload can finish. Stdin belongs to the separate input test.
 All allocated objects remain in the driver's cleanup ledger if a later item fails. Mount markers are distinct and all are written before
@@ -949,12 +931,6 @@ runtime and user selectors. The exact owned container is removed and its absence
 the runner releases the sandbox even on failure. An unavailable public pull or a missing
 `docker` client is `not_run`, not evidence of absent container support. A client that cannot
 reach the provider's engine fails the positive test and supplies no passing proof.
-
-Hidden-secret request fixtures honour the sandbox's HTTP proxy variables. The
-`transparent` tests first confirm ordinary injection, then issue the same request
-with proxy variables ignored and compare authenticated receiver receipts. A bounded
-connection refusal or timeout establishes no direct injection only after that
-positive control; a failed receiver observation or broken fixture proves nothing.
 
 Egress-proxy coverage supplies `egress_proxy_protocol` (`http` or `socks5`), a fixture
 proxy address and test-only username and password, its expected outbound source address,

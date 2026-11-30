@@ -26,7 +26,6 @@ from e2b import (
     SandboxNetworkUpdate,
     SandboxQuery,
     Secret,
-    SecretException,
     SnapshotInfo,
     Template,
     TimeoutException,
@@ -206,16 +205,6 @@ class E2BDriver(Driver):  # pylint: disable=too-many-public-methods
                 if settings.get("access", "public") != "public":
                     raise Differs("E2B private ingress credentials cover the sandbox, not one port")
                 network["allow_public_traffic"] = True
-            elif gate == "hidden_secrets":
-                name = cast(str, resource(inputs["secret"]).native)
-                rules = dict(network.get("rules", {}))
-                rules.update(
-                    {
-                        host: [{"transform": {"headers": {"X-SPS-Secret": Secret.fill(name)}}}]
-                        for host in cast(list[str], settings["inject_into"])
-                    }
-                )
-                network["rules"] = rules
             elif gate == "egress_proxy":
                 if settings.get("protocol") != "socks5" or settings.get("traffic") != "any_tcp":
                     raise Unsupported("E2B BYOP tunnels TCP through SOCKS5, not an HTTP-only proxy")
@@ -377,15 +366,6 @@ class E2BDriver(Driver):  # pylint: disable=too-many-public-methods
                     swept.append(f"volume:{volume.name}")
         except VolumeException:
             pass  # The account has no volumes entitlement, so a run left none.
-        try:
-            secrets = Secret.list(request_timeout=30)
-            while secrets.has_next:
-                for secret in secrets.next_items():
-                    if stale(secret.name, ttl_seconds):
-                        self._delete_secret(secret.name)
-                        swept.append(f"secret:{secret.name}")
-        except SecretException:
-            pass  # The account has no secrets entitlement, so a run left none.
         snapshots = Sandbox.list_snapshots(request_timeout=30)  # pylint: disable=no-value-for-parameter
         while snapshots.has_next:
             for snapshot in snapshots.next_items():
@@ -976,36 +956,6 @@ class E2BDriver(Driver):  # pylint: disable=too-many-public-methods
             result = get_templates_template_id.sync_detailed(encoded, client=client)
             if result.status_code != 404:
                 raise NativeFailure("cleanup_not_confirmed")
-        return {"result": "deleted"}
-
-    def secret_create(self, target: object, inputs: Inputs) -> Observation:
-        del target
-        name = native_name()
-        owned = self.own("secret", name, lambda: self._delete_secret(name))
-        try:
-            Secret.create(name, text(inputs, "value"), request_timeout=30)
-        except SecretException as error:
-            message = str(error).lower()
-            if message.startswith("403:") and all(
-                term in message for term in ("secrets", "not available", "team")
-            ):
-                # An explicit native creation refusal allocated no secret. The
-                # reservation needs no delete API, which this entitlement also denies.
-                owned.kind = "secret_reservation"
-                owned.cleanup = lambda: {"result": "already_released"}
-                raise NotRun("account_secrets_not_available") from None
-            raise
-        return {"resource": owned}
-
-    def secret_rotate(self, target: object, inputs: Inputs) -> Observation:
-        Secret.update(cast(str, resource(target).native), text(inputs, "value"), request_timeout=30)
-        return {}
-
-    @staticmethod
-    def _delete_secret(name: str) -> Observation:
-        Secret.destroy(name, request_timeout=30)
-        if Secret.exists(name, request_timeout=30):
-            raise NativeFailure("cleanup_not_confirmed")
         return {"result": "deleted"}
 
     def pause(self, target: object, inputs: Inputs) -> Observation:

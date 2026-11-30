@@ -19,17 +19,18 @@
     "baseline.run_exit_code": "sha256:40e4e87e6ecfc3a268c1bde72e8d750d5eee7186e8f85f944e2b96bde64c7152",
     "baseline.run_output": "sha256:8d67d382c7f149a4f8f9d24a4ffd788a700727fa46073138a87ad9c7b2dbc7a5",
     "baseline.run_separate_streams": "sha256:bfcf4ae087600bc47a13c17e0acc078710a71679af0f4ceb5219721898ddf9c6",
-    "contract.cost_final": "sha256:53c53d08536636a74b9fdb9d614bfd74b8dfa1e6f2ab2d796f549eff5e157f33",
-    "contract.destroy_repeat": "sha256:9326245edfc8055522a8414f5f6e13f82f7d300e020f4a9924f467b4ebb3b0b9",
-    "contract.discovery_valid": "sha256:b4567d589f0dada11cbf72d31a5ef23389dd4a569f184326f61f41ec4d3ef389",
-    "contract.discovery_within_static": "sha256:35407a073cad9e79589b6bc703e2aac7640dfad5fb9825da0d93bead25b56e7c",
+    "contract.cost_batch": "sha256:a482328082befbda75aec78ab31a7a18f766d961db0a145fa384c7098831699f",
+    "contract.cost_final": "sha256:9de24aed3b59289626de2851460d4ffb861fb2d69954168365c3eee23b35cc7b",
+    "contract.destroy_repeat": "sha256:ac70ec6bada90844879d445d5e9bae0f8eca3187c5c852de54d71b7a23299aed",
+    "contract.discovery_valid": "sha256:83a4f20ac40c5c0ea50e4c950f0f2d1bad5bf44bb3700e26d445565cf91e7698",
+    "contract.discovery_within_static": "sha256:4bc6f2d80ef9cc76f8d14697918fa2a71b7f248e61ac91d38795137caa46ea0a",
     "contract.files_1gib_roundtrip": "sha256:04a29e4ce3b95fc90e57f724757f80acee3876b7a7ff2ee58fc33696fd5bb3af",
-    "contract.files_write_missing_parent": "sha256:a3a6710e87d9d700fd643c4326e6e640f8651dd70083f3c653c1fca8932d0793",
+    "contract.files_write_missing_parent": "sha256:a108cdcdf1b29ad96267013d67d34989445fc72660fe2afc46470fd40cede3da",
     "contract.idempotent_create_other_body": "sha256:21f1aa1d65a7a146b4c388cfedecde1c84cfa729b1952d1095497d7bd72f575e",
     "contract.idempotent_create_same_body": "sha256:15860a0987729eea992af05d87175ef99deb83da7192556ce8e7daf11d5c1f97",
     "contract.lifetime_ends": "sha256:1d140a3981e31ab3a8355b1081fe209883b25c24c507ba3c007d05009e9e8c99",
     "contract.list_label_filter": "sha256:73131956a62313b614b7c675640381990d7a2e9f9667bc3c926cb7b8d3ca4850",
-    "contract.not_found_codes": "sha256:8ff2139600fe946d799d1de806cf18852de4805e7d8ac21fc9efa36375e892a1",
+    "contract.not_found_codes": "sha256:cd9278bb5e467e0d83b40244dd448bd4ac64c8566fffb6c1bb88eea807be7680",
     "contract.run_timeout_ends_command": "sha256:382e6eeaf13adf7f0b4f7f0aef4c34e0e7f7bd655149a0adc65d19d03c98a83f",
     "contract.stored_artifacts": "sha256:6da7bcff288877b65d57f7eca653fab8ab73e3d5cbe4d56f4a74a6ee95997628",
     "contract.unsupported_unclaimed": "sha256:162848313c11ed888903d38e9b6fe0420b95eb28580dc9e400b983edaef4f0ce",
@@ -43,9 +44,9 @@
     "network_lockdown.allowlist.addresses": "sha256:ac1de043ae87bc3bd3dfd9dafd1488b244c99ac5f994b711d39adaf1f096ee47",
     "network_lockdown.allowlist.names": "sha256:a17151b64e6ac214dccd9c933c73d00349fd70e0c80aee069c08f9713023d7b2",
     "network_lockdown.deny_all": "sha256:aa8cbd0f0bee1a45c4a50bbec4ffa3cfe8a5575a9eff7bf08680df448a2f764c",
-    "network_lockdown.max_allow": "sha256:9f5ccb6f8cd6b6912df699348924acefbda74e386fa80c3c5653c5c2009dceae",
     "network_lockdown.root_cannot_lift": "sha256:9b4a425ee91beba36042bb88de510a77053dad3b7e610c185c2e2256bedb48d0",
     "network_lockdown.wildcards": "sha256:977b40a686a5d97603640e927eab24ba299e80e90c29c32e28c829275794cfa3",
+    "pause_resume.files_only": "sha256:ad3145a6817f091a6c8cb2ef174333838938587a5c85ba208c906635c8bf0293",
     "process.start.user": "sha256:c540209842e42e2e5418ce4cd4ea36e03240da8dedc059623d191ac291e31c6d",
     "processes.cancel.true": "sha256:f468c76dae96f5ba4a73884e7462612054008baa41ebcc04e1df96228358757f",
     "processes.input.true": "sha256:f2fd37f4f6335fc5427e8a6d06d8c833a1af460cf4a49aee2f3b8be82bfb9e20",
@@ -65,16 +66,16 @@
   "class": "vm",
   "clean": true,
   "driver": {
-    "name": "ProviderDriver",
-    "version": "0.5.116"
+    "name": "BatchProviderDriver",
+    "version": "0.5.137"
   },
-  "finished_at": "2026-11-24T10:13:10.258016+00:00",
+  "finished_at": "2026-11-25T00:29:47.056802+00:00",
   "provider": "agent37",
-  "revision": "cfafc27ee55173c2b661e659220b7522bd697816",
-  "run_id": "public-676150951a23f0cb25c3",
+  "revision": "cbe62ade98fe5874e95e159ab739423195420b88",
+  "run_id": "public-ac27c4a35f7c8e411d4c",
   "sdk_versions": {
     "httpx": "0.28.1",
-    "sandbox-provider-spec": "0.5.116"
+    "sandbox-provider-spec": "0.5.137"
   },
   "selected_tests": [
     "baseline.create_env",
@@ -104,6 +105,7 @@
     "baseline.environment_bash",
     "baseline.environment_python3",
     "baseline.outbound_network",
+    "pause_resume.files_only",
     "images.v1.prepare_oci",
     "images.v1.idempotent_prepare",
     "images.v1.get_and_list",
@@ -112,7 +114,6 @@
     "network_lockdown.allowlist.addresses",
     "network_lockdown.after_resume",
     "network_lockdown.root_cannot_lift",
-    "network_lockdown.max_allow",
     "network_lockdown.wildcards",
     "custom_images.oci",
     "custom_images.provider_artifact",
@@ -130,6 +131,7 @@
     "contract.destroy_repeat",
     "contract.lifetime_ends",
     "contract.cost_final",
+    "contract.cost_batch",
     "run.user",
     "files.write.user",
     "process.start.user",
@@ -139,14 +141,14 @@
     "baseline.files_write_binary"
   ],
   "spec": "sandbox-provider-spec/0.1",
-  "started_at": "2026-11-24T10:04:45.815074+00:00",
+  "started_at": "2026-11-25T00:22:05.754195+00:00",
   "subject": {
-    "discovery_digest": "sha256:3c50476845ccbe10aea6f075e0d5a6739f7e9804bc403273a1b3f12ace6b4e7c",
+    "discovery_digest": "sha256:6e4fbac14f454f336a8f18d382b5a0570e5dc1f2c2b1dfb7db5069c89d420e8a",
     "package": "sps-provider-agent37",
-    "package_digest": "sha256:cfdea51b2fad6e72dca9b5be9ace589433250d9ecc654c299dfb2a6a0c5ca387",
-    "version": "0.2.6"
+    "package_digest": "sha256:779d88638ff229d3972d9a3f0585f1904942ad7f6f86781573a1806908d77424",
+    "version": "0.2.9"
   },
-  "suite_digest": "sha256:b0c201ccdbf98c7f49091a98d23fe0c707440e9b62f3995dce1be51727104091",
+  "suite_digest": "sha256:d86dc50e928db50220db473987de59a86a4135487e9d4d302082a45ee62decad",
   "tests": [
     {
       "class": "vm",
@@ -156,7 +158,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1608,
+      "duration_ms": 2607,
       "id": "baseline.create_env",
       "proves": [],
       "result": "passed",
@@ -192,7 +194,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1296,
+      "duration_ms": 1491,
       "id": "baseline.get",
       "proves": [],
       "result": "passed",
@@ -228,7 +230,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1674,
+      "duration_ms": 1814,
       "id": "baseline.list",
       "proves": [],
       "result": "passed",
@@ -260,7 +262,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 1186,
+      "duration_ms": 1575,
       "id": "baseline.destroy",
       "proves": [],
       "result": "passed",
@@ -301,7 +303,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2089,
+      "duration_ms": 2534,
       "id": "baseline.run_output",
       "proves": [],
       "result": "passed",
@@ -337,7 +339,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1762,
+      "duration_ms": 1841,
       "id": "baseline.run_exit_code",
       "proves": [],
       "result": "passed",
@@ -370,7 +372,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2287,
+      "duration_ms": 2801,
       "id": "baseline.run_separate_streams",
       "proves": [],
       "result": "passed",
@@ -413,7 +415,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1686,
+      "duration_ms": 1905,
       "id": "baseline.run_cwd",
       "proves": [],
       "result": "passed",
@@ -449,7 +451,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1454,
+      "duration_ms": 1975,
       "id": "baseline.run_env",
       "proves": [],
       "result": "passed",
@@ -485,7 +487,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1818,
+      "duration_ms": 2545,
       "id": "baseline.files_write",
       "proves": [],
       "result": "passed",
@@ -536,7 +538,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1775,
+      "duration_ms": 1909,
       "id": "baseline.files_read",
       "proves": [],
       "result": "passed",
@@ -586,7 +588,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 16880,
+      "duration_ms": 17319,
       "id": "baseline.process_stream",
       "proves": [],
       "result": "passed",
@@ -655,7 +657,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1631,
+      "duration_ms": 2886,
       "id": "processes.input.true",
       "proves": [
         {
@@ -711,7 +713,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2998,
+      "duration_ms": 3441,
       "id": "processes.cancel.true",
       "proves": [
         {
@@ -813,7 +815,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2397,
+      "duration_ms": 2412,
       "id": "processes.reattach.true",
       "proves": [
         {
@@ -879,7 +881,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2505,
+      "duration_ms": 2659,
       "id": "terminal.interactive",
       "proves": [
         {
@@ -934,7 +936,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5894,
+      "duration_ms": 5791,
       "id": "terminal.v1.resize",
       "proves": [
         {
@@ -1012,7 +1014,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 3192,
+      "duration_ms": 3127,
       "id": "terminal.v1.exit_status",
       "proves": [
         {
@@ -1073,7 +1075,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 3211,
+      "duration_ms": 2358,
       "id": "terminal.v1.start_options",
       "proves": [
         {
@@ -1123,7 +1125,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1495,
+      "duration_ms": 2554,
       "id": "terminal.v1.missing_cwd",
       "proves": [
         {
@@ -1165,7 +1167,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 11086,
+      "duration_ms": 11951,
       "id": "terminal.v1.close_ends_program",
       "proves": [
         {
@@ -1235,7 +1237,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 5594,
+      "duration_ms": 4711,
       "id": "terminal.v1.ordered_output",
       "proves": [
         {
@@ -1277,7 +1279,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 943,
+      "duration_ms": 1346,
       "id": "terminal.v1.link_single_use",
       "proves": [
         {
@@ -1315,7 +1317,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 44757,
+      "duration_ms": 46538,
       "id": "terminal.v1.idle_kept",
       "proves": [
         {
@@ -1370,7 +1372,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1274,
+      "duration_ms": 2095,
       "id": "baseline.environment_bash",
       "proves": [],
       "result": "passed",
@@ -1404,7 +1406,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1762,
+      "duration_ms": 2146,
       "id": "baseline.environment_python3",
       "proves": [],
       "result": "passed",
@@ -1438,7 +1440,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1699,
+      "duration_ms": 1959,
       "id": "baseline.outbound_network",
       "proves": [],
       "result": "passed",
@@ -1476,6 +1478,105 @@
       "class": "vm",
       "cleanup": [
         {
+          "kind": "process",
+          "result": "already_released"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 5572,
+      "id": "pause_resume.files_only",
+      "proves": [
+        {
+          "gate": "pause_resume",
+          "knob": "keeps",
+          "value": "files_only"
+        }
+      ],
+      "result": "passed",
+      "rules": [
+        "pause_resume/files-only"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "files.write",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "process.start",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exists": {
+              "actual": true,
+              "matches": true
+            }
+          },
+          "operation": "files.exists",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "pause",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "resume",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exists": {
+              "actual": true,
+              "matches": true
+            }
+          },
+          "operation": "files.exists",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "data": {
+              "actual": {
+                "b64": "c2F2ZWQ=",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "files.read_bytes",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "length": 0,
+                "type": "bytes"
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "vm",
+      "cleanup": [
+        {
           "kind": "sandbox",
           "result": "deleted"
         },
@@ -1484,7 +1585,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 12651,
+      "duration_ms": 9218,
       "id": "images.v1.prepare_oci",
       "proves": [],
       "result": "passed",
@@ -1525,7 +1626,7 @@
             },
             "stdout": {
               "actual": {
-                "length": 286,
+                "length": 189,
                 "type": "bytes"
               },
               "matches": true
@@ -1580,7 +1681,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 17722,
+      "duration_ms": 9359,
       "id": "images.v1.idempotent_prepare",
       "proves": [],
       "result": "passed",
@@ -1622,7 +1723,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 16926,
+      "duration_ms": 9379,
       "id": "images.v1.get_and_list",
       "proves": [],
       "result": "passed",
@@ -1682,131 +1783,60 @@
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 7042,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "network_lockdown.deny_all",
-      "proves": [
-        {
-          "gate": "network_lockdown",
-          "knob": "policy",
-          "value": "deny_all"
-        }
-      ],
-      "result": "passed",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "network_lockdown/deny-all"
       ],
       "steps": [
         {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "passed": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_network_checks",
-          "result": "passed"
+          "operation": "prepare",
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 2221,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "network_lockdown.allowlist.names",
-      "proves": [
-        {
-          "gate": "network_lockdown",
-          "knob": "policy",
-          "value": "allowlist"
-        },
-        {
-          "gate": "network_lockdown",
-          "knob": "entry_kinds",
-          "value": [
-            "names"
-          ]
-        }
-      ],
-      "result": "passed",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "network_lockdown/allowlist",
         "network_lockdown/entry-kinds"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "passed": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_network_checks",
-          "result": "passed"
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 3325,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "network_lockdown.allowlist.addresses",
-      "proves": [
-        {
-          "gate": "network_lockdown",
-          "knob": "policy",
-          "value": "allowlist"
-        },
-        {
-          "gate": "network_lockdown",
-          "knob": "entry_kinds",
-          "value": [
-            "addresses"
-          ]
-        }
-      ],
-      "result": "passed",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "network_lockdown/allowlist",
         "network_lockdown/entry-kinds"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "passed": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_network_checks",
-          "result": "passed"
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
@@ -1816,307 +1846,92 @@
       "duration_ms": 0,
       "id": "network_lockdown.after_resume",
       "proves": [],
-      "reason": "discovery does not claim the section that needs this operation",
-      "result": "unsupported",
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "network_lockdown/holds-after-resume"
       ],
       "steps": [
         {
-          "operation": "pause",
-          "reason": "discovery does not claim the section that needs this operation",
-          "result": "unsupported"
+          "operation": "fixture.coverage_network_checks",
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        },
-        {
-          "kind": "sandbox",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 12893,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "network_lockdown.root_cannot_lift",
       "proves": [],
-      "result": "passed",
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "network_lockdown/root-cannot-lift"
       ],
       "steps": [
         {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "exit_code": {
-              "actual": 0,
-              "matches": true
-            },
-            "stdout": {
-              "actual": {
-                "b64": "cm9vdC1hdHRlbXB0ZWQK",
-                "truncated": false
-              },
-              "matches": true
-            }
-          },
-          "operation": "fixture.root_attack",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "passed": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_network_checks",
-          "result": "passed"
-        },
-        {
-          "observations": {},
-          "operation": "destroy",
-          "result": "passed"
-        },
-        {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "exit_code": {
-              "actual": 0,
-              "matches": true
-            },
-            "stdout": {
-              "actual": {
-                "b64": "cm9vdC1hdHRlbXB0ZWQK",
-                "truncated": false
-              },
-              "matches": true
-            }
-          },
-          "operation": "fixture.root_attack",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "passed": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_network_checks",
-          "result": "passed"
+          "operation": "prepare",
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 20225,
-      "id": "network_lockdown.max_allow",
-      "proves": [
-        {
-          "gate": "network_lockdown",
-          "knob": "max_allow",
-          "value": {
-            "at_least": 32
-          }
-        }
-      ],
-      "result": "passed",
-      "rules": [
-        "network_lockdown/max-allow"
-      ],
-      "steps": [
-        {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "passed": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_network_checks",
-          "result": "passed"
-        }
-      ]
-    },
-    {
-      "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 2409,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "network_lockdown.wildcards",
-      "proves": [
-        {
-          "gate": "network_lockdown",
-          "knob": "allow_wildcards",
-          "value": true
-        }
-      ],
-      "result": "passed",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "network_lockdown/wildcards"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "passed": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_network_checks",
-          "result": "passed"
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        },
-        {
-          "kind": "image",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 17185,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "custom_images.oci",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "oci"
-        }
-      ],
-      "result": "passed",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "custom_images/oci"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "image.prepare",
-          "result": "passed"
-        },
-        {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "exit_code": {
-              "actual": 0,
-              "matches": true
-            },
-            "stdout": "root\n/\n"
-          },
-          "operation": "run",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "stdout": {
-              "actual": {
-                "length": 286,
-                "type": "bytes"
-              },
-              "matches": true
-            }
-          },
-          "operation": "run",
-          "result": "passed"
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        },
-        {
-          "kind": "image",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 1989,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "custom_images.provider_artifact",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "provider_artifact"
-        }
-      ],
-      "result": "passed",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "custom_images/provider-artifact"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "image.prepare",
-          "result": "passed"
-        },
-        {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "exit_code": {
-              "actual": 0,
-              "matches": true
-            },
-            "stdout": "root\n/\n"
-          },
-          "operation": "run",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "stdout": {
-              "actual": {
-                "length": 267,
-                "type": "bytes"
-              },
-              "matches": true
-            }
-          },
-          "operation": "run",
-          "result": "passed"
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
@@ -2132,7 +1947,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6925,
+      "duration_ms": 3387,
       "id": "baseline.process_eof_is_not_exit",
       "proves": [],
       "result": "passed",
@@ -2167,7 +1982,7 @@
     {
       "class": "vm",
       "cleanup": [],
-      "duration_ms": 237,
+      "duration_ms": 321,
       "id": "contract.discovery_valid",
       "proves": [],
       "result": "passed",
@@ -2192,7 +2007,7 @@
     {
       "class": "vm",
       "cleanup": [],
-      "duration_ms": 227,
+      "duration_ms": 334,
       "id": "contract.discovery_within_static",
       "proves": [],
       "result": "passed",
@@ -2214,7 +2029,7 @@
     {
       "class": "vm",
       "cleanup": [],
-      "duration_ms": 518,
+      "duration_ms": 557,
       "id": "contract.stored_artifacts",
       "proves": [],
       "reason": "the provider reports no stored_artifacts",
@@ -2242,7 +2057,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 3030,
+      "duration_ms": 4451,
       "id": "contract.idempotent_create_same_body",
       "proves": [],
       "result": "passed",
@@ -2315,7 +2130,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1389,
+      "duration_ms": 2017,
       "id": "contract.idempotent_create_other_body",
       "proves": [],
       "result": "passed",
@@ -2356,7 +2171,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 3350,
+      "duration_ms": 4820,
       "id": "contract.list_label_filter",
       "proves": [],
       "result": "passed",
@@ -2444,7 +2259,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2501,
+      "duration_ms": 4108,
       "id": "contract.not_found_codes",
       "proves": [],
       "result": "passed",
@@ -2477,7 +2292,7 @@
     {
       "class": "vm",
       "cleanup": [],
-      "duration_ms": 257,
+      "duration_ms": 288,
       "id": "contract.unsupported_unclaimed",
       "proves": [],
       "result": "passed",
@@ -2514,7 +2329,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 7512,
+      "duration_ms": 7827,
       "id": "contract.run_timeout_ends_command",
       "proves": [],
       "result": "passed",
@@ -2566,7 +2381,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 206574,
+      "duration_ms": 216921,
       "id": "contract.files_1gib_roundtrip",
       "proves": [],
       "result": "passed",
@@ -2624,7 +2439,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 5504,
+      "duration_ms": 7222,
       "id": "contract.destroy_repeat",
       "proves": [],
       "result": "passed",
@@ -2731,7 +2546,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 2165,
+      "duration_ms": 2073,
       "id": "contract.cost_final",
       "proves": [],
       "result": "passed",
@@ -2800,10 +2615,97 @@
       "cleanup": [
         {
           "kind": "sandbox",
+          "result": "already_released"
+        },
+        {
+          "kind": "sandbox",
+          "result": "already_released"
+        }
+      ],
+      "duration_ms": 11775,
+      "id": "contract.cost_batch",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/cost-batch-same",
+        "provider-api/cost-batch-complete"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "b64": "b2s=",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "b64": "b2s=",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "destroy",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "destroy",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "none_unasked": {
+              "matches": true
+            },
+            "same_costs": {
+              "matches": true
+            },
+            "same_sandboxes": {
+              "matches": true
+            },
+            "unknown_absent": {
+              "matches": true
+            }
+          },
+          "operation": "cost.batch",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "vm",
+      "cleanup": [
+        {
+          "kind": "sandbox",
           "result": "deleted"
         }
       ],
-      "duration_ms": 4287,
+      "duration_ms": 2807,
       "id": "run.user",
       "proves": [],
       "result": "passed",
@@ -2868,7 +2770,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2629,
+      "duration_ms": 4743,
       "id": "files.write.user",
       "proves": [],
       "result": "passed",
@@ -2937,7 +2839,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1827,
+      "duration_ms": 3253,
       "id": "process.start.user",
       "proves": [],
       "result": "passed",
@@ -3002,7 +2904,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1676,
+      "duration_ms": 1409,
       "id": "run.base64",
       "proves": [],
       "result": "passed",
@@ -3049,7 +2951,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1549,
+      "duration_ms": 2120,
       "id": "contract.files_write_missing_parent",
       "proves": [],
       "result": "passed",
@@ -3082,7 +2984,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6130,
+      "duration_ms": 4403,
       "id": "baseline.no_metadata",
       "proves": [],
       "result": "passed",
@@ -3114,7 +3016,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1734,
+      "duration_ms": 2055,
       "id": "baseline.files_write_binary",
       "proves": [],
       "result": "passed",

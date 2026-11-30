@@ -7,7 +7,6 @@ gate_order:
   - pause_resume
   - previews
   - network_lockdown
-  - hidden_secrets
   - snapshots
   - volumes
   - custom_images
@@ -151,54 +150,6 @@ gates:
         values: [deny_all, allowlist, denylist, open]
         distinct: true
     limits: [max_allow, max_deny, allow_wildcards, entry_kinds]
-  hidden_secrets:
-    description: "Add credentials to outgoing requests without exposing their values to sandbox code."
-    knobs:
-      rotates:
-        description: "Whether later requests can use a changed secret value without creating a new sandbox."
-        kind: yes_no
-        must_be_named: false
-      scrubs_responses:
-        description: "Whether secret values are removed from responses before sandbox code reads them."
-        kind: yes_no
-        must_be_named: false
-      injection:
-        description: "How the secret is added to a request."
-        kind: pick
-        values: [sets_header]
-        must_be_named: false
-      header_templates:
-        description: "Whether the provider can use request-supplied header templates for the secret."
-        kind: yes_no
-        must_be_named: false
-      intercepts:
-        description: "Which HTTPS connections the provider terminates to add the secret."
-        kind: pick
-        values: [injected_hosts, all_https]
-        must_be_named: false
-      transparent:
-        description: "Whether the secret reaches requests from clients that ignore proxy settings."
-        kind: yes_no
-        must_be_named: false
-    settings:
-      inject_into:
-        kind: list
-        required: true
-        item: {kind: hostname}
-        distinct: true
-        wildcards: true
-      headers:
-        kind: list
-        required: false
-        item:
-          kind: object
-          required: [name]
-          properties:
-            name: {kind: nonempty_string}
-            prefix: {kind: string}
-            suffix: {kind: string}
-          additional_properties: false
-    limits: [max_inject_into, inject_wildcards]
   snapshots:
     description: "Save sandbox state so it can be restored as a new sandbox on the same provider."
     knobs:
@@ -405,9 +356,7 @@ limits:
   max_allow: {kinds: [number, at_least, unlimited, unknown], left_out: unknown, unknown_fits: 1}
   max_mounts: {kinds: [number, at_least, unlimited, unknown], left_out: unknown, unknown_fits: 1}
   max_tcp_ports: {kinds: [number, at_least, unlimited, unknown], left_out: unknown, unknown_fits: 1}
-  max_inject_into: {kinds: [number, at_least, unlimited, unknown], left_out: unknown, unknown_fits: 1}
   allow_wildcards: {kinds: [yes_no, unknown], left_out: unknown}
-  inject_wildcards: {kinds: [yes_no, unknown], left_out: unknown}
   max_deny: {kinds: [number, at_least, unlimited, unknown], left_out: unknown, unknown_fits: 1}
   reserved_ports: {kinds: [port_list], left_out: none_reserved}
   entry_kinds: {kinds: [entry_kind_list], values: [names, addresses], left_out: unknown}
@@ -615,8 +564,6 @@ rejected_before_matching:
   - a resource set to false or zero
   - a non-positive CPU, memory, disk or GPU request
   - non-boolean long_running or extendable_lifetime
-  - hidden_secrets without inject_into
-  - an inject_into host an allowlist does not list or cover by name, a denylist lists or covers by name, or with deny_all; a wildcard host needs the same or a parent wildcard allowlist, and a denylist must not block any name under it
   - volumes without mounts
   - mounts, an image or an extension that pins different providers
   - "\"any\" on a knob that need not be named"

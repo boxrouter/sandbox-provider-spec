@@ -285,22 +285,3 @@ def test_an_interpreter_result_reports_output_status_and_png() -> None:
     )
     observed = driver.interpreter_run({"resource": owned}, {"code": "print(73421)"})
     assert observed == {"stdout": "73421\n", "stderr": "", "exit_code": 0, "image_data": ["iVBOR"]}
-
-
-@pytest.mark.parametrize(
-    "order", [("network_lockdown", "hidden_secrets"), ("hidden_secrets", "network_lockdown")]
-)
-def test_a_secret_route_and_a_lockdown_compose_in_either_order(order: tuple[str, str]) -> None:
-    driver = native.BlaxelDriver()
-    secret = driver.own("secret_value", "s3cret", lambda: {"result": "already_released"})
-    gates = {
-        "network_lockdown": {"policy": "allowlist_domains", "allow": ["pypi.org"]},
-        "hidden_secrets": {"inject_into": ["receiver.example"]},
-    }
-    config = _config({"secret": {"resource": secret}, "requirements": {g: gates[g] for g in order}})
-    network = cast(dict[str, Any], config["network"])
-    assert network["firewall"] == {"rulesets": ["proxy"]}
-    assert network["proxy"]["allowed_domains"] == ["pypi.org"]
-    (route,) = network["proxy"]["routing"]
-    assert route["destinations"] == ["receiver.example"]
-    assert route["secrets"] == {"sps-secret": "s3cret"}

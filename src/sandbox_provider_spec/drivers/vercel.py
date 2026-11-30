@@ -8,7 +8,6 @@ import base64
 import ipaddress
 import time
 from collections.abc import Mapping
-from dataclasses import dataclass
 from datetime import timedelta
 from importlib.metadata import version
 from pathlib import PurePosixPath
@@ -17,9 +16,7 @@ from typing import Any, cast
 from vercel.sandbox.sync import (
     DriveMount,
     NetworkPolicy,
-    NetworkPolicyRule,
     NetworkPolicySubnets,
-    NetworkPolicyTransform,
     SandboxApiError,
     SandboxResources,
     SnapshotSource,
@@ -174,36 +171,6 @@ def _policy(settings: Mapping[str, Any]) -> NetworkPolicy:
     raise Unsupported(f"{_SDK} supports allowlist, address denylist, open and deny-all policies")
 
 
-@dataclass
-class SecretValue:
-    """A secret Vercel keeps no object for: its value, and the lockdown of the sandbox whose
-    network policy carries it, so a rotation can rebuild that same policy."""
-
-    value: str
-    lockdown: Mapping[str, Any] | None = None
-
-
-def _with_secret(value: str, hosts: list[str], lockdown: Mapping[str, Any] | None) -> NetworkPolicy:
-    """Vercel injects a header per allowed domain from outside the sandbox. The secret's
-    hosts carry the header; the rest of the policy is the requested lockdown, or open."""
-    subnets: NetworkPolicySubnets | None = None
-    if lockdown is None:
-        allowed: dict[str, tuple[NetworkPolicyRule, ...]] = {"*": ()}
-    elif lockdown["policy"] == "deny_all":
-        allowed = {}
-    elif lockdown["policy"] in {"allowlist", "allowlist_domains"}:
-        base = _policy(lockdown)
-        if base.subnets is not None:
-            raise Unsupported("Vercel injects secrets per domain, not with an address policy")
-        allowed = dict(base.allow)
-    else:
-        raise Unsupported("Vercel injects secrets per domain, not with an address policy")
-    header = NetworkPolicyTransform(headers={"X-SPS-Secret": value})
-    for host in hosts:
-        allowed[host] = (NetworkPolicyRule(transform=[header]),)
-    return NetworkPolicy.custom(allow=allowed, subnets=subnets)
-
-
 def _gone(name: str, *, mounted: bool) -> bool:
     """A destroyed sandbox answers 404 at once but keeps its drives attached for a while;
     until they are released no other sandbox can mount them."""
@@ -324,25 +291,13 @@ class VercelDriver(Driver):  # pylint: disable=too-many-public-methods
         }
         for gate, settings in requirements.items():
             if gate == "network_lockdown":
-                # With hidden_secrets, that gate composes the lockdown into its policy.
-                if "hidden_secrets" not in requirements:
-                    options["network_policy"] = _policy(settings)
+                options["network_policy"] = _policy(settings)
             elif gate == "previews":
                 if settings.get("access", "public") != "public":
                     raise Unsupported("Vercel previews are public URLs with no credential")
                 options["ports"] = list(cast(list[int], settings["ports"]))
             elif gate == "idle_shutdown":
                 raise Unsupported("Vercel sandboxes do not stop when idle")
-            elif gate == "hidden_secrets":
-                if settings.get("injection", "sets_header") != "sets_header":
-                    raise Unsupported(
-                        "Vercel adds configured headers; it replaces no placeholder a request sends"
-                    )
-                secret = cast(SecretValue, resource(inputs["secret"]).native)
-                secret.lockdown = requirements.get("network_lockdown")
-                options["network_policy"] = _with_secret(
-                    secret.value, cast(list[str], settings["inject_into"]), secret.lockdown
-                )
             # processes and terminal need no native setting; a missing operation
             # (standard input, a PTY) is reported where the test uses it.
             # These need no native setting at creation; what the SDK lacks is reported by
@@ -444,26 +399,6 @@ class VercelDriver(Driver):  # pylint: disable=too-many-public-methods
             capture_output=True,
         )
         return {"stdout": result.stdout, "stderr": result.stderr, "exit_code": result.returncode}
-
-    def secret_create(self, target: object, inputs: Inputs) -> Observation:
-        # Vercel keeps no secret object: the value exists only in the network policy of the
-        # sandbox that names it, and ends with that sandbox.
-        del target
-        owned = self.own(
-            "secret_value",
-            SecretValue(text(inputs, "value")),
-            lambda: {"result": "already_released"},
-        )
-        return {"resource": owned}
-
-    def secret_rotate(self, target: object, inputs: Inputs) -> Observation:
-        """The running sandbox's network policy is replaced with the new value in place."""
-        secret = cast(SecretValue, resource(target).native)
-        secret.value = text(inputs, "value")
-        box(inputs["sandbox"]).update_network_policy(
-            _with_secret(secret.value, cast(list[str], inputs["hosts"]), secret.lockdown)
-        )
-        return {}
 
     def run_as_root(self, target: object, inputs: Inputs) -> Observation:
         result = box(target).run_process(

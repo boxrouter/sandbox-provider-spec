@@ -55,7 +55,6 @@ SECTION_PROBES: Mapping[str, Mapping[str, object]] = {
     "pause_resume": {"keeps": "files_only"},
     "previews": {"access": "public", "ports": [8080]},
     "network_lockdown": {"policy": "deny_all"},
-    "hidden_secrets": {"inject_into": ["sps-probe.invalid"]},
     "snapshots": {"original_after": "continues"},
     "custom_images": {},
     "user_selection": {"commands": True},

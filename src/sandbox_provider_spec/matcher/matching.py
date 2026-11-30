@@ -58,7 +58,6 @@ from sandbox_provider_spec.matcher.resource_matching import (
     fit_all_of_resources,
     fit_per_operation_resources,
 )
-from sandbox_provider_spec.matcher.secret_hosts import wildcard_injection_supported
 
 FailureFields = TypedDict(
     "FailureFields",
@@ -345,19 +344,6 @@ def fit_variant(
         ports = ask.settings["ports"]
         if not limit_fits(limits, "max_tcp_ports", len(ports)):
             return {}, _limit(gate, "max_tcp_ports", len(ports), limits)
-    if gate == "hidden_secrets":
-        hosts = ask.settings["inject_into"]
-        if not limit_fits(limits, "max_inject_into", len(hosts)):
-            return {}, _limit(gate, "max_inject_into", len(hosts), limits)
-        if not wildcard_injection_supported(hosts, limits):
-            return {}, {
-                "reason": "limit_exceeded",
-                "detail": "inject_wildcards is not declared true",
-                "gate": gate,
-                "limit": "inject_wildcards",
-                "asked": True,
-                "offered": limits.get("inject_wildcards", UNKNOWN),
-            }
     if gate == "volumes":
         mounts = ask.settings.get("mounts") or []
         if not limit_fits(limits, "max_mounts", len(mounts)):

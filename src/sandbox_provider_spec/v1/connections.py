@@ -36,6 +36,17 @@ as before, outcome unknown. A host that wants to know of every such failure (the
 the HTTP/2 frame kind and error code, whether it was sent again, the time to it; never any text)
 registers `observe_failures`.
 
+A shared HTTP/2 client (`http2=True`) must have a read bound: `provider_client` refuses `http2=True`
+with no read timeout. httpcore sends no RST_STREAM when a response is closed early and drops that
+stream's later data without acknowledging it, so a few large responses that a caller dropped (a
+cancelled call does not mark a connection failed) fill the connection's window, and every later call
+on it waits for data that cannot arrive. Only a read timeout marks such a connection failed, so the
+next call opens a new one. A package that keeps one HTTP/2 client for many calls therefore sets a
+finite read bound (the longest a call may wait for the next bytes; a stream that is quiet for long
+asks its provider for keepalive messages, or takes a connection of its own), and any stream that
+may be dropped before its end takes a client of its own or HTTP/1.1, where dropping closes only
+that connection.
+
 This module imports `httpx` when a client is built, so the distribution's base install, without
 the `http` extra, still imports it.
 """
@@ -224,6 +235,13 @@ def _client_class() -> type[httpx.AsyncClient]:
     return ProviderClient
 
 
+def _read_timeout(timeout: httpx.Timeout | float | None) -> float | None:
+    """The read bound that httpx applies to a `timeout` argument; None when there is none."""
+    import httpx  # noqa: PLC0415  # pylint: disable=import-outside-toplevel,redefined-outer-name
+
+    return httpx.Timeout(timeout).read
+
+
 def provider_client(  # pylint: disable=too-many-arguments
     *,
     base_url: str = "",
@@ -238,8 +256,17 @@ def provider_client(  # pylint: disable=too-many-arguments
 ) -> httpx.AsyncClient:
     """An `httpx.AsyncClient` with the pool limits above. The other arguments are httpx's own,
     with httpx's defaults (`timeout` 5 seconds; redirects not followed; the environment's proxy
-    settings read). `http2` needs httpx's `h2` extra and stays off unless a package asks."""
+    settings read). `http2` needs httpx's `h2` extra and stays off unless a package asks, and then
+    needs a finite read timeout (see the module docstring); `http2=True` with none raises
+    `ValueError`."""
 
+    if http2 and _read_timeout(timeout) is None:
+        raise ValueError(
+            "provider_client(http2=True) needs a read timeout: httpcore never resets a response "
+            "that is closed early, so on a shared HTTP/2 connection the data it leaves unread "
+            "holds the connection, and only a read timeout ends the wait (see the module "
+            "docstring); give `timeout` a finite `read`, or use HTTP/1.1"
+        )
     return _client_class()(
         base_url=base_url,
         headers=headers,

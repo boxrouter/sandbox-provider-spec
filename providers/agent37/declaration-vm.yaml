@@ -7,18 +7,19 @@ class: vm
 verified:
   date: 2026-11-27
   # The client package the adapter calls Agent37 with: Agent37 publishes no SDK, so its HTTP client.
-  sdks: {"httpx": "0.28.1", "sandbox-provider-spec": "0.5.116"}
+  sdks: {"httpx": "0.28.1", "sandbox-provider-spec": "0.5.137"}
 resources:
   compliance: [soc2, soc2_type2]
   data_retention: retained
   kernel: dedicated
   disk_in_memory: false
-  # VM instances accept 2-100 GB disk on each of the four CPU/memory shapes.
+  # VM instances take the four CPU/memory shapes plus 8 vCPU / 64 GB, with 2-100 GB disk.
   sizes:
   - {cpu: 2, memory_mib: 4096, disk_mib: [2048, 102400]}
   - {cpu: 4, memory_mib: 8192, disk_mib: [2048, 102400]}
   - {cpu: 4, memory_mib: 16384, disk_mib: [2048, 102400]}
   - {cpu: 4, memory_mib: 32768, disk_mib: [2048, 102400]}
+  - {cpu: 8, memory_mib: 65536, disk_mib: [2048, 102400]}
   default_size: {cpu: 2, memory_mib: 4096, disk_mib: 12288}
   size_is_ceiling: true
   # This class's own default image (template agent37-ubuntu), proven by the cited adapter report.
@@ -64,6 +65,10 @@ gates:
   - commands: true
     files_write: true
     process_start: true
+  # Pause is Agent37's `stop` and resume its `start`: the root filesystem stays, memory is lost.
+  # The default class cannot claim it (see evidence.md, "Pause and resume").
+  pause_resume:
+  - keeps: files_only
 evidence:
   resources.compliance:
     source: https://www.agent37.com/privacy
@@ -84,11 +89,13 @@ evidence:
       virtualization. It uses the same API keys, endpoints, URLs, and prepaid wallet as a default
       instance.
   resources.sizes:
-    source: https://www.agent37.com/docs/agents-api/instance-sizing
-    read: 2026-11-12
+    source: https://www.agent37.com/docs/agents-api/vm-instances
+    read: 2026-11-27
+    # The same page now lists 2-60 GB on the 2 vCPU / 4 GB shape; that lower ceiling is left for a
+    # decision and not applied here.
     quote: >-
-      A VM instance takes the same four CPU/memory shapes, and its compute is 2.5x the default
-      rate. A VM or `performance` instance takes 2-100 GB of disk on every shape.
+      The same four shapes plus 8 vCPU / 64 GB, and compute meters at 2.5x the default rate ...
+      8 64 GB 2-100 GB 48 GB $132.32
   resources.default_size:
     source: https://www.agent37.com/docs/agents-api/instances/create
     read: 2026-11-12
@@ -177,18 +184,22 @@ evidence:
     tests:
     - coverage.terminal.reattach
     report: reports/tester-vm-coverage.json
+  gates.pause_resume.0.keeps:
+    tests:
+    - pause_resume.files_only
+    report: reports/tester-vm-core.json
   gates.custom_images.0.source:
     tests:
     - custom_images.oci
-    report: reports/tester-vm-core.json
+    report: reports/tester-vm-custom-images.json
   gates.custom_images.0.prepared:
     tests:
     - coverage.custom_images.prepare.registry
-    report: reports/tester-vm-coverage.json
+    report: reports/tester-vm-custom-images.json
   gates.custom_images.1.source:
     tests:
     - custom_images.provider_artifact
-    report: reports/tester-vm-core.json
+    report: reports/tester-vm-custom-images.json
   gates.user_selection.0.commands:
     tests:
     - coverage.guest_user.selectable

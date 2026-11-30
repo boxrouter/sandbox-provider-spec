@@ -46,37 +46,6 @@ def test_catalog_vocabulary_has_a_checked_schema() -> None:
         "evidence",
         "gates",
     ]
-    assert catalog["gates"]["hidden_secrets"]["settings"] == {
-        "inject_into": {
-            "kind": "list",
-            "required": True,
-            "item": {"kind": "hostname"},
-            "distinct": True,
-            "wildcards": True,
-        },
-        "headers": {
-            "kind": "list",
-            "required": False,
-            "item": {
-                "kind": "object",
-                "required": ["name"],
-                "properties": {
-                    "name": {"kind": "nonempty_string"},
-                    "prefix": {"kind": "string"},
-                    "suffix": {"kind": "string"},
-                },
-                "additional_properties": False,
-            },
-        },
-    }
-    assert catalog["gates"]["hidden_secrets"]["limits"] == [
-        "max_inject_into",
-        "inject_wildcards",
-    ]
-    assert catalog["limits"]["inject_wildcards"] == {
-        "kinds": ["yes_no", "unknown"],
-        "left_out": "unknown",
-    }
     assert catalog["gates"]["volumes"]["settings"]["mounts"]["item"]["required"] == [
         "provider",
         "volume",
@@ -129,7 +98,6 @@ def test_request_types_ranges_and_unique_values() -> None:
         "requirements": {
             "previews": {"access": "private", "ports": [3000]},
             "network_lockdown": {"policy": "allowlist", "allow": ["api.example.com"]},
-            "hidden_secrets": {"inject_into": ["api.example.com"]},
         },
         "resources": {
             "cpu_min": 0.5,
@@ -199,7 +167,7 @@ def test_registry_additions_do_not_make_files_unreadable() -> None:
 
 
 @pytest.mark.rule("request/refused-before-matching")
-def test_mounts_secret_hosts_and_provider_pins() -> None:
+def test_mounts_and_provider_pins() -> None:
     mounts = {
         "requirements": {
             "volumes": {
@@ -209,102 +177,6 @@ def test_mounts_secret_hosts_and_provider_pins() -> None:
         }
     }
     assert sandbox_provider_spec.check_request(mounts) == []
-
-    secret_allowed = {
-        "requirements": {
-            "network_lockdown": {"policy": "allowlist", "allow": ["*.example.com"]},
-            "hidden_secrets": {"inject_into": ["api.example.com"]},
-        }
-    }
-    assert sandbox_provider_spec.check_request(secret_allowed) == []
-    secret_wildcard = {"requirements": {"hidden_secrets": {"inject_into": ["*.example.com"]}}}
-    assert sandbox_provider_spec.check_request(secret_wildcard) == []
-    for allow, accepted in (
-        (["*.example.com"], True),
-        (["*.googleapis.com"], False),
-        (["api.example.com"], False),
-    ):
-        assert (
-            sandbox_provider_spec.check_request(
-                {
-                    "requirements": {
-                        "network_lockdown": {"policy": "allowlist", "allow": allow},
-                        "hidden_secrets": {"inject_into": ["*.example.com"]},
-                    }
-                }
-            )
-            == []
-        ) is accepted
-    assert (
-        sandbox_provider_spec.check_request(
-            {
-                "requirements": {
-                    "network_lockdown": {"policy": "allowlist", "allow": ["*.example.com"]},
-                    "hidden_secrets": {"inject_into": ["*.sub.example.com"]},
-                }
-            }
-        )
-        == []
-    )
-    for deny, accepted in (
-        (["api.example.com"], False),
-        (["example.com"], False),
-        (["com"], False),
-        (["*.example.com"], False),
-    ):
-        assert (
-            sandbox_provider_spec.check_request(
-                {
-                    "requirements": {
-                        "network_lockdown": {"policy": "denylist", "deny": deny},
-                        "hidden_secrets": {"inject_into": ["*.example.com"]},
-                    }
-                }
-            )
-            == []
-        ) is accepted
-    secret_open = {
-        "requirements": {
-            "network_lockdown": {
-                "policy": "open",
-                "switchable": True,
-                "switches_to": ["deny_all"],
-            },
-            "hidden_secrets": {"inject_into": ["api.example.com"]},
-        }
-    }
-    assert sandbox_provider_spec.check_request(secret_open) == []
-    # Without network_lockdown nothing shuts the hosts out, so nothing is refused.
-    assert (
-        sandbox_provider_spec.check_request(
-            {"requirements": {"hidden_secrets": {"inject_into": ["api.example.com"]}}}
-        )
-        == []
-    )
-    for lockdown, refused in (
-        ({"policy": "denylist", "deny": ["other.example.com"]}, False),
-        ({"policy": "denylist", "deny": ["203.0.113.0/24"]}, False),
-        ({"policy": "denylist", "deny": ["API.example.com"]}, True),
-        ({"policy": "deny_all"}, True),
-        ({"policy": "allowlist", "allow": ["203.0.113.7"]}, True),
-    ):
-        errors = sandbox_provider_spec.check_request(
-            {
-                "requirements": {
-                    "network_lockdown": lockdown,
-                    "hidden_secrets": {"inject_into": ["api.example.com"]},
-                }
-            }
-        )
-        assert any("inject_into host" in error for error in errors) is refused, lockdown
-    assert sandbox_provider_spec.check_request(
-        {
-            "requirements": {
-                "network_lockdown": {"policy": "allowlist", "allow": ["other.example.com"]},
-                "hidden_secrets": {"inject_into": ["api.example.com"]},
-            }
-        }
-    )
 
     assert sandbox_provider_spec.check_request(
         {
@@ -332,14 +204,14 @@ def test_yes_no_declaration_limit_kind_accepts_booleans_and_unknown() -> None:
     for value in (True, False, "unknown"):
         errors: list[str] = []
         _check_declared_limit(
-            "inject_wildcards", value, "gates.hidden_secrets.0.inject_wildcards", limit, errors
+            "allow_wildcards", value, "gates.network_lockdown.0.allow_wildcards", limit, errors
         )
         assert errors == []
     errors = []
     _check_declared_limit(
-        "inject_wildcards", 1, "gates.hidden_secrets.0.inject_wildcards", limit, errors
+        "allow_wildcards", 1, "gates.network_lockdown.0.allow_wildcards", limit, errors
     )
-    assert errors == ["any word the spec does not define: gates.hidden_secrets.0.inject_wildcards"]
+    assert errors == ["any word the spec does not define: gates.network_lockdown.0.allow_wildcards"]
 
 
 @pytest.mark.rule("request/refused-before-matching")
@@ -813,15 +685,6 @@ def test_pick_knobs_take_one_value_or_a_list() -> None:
                 }
             }
         },
-        {
-            "requirements": {
-                "hidden_secrets": {
-                    "inject_into": ["api.example.com"],
-                    "intercepts": ["injected_hosts", "all_https"],
-                    "transparent": True,
-                }
-            }
-        },
         {"requirements": {"tcp_ports": {"tls": ["none"], "ports": [5432]}}},
     ]
     for request in good:
@@ -835,12 +698,6 @@ def test_pick_knobs_take_one_value_or_a_list() -> None:
         {"requirements": {"idle_shutdown": {"on_idle": "never"}}},
         {"requirements": {"pause_resume": {"keeps": "any"}}},
         {"requirements": {"snapshots": {"original_after": ["any"]}}},
-        {"requirements": {"hidden_secrets": {"inject_into": ["a.example.com"], "injection": []}}},
-        {
-            "requirements": {
-                "hidden_secrets": {"inject_into": ["a.example.com"], "transparent": "yes"}
-            }
-        },
     ]
     for request in invalid:
         assert sandbox_provider_spec.check_request(request), request
@@ -1059,7 +916,6 @@ def test_condition_image_and_pause_refusals() -> None:
         {
             "requirements": {
                 lockdown: {"policy": "denylist", "deny": ["example.com"]},
-                "hidden_secrets": {"inject_into": ["example.org"]},
             }
         },
     ]
@@ -1098,21 +954,11 @@ def test_condition_image_and_pause_refusals() -> None:
             {"image": image, "resources": {"root": "sudo"}},
             "root, package_manager, libc or kernel_features together with an image",
         ),
-        (
-            {
-                "requirements": {
-                    lockdown: {"policy": "denylist", "deny": ["example.com"]},
-                    "hidden_secrets": {"inject_into": ["api.example.com"]},
-                }
-            },
-            "an inject_into host an allowlist does not list or cover by name",
-        ),
     ]
     for request, expected in refused:
         errors = sandbox_provider_spec.check_request(request)
         assert any(expected in error for error in errors), (request, errors)
-    # The schema holds each refusal on its own, apart from the host-name comparison.
-    for request, _expected in refused[:-1]:
+    for request, _expected in refused:
         assert sandbox_provider_spec.schema_errors(request, "request-schema.json"), request
     # A restores_need carries no image, so it never names custom_images.
     restore = {
@@ -1148,15 +994,6 @@ def coverage_declaration() -> dict[str, Any]:
         "idle_shutdown": [{"on_idle": "stopped", "auto_wake": True}],
         "network_lockdown": [
             {"policy": ["allowlist", "denylist"], "changeable": True, "max_deny": {"at_least": 100}}
-        ],
-        "hidden_secrets": [
-            {
-                "rotates": False,
-                "scrubs_responses": True,
-                "transparent": True,
-                "injection": "sets_header",
-                "intercepts": "all_https",
-            }
         ],
         "previews": [
             {
@@ -1235,10 +1072,6 @@ def test_coverage_declaration_values_follow_the_catalog() -> None:
         ("gates.idle_shutdown.0.auto_wake", "yes"),
         ("gates.network_lockdown.0.policy", "blocklist_domains"),
         ("gates.network_lockdown.0.deny", ["a.example.com"]),
-        ("gates.hidden_secrets.0.injection", "header"),
-        ("gates.hidden_secrets.0.intercepts", ["all_https", "all_https"]),
-        ("gates.hidden_secrets.0.rotates", "unknown-ish"),
-        ("gates.hidden_secrets.0.transparent", "yes"),
     ],
 )
 @pytest.mark.rule("declaration/unknown-words-reported")

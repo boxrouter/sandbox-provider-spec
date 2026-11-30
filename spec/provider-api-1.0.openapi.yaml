@@ -2305,16 +2305,6 @@ components:
           description: >-
             Restore: start the new sandbox from this snapshot (needs the `snapshots` section). `image` must be absent or null.
             The labels of the saved sandbox are not copied.
-        secrets:
-          type: array
-          minItems: 1
-          maxItems: 64
-          items: {$ref: "#/components/schemas/Secret"}
-          description: >-
-            Credentials that the provider adds to the sandbox's outgoing requests without code in the sandbox being able to
-            read them (needs the `hidden_secrets` section: `requirements` names it, or the request is `invalid_request`).
-            Write-only: no response, log line or error body carries a `value`, and a provider **must not** return one. Code in
-            the sandbox sees only each `placeholder`.
         preferences:
           $ref: "#/components/schemas/Preferences"
           description: >-
@@ -2357,12 +2347,6 @@ components:
         router_volume:
           $ref: "#/components/schemas/RouterVolume"
       allOf:
-        - if:
-            required: [secrets]
-          then:
-            required: [requirements]
-            properties:
-              requirements: {required: [hidden_secrets]}
         - if:
             required: [lifetime_seconds]
             properties:
@@ -2619,43 +2603,6 @@ components:
         What `create` with the same body would use, in the order it would try them, and why the other routes were ruled out.
         It creates, reserves and records nothing. A request that no route meets is a 200 with empty `routes`. A provider
         that is not a router answers `unsupported`.
-    Secret:
-      type: object
-      additionalProperties: false
-      required: [placeholder, value, hosts]
-      properties:
-        placeholder:
-          type: string
-          minLength: 1
-          maxLength: 256
-          description: "The text that code in the sandbox sees and may put where the credential belongs."
-        value:
-          type: string
-          minLength: 1
-          description: "The credential. Write-only: it is never returned, logged or put in an error."
-        hosts:
-          type: array
-          minItems: 1
-          uniqueItems: true
-          items: {type: string, minLength: 1, maxLength: 253}
-          description: >-
-            The host names whose requests receive the credential, in the syntax of the `inject_into` setting. The provider adds
-            the credential to requests for these hosts and no others.
-        headers:
-          type: array
-          minItems: 1
-          description: >-
-            The request headers that carry the credential (needs the `header_templates` knob; `hosts` are then exact host
-            names). Each is set to `prefix`, then the value, then `suffix`. Absent: the provider's default way of carrying it.
-          items:
-            type: object
-            additionalProperties: false
-            required: [name]
-            properties:
-              name: {type: string, pattern: "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$", description: "An HTTP header name."}
-              prefix: {type: string, default: "", description: "Text before the value."}
-              suffix: {type: string, default: "", description: "Text after the value."}
-      description: One write-only credential of a create.
     ProviderTime:
       type: object
       additionalProperties: false

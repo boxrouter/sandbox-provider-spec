@@ -188,11 +188,11 @@ omitted class keep `class: null`, and proof lookup compares that raw value. An e
 - A `sizes` ceiling **MUST** leave at least one declared size under it, and the <!-- rule: declaration/size-ceiling-holds-a-size -->
   `default_size` where one is declared.
 - **Limits** let a setting rule a variant out: `max_ports`, `max_allow` (allowlist
-  entries), `max_deny` (denylist entries), `max_inject_into` (secret destinations),
+  entries), `max_deny` (denylist entries),
   `max_mounts` and `max_tcp_ports` on their gates, and `max_gpus` under `resources`. Each is a positive number, `{at_least: N}` with
   positive `N`, `unlimited` or
-  `unknown`. `allow_wildcards` and `inject_wildcards` are `true`, `false` or `unknown`;
-  `true` says `*.` entries work for their network allowlist or hidden-secret setting.
+  `unknown`. `allow_wildcards` is `true`, `false` or `unknown`;
+  `true` says `*.` entries work for the network allowlist.
   `entry_kinds` on a
   `network_lockdown` variant lists the entry kinds (`names`, `addresses`) it enforces
   together for an allowlist or denylist; left out or `unknown`, no kind is established.

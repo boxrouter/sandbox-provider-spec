@@ -25,7 +25,6 @@ PUBLIC_VALUES = {
     "link_lifetime_wait_seconds",
     "reserved_ports",
     "max_deny_count",
-    "max_inject_into_count",
 }
 GPU_NAMES = {
     "nvidia:t4": "T4",
@@ -141,38 +140,6 @@ def deny_pairs(entries: object, pairs: object, expected_kind: str | None = None)
                     raise ValueError
         except ValueError:
             raise NotRun("proof_fixture_invalid") from None
-
-
-def inject_host_count(hosts: object, urls: object) -> int:
-    """Every counted injection host has its own HTTPS destination."""
-    if hosts is None or urls is None:
-        raise NotRun("fixture_missing")
-    # pylint: disable=too-many-boolean-expressions
-    if (
-        not isinstance(hosts, list)
-        or not isinstance(urls, list)
-        or not hosts
-        or len(hosts) > 128
-        or len(hosts) != len(urls)
-        or any(not isinstance(host, str) or HOSTNAME.fullmatch(host) is None for host in hosts)
-        or any(not isinstance(url, str) or not url for url in urls)
-        or len({host.lower() for host in cast(list[str], hosts)}) != len(hosts)
-    ):
-        raise NotRun("proof_fixture_invalid")
-    try:
-        parsed = [urllib.parse.urlsplit(url) for url in cast(list[str], urls)]
-        if any(
-            part.scheme != "https"
-            or part.hostname != host.lower()
-            or part.username is not None
-            or part.password is not None
-            or bool(part.fragment)
-            for host, part in zip(cast(list[str], hosts), parsed, strict=True)
-        ):
-            raise ValueError
-    except ValueError:
-        raise NotRun("proof_fixture_invalid") from None
-    return len(hosts)
 
 
 def _ipv4_host(url: str) -> ipaddress.IPv4Address | None:
@@ -381,13 +348,6 @@ def proof_fixtures(test: Test, fixtures: Mapping[str, object]) -> dict[str, obje
             or original == restored
         ):
             raise NotRun("proof_fixture_invalid")
-    if test.id == "coverage.hidden_secrets.max_inject_into":
-        return {
-            "max_inject_into_count": inject_host_count(
-                fixtures.get("max_inject_into_hosts"),
-                fixtures.get("max_inject_into_urls"),
-            )
-        }
     if test.id == "network_lockdown.max_allow":
         entries, urls = fixtures.get("max_allow_entries"), fixtures.get("max_allow_urls")
         if entries is None or urls is None:

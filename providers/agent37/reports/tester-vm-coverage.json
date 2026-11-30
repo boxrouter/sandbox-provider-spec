@@ -73,16 +73,16 @@
   "class": "vm",
   "clean": true,
   "driver": {
-    "name": "ProviderDriver",
-    "version": "0.5.116"
+    "name": "BatchProviderDriver",
+    "version": "0.5.137"
   },
-  "finished_at": "2026-11-24T10:27:58.838333+00:00",
+  "finished_at": "2026-11-25T00:43:15.763154+00:00",
   "provider": "agent37",
-  "revision": "cfafc27ee55173c2b661e659220b7522bd697816",
-  "run_id": "public-9d618a1979662725c9b3",
+  "revision": "cbe62ade98fe5874e95e159ab739423195420b88",
+  "run_id": "public-8f50b85c0c19153929bc",
   "sdk_versions": {
     "httpx": "0.28.1",
-    "sandbox-provider-spec": "0.5.116"
+    "sandbox-provider-spec": "0.5.137"
   },
   "selected_tests": [
     "coverage.guest_user.selectable",
@@ -155,14 +155,14 @@
     "coverage.facts.guest_reserved_tcp_ports.8080"
   ],
   "spec": "sandbox-provider-spec/0.1",
-  "started_at": "2026-11-24T10:13:26.602232+00:00",
+  "started_at": "2026-11-25T00:30:55.427803+00:00",
   "subject": {
-    "discovery_digest": "sha256:3c50476845ccbe10aea6f075e0d5a6739f7e9804bc403273a1b3f12ace6b4e7c",
+    "discovery_digest": "sha256:6e4fbac14f454f336a8f18d382b5a0570e5dc1f2c2b1dfb7db5069c89d420e8a",
     "package": "sps-provider-agent37",
-    "package_digest": "sha256:cfdea51b2fad6e72dca9b5be9ace589433250d9ecc654c299dfb2a6a0c5ca387",
-    "version": "0.2.6"
+    "package_digest": "sha256:779d88638ff229d3972d9a3f0585f1904942ad7f6f86781573a1806908d77424",
+    "version": "0.2.9"
   },
-  "suite_digest": "sha256:b0c201ccdbf98c7f49091a98d23fe0c707440e9b62f3995dce1be51727104091",
+  "suite_digest": "sha256:d86dc50e928db50220db473987de59a86a4135487e9d4d302082a45ee62decad",
   "tests": [
     {
       "class": "vm",
@@ -176,7 +176,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6473,
+      "duration_ms": 5190,
       "id": "coverage.guest_user.selectable",
       "proves": [
         {
@@ -323,7 +323,7 @@
       "duration_ms": 0,
       "id": "coverage.facts.max_lifetime.active",
       "proves": [],
-      "reason": "proof_fixture_window_invalid",
+      "reason": "fixture_missing",
       "result": "not_run",
       "rules": [
         "facts/max-lifetime"
@@ -331,7 +331,7 @@
       "steps": [
         {
           "operation": "prepare",
-          "reason": "proof_fixture_window_invalid",
+          "reason": "fixture_missing",
           "result": "not_run"
         }
       ]
@@ -369,7 +369,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 3427,
+      "duration_ms": 2324,
       "id": "coverage.facts.arch.amd64",
       "proves": [
         {
@@ -408,7 +408,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2635,
+      "duration_ms": 3634,
       "id": "coverage.facts.arch.arm64",
       "proves": [
         {
@@ -448,7 +448,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2097,
+      "duration_ms": 2833,
       "id": "coverage.facts.root.by_default",
       "proves": [
         {
@@ -487,7 +487,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2161,
+      "duration_ms": 2082,
       "id": "coverage.facts.root.sudo",
       "proves": [
         {
@@ -526,7 +526,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2011,
+      "duration_ms": 2337,
       "id": "coverage.facts.root.per_command",
       "proves": [
         {
@@ -562,7 +562,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1354,
+      "duration_ms": 1347,
       "id": "coverage.facts.kernel_features.fuse",
       "proves": [
         {
@@ -598,7 +598,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1231,
+      "duration_ms": 1317,
       "id": "coverage.facts.kernel_features.ebpf",
       "proves": [
         {
@@ -634,7 +634,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1269,
+      "duration_ms": 1113,
       "id": "coverage.facts.kernel_features.nested_cgroups",
       "proves": [
         {
@@ -670,7 +670,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1433,
+      "duration_ms": 1527,
       "id": "coverage.facts.kernel_features.netfilter",
       "proves": [
         {
@@ -763,7 +763,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 7088,
+      "duration_ms": 10434,
       "id": "coverage.facts.package_manager.apt",
       "proves": [
         {
@@ -800,7 +800,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2165,
+      "duration_ms": 5075,
       "id": "coverage.facts.package_manager.apk",
       "proves": [
         {
@@ -838,7 +838,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2588,
+      "duration_ms": 2705,
       "id": "coverage.facts.package_manager.dnf",
       "proves": [
         {
@@ -876,7 +876,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2460,
+      "duration_ms": 3355,
       "id": "coverage.facts.package_manager.pacman",
       "proves": [
         {
@@ -914,7 +914,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2419,
+      "duration_ms": 2329,
       "id": "coverage.facts.package_manager.none",
       "proves": [
         {
@@ -952,7 +952,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 2939,
+      "duration_ms": 2514,
       "id": "coverage.facts.libc.glibc",
       "proves": [
         {
@@ -989,7 +989,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1914,
+      "duration_ms": 2310,
       "id": "coverage.facts.libc.musl",
       "proves": [
         {
@@ -1031,7 +1031,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 12406,
+      "duration_ms": 12427,
       "id": "coverage.facts.on_memory_exhausted.process_killed",
       "proves": [
         {
@@ -1069,7 +1069,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 12170,
+      "duration_ms": 12193,
       "id": "coverage.facts.on_memory_exhausted.sandbox_ended",
       "proves": [
         {
@@ -1103,7 +1103,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6820,
+      "duration_ms": 6654,
       "id": "coverage.facts.disk_in_memory.true",
       "proves": [
         {
@@ -1127,7 +1127,7 @@
             "disk_in_memory": {
               "matches": false
             },
-            "stdout": "{\"disk_in_memory\": false, \"wrote_bytes\": 268435456, \"memory_source\": \"cgroup_shmem\", \"memory_before_bytes\": 4218880, \"memory_during_bytes\": 4452352, \"memory_after_bytes\": 9953280}\n"
+            "stdout": "{\"disk_in_memory\": false, \"wrote_bytes\": 268435456, \"memory_source\": \"cgroup_shmem\", \"memory_before_bytes\": 4218880, \"memory_during_bytes\": 4268032, \"memory_after_bytes\": 9961472}\n"
           },
           "operation": "fixture.coverage_fact",
           "result": "differs"
@@ -1142,7 +1142,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 6401,
+      "duration_ms": 6945,
       "id": "coverage.facts.disk_in_memory.false",
       "proves": [
         {
@@ -1165,7 +1165,7 @@
             "disk_in_memory": {
               "matches": true
             },
-            "stdout": "{\"disk_in_memory\": false, \"wrote_bytes\": 268435456, \"memory_source\": \"cgroup_shmem\", \"memory_before_bytes\": 4218880, \"memory_during_bytes\": 4452352, \"memory_after_bytes\": 9953280}\n"
+            "stdout": "{\"disk_in_memory\": false, \"wrote_bytes\": 268435456, \"memory_source\": \"cgroup_shmem\", \"memory_before_bytes\": 4218880, \"memory_during_bytes\": 9953280, \"memory_after_bytes\": 9953280}\n"
           },
           "operation": "fixture.coverage_fact",
           "result": "passed"
@@ -1174,114 +1174,58 @@
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 12082,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "coverage.facts.size_is_ceiling.true",
-      "proves": [
-        {
-          "fact": "resources.size_is_ceiling",
-          "value": true
-        }
-      ],
-      "result": "passed",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "facts/size-is-ceiling"
       ],
       "steps": [
         {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "ceiling_evidence": "{\"cpu_observation\": {\"burn_cpu_seconds\": 2.739, \"burn_threads\": 4, \"burn_wall_seconds\": 4.001, \"cpu_quota\": null, \"processors\": 2}, \"cpu_tolerance\": 0.05, \"measured_cpus\": 0.6845788552861783, \"memory_outcome\": \"process_killed\", \"method\": \"measured_use\", \"requested_cpu\": \"2\", \"requested_memory_bytes\": 4294967296}",
-            "size_is_ceiling": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "passed"
+          "operation": "prepare",
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 7893,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "coverage.facts.size_is_ceiling.false",
-      "proves": [
-        {
-          "fact": "resources.size_is_ceiling",
-          "value": false
-        }
-      ],
-      "reason": "size_is_ceiling",
-      "result": "differs",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "facts/size-is-ceiling"
       ],
       "steps": [
         {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "size_is_ceiling": {
-              "matches": false
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "differs"
+          "operation": "prepare",
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 2208,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "coverage.facts.sizes.delivered",
       "proves": [],
-      "result": "passed",
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "facts/sizes"
       ],
       "steps": [
         {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "cpu_delivered": {
-              "matches": true
-            },
-            "memory_delivered": {
-              "matches": true
-            },
-            "observed_cpu": 4,
-            "observed_memory_mib": 7936
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "passed"
+          "operation": "prepare",
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
@@ -1293,7 +1237,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 1434,
+      "duration_ms": 2879,
       "id": "coverage.facts.max_run",
       "proves": [
         {
@@ -1339,7 +1283,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 602623,
+      "duration_ms": 602637,
       "id": "coverage.facts.max_process",
       "proves": [
         {
@@ -1455,7 +1399,7 @@
     {
       "class": "vm",
       "cleanup": [],
-      "duration_ms": 4,
+      "duration_ms": 0,
       "id": "coverage.desktop.control",
       "proves": [
         {
@@ -1641,7 +1585,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 14744,
+      "duration_ms": 15028,
       "id": "coverage.terminal.reattach",
       "proves": [
         {
@@ -1721,7 +1665,7 @@
           "result": "deleted"
         }
       ],
-      "duration_ms": 23631,
+      "duration_ms": 23669,
       "id": "coverage.terminal.end",
       "proves": [
         {
@@ -1817,135 +1761,59 @@
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 25277,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "coverage.network_lockdown.switchable.true",
-      "proves": [
-        {
-          "gate": "network_lockdown",
-          "knob": "switchable",
-          "value": true
-        }
-      ],
-      "result": "passed",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "network_lockdown/switchable",
         "provider-api/network-update"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "policy_changed": {
-              "matches": true
-            },
-            "source_preserved": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_policy_change",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "policy_changed": {
-              "matches": true
-            },
-            "source_preserved": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_policy_change",
-          "result": "passed"
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
       "cleanup": [],
-      "duration_ms": 1,
+      "duration_ms": 0,
       "id": "coverage.network_lockdown.policy_transition.denylist",
-      "proves": [
-        {
-          "gate": "network_lockdown",
-          "knob": "switchable",
-          "value": true
-        }
-      ],
-      "reason": "the provider reports that it does not support the operation",
-      "result": "unsupported",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "network_lockdown/switchable"
       ],
       "steps": [
         {
           "operation": "create",
-          "reason": "the provider reports that it does not support the operation",
-          "result": "unsupported"
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 14280,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "coverage.network_lockdown.open",
-      "proves": [
-        {
-          "gate": "network_lockdown",
-          "knob": "policy",
-          "value": "open"
-        },
-        {
-          "gate": "network_lockdown",
-          "knob": "switchable",
-          "value": true
-        }
-      ],
-      "result": "passed",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "network_lockdown/open"
       ],
       "steps": [
         {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "passed": {
-              "matches": true
-            }
-          },
           "operation": "fixture.coverage_network_checks",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "policy_changed": {
-              "matches": true
-            },
-            "source_preserved": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_policy_change",
-          "result": "passed"
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
@@ -1995,7 +1863,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 0,
+      "duration_ms": 4,
       "id": "coverage.hidden_secrets.rotates.true",
       "proves": [
         {
@@ -2145,7 +2013,7 @@
           "result": "already_released"
         }
       ],
-      "duration_ms": 0,
+      "duration_ms": 5,
       "id": "coverage.hidden_secrets.intercepts.injected_hosts",
       "proves": [
         {
@@ -2297,271 +2165,96 @@
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        },
-        {
-          "kind": "image",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 16348,
+      "cleanup": [],
+      "duration_ms": 0,
       "id": "coverage.custom_images.prepare.registry",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "oci"
-        },
-        {
-          "gate": "custom_images",
-          "knob": "prepared",
-          "value": true
-        }
-      ],
-      "result": "passed",
-      "rules": [
-        "custom_images/prepared"
-      ],
-      "steps": [
-        {
-          "observations": {},
-          "operation": "image.prepare",
-          "result": "passed"
-        },
-        {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "exit_code": {
-              "actual": 0,
-              "matches": true
-            }
-          },
-          "operation": "run",
-          "result": "passed"
-        }
-      ]
-    },
-    {
-      "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        },
-        {
-          "kind": "image",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 12920,
-      "id": "coverage.custom_images.prepare.size",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "oci"
-        },
-        {
-          "gate": "custom_images",
-          "knob": "prepared",
-          "value": true
-        }
-      ],
-      "result": "passed",
-      "rules": [
-        "custom_images/prepared"
-      ],
-      "steps": [
-        {
-          "observations": {
-            "resources": {
-              "matches": true
-            }
-          },
-          "operation": "image.prepare",
-          "result": "passed"
-        },
-        {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "cpu_delivered": {
-              "matches": true
-            },
-            "memory_delivered": {
-              "matches": true
-            }
-          },
-          "operation": "fixture.coverage_fact",
-          "result": "passed"
-        }
-      ]
-    },
-    {
-      "class": "vm",
-      "cleanup": [
-        {
-          "kind": "sandbox",
-          "result": "deleted"
-        },
-        {
-          "kind": "image",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 16005,
-      "id": "coverage.custom_images.prepared_size_without_request",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "oci"
-        },
-        {
-          "gate": "custom_images",
-          "knob": "prepared",
-          "value": true
-        }
-      ],
-      "reason": "guest_fixture_unavailable",
+      "proves": [],
+      "reason": "fixture_missing",
       "result": "not_run",
       "rules": [
         "custom_images/prepared"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "image.prepare",
-          "result": "passed"
-        },
-        {
-          "observations": {},
-          "operation": "create",
-          "result": "passed"
-        },
-        {
-          "operation": "fixture.coverage_fact",
-          "reason": "guest_fixture_unavailable",
+          "reason": "fixture_missing",
           "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "image",
-          "result": "deleted"
-        }
-      ],
-      "duration_ms": 16938,
-      "id": "coverage.custom_images.prepare.idempotent",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "oci"
-        },
-        {
-          "gate": "custom_images",
-          "knob": "prepared",
-          "value": true
-        }
-      ],
-      "result": "passed",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "coverage.custom_images.prepare.size",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "custom_images/prepared"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "image.prepare",
-          "result": "passed"
-        },
-        {
-          "observations": {},
-          "operation": "image.prepare",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "equal": {
-              "matches": true
-            }
-          },
-          "operation": "bindings.compare",
-          "result": "passed"
-        },
-        {
-          "observations": {
-            "equal": {
-              "matches": true
-            }
-          },
-          "operation": "bindings.compare",
-          "result": "passed"
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },
     {
       "class": "vm",
-      "cleanup": [
-        {
-          "kind": "image",
-          "result": "already_released"
-        }
-      ],
-      "duration_ms": 17894,
-      "id": "coverage.custom_images.prepare.delete",
-      "proves": [
-        {
-          "gate": "custom_images",
-          "knob": "source",
-          "value": "oci"
-        },
-        {
-          "gate": "custom_images",
-          "knob": "prepared",
-          "value": true
-        }
-      ],
-      "result": "passed",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "coverage.custom_images.prepared_size_without_request",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
       "rules": [
         "custom_images/prepared"
       ],
       "steps": [
         {
-          "observations": {},
           "operation": "image.prepare",
-          "result": "passed"
-        },
+          "reason": "fixture_missing",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "vm",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "coverage.custom_images.prepare.idempotent",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
+      "rules": [
+        "custom_images/prepared"
+      ],
+      "steps": [
         {
-          "observations": {},
-          "operation": "image.delete",
-          "result": "passed"
-        },
+          "operation": "image.prepare",
+          "reason": "fixture_missing",
+          "result": "not_run"
+        }
+      ]
+    },
+    {
+      "class": "vm",
+      "cleanup": [],
+      "duration_ms": 0,
+      "id": "coverage.custom_images.prepare.delete",
+      "proves": [],
+      "reason": "fixture_missing",
+      "result": "not_run",
+      "rules": [
+        "custom_images/prepared"
+      ],
+      "steps": [
         {
-          "observations": {
-            "state": {
-              "actual": {
-                "truncated": false,
-                "utf8": "absent"
-              },
-              "matches": true
-            }
-          },
-          "operation": "image.state",
-          "result": "passed"
+          "operation": "image.prepare",
+          "reason": "fixture_missing",
+          "result": "not_run"
         }
       ]
     },

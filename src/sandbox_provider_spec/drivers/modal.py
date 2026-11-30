@@ -127,9 +127,6 @@ class ModalDriver(Driver):  # pylint: disable=too-many-public-methods
         "process.cancel": "Modal ContainerProcess has no native cancellation operation",
         "process.disconnect": "Modal ContainerProcess has no public disconnect operation",
         "process.reattach": "Modal ContainerProcess has no public reattachment constructor",
-        "secret.create": (
-            "Modal secrets inject guest-readable environment values, not hidden egress credentials"
-        ),
         "lifetime.extend": "Modal Sandbox SDK has no running-lifetime extension operation",
     }
 
@@ -269,8 +266,6 @@ class ModalDriver(Driver):  # pylint: disable=too-many-public-methods
                     options["encrypted_ports"] = cast(list[int], value["ports"])
             elif gate == "docker":
                 options["runtime"] = "vm"
-            elif gate == "hidden_secrets":
-                raise Unsupported("Modal Secret exposes values in guest environment variables")
             elif gate == "snapshots":
                 if value.get("keeps") == "files_and_memory":
                     options["_experimental_enable_snapshot"] = True

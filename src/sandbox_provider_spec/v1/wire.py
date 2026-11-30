@@ -75,8 +75,6 @@ from sandbox_provider_spec.v1.types import (
     Sandbox,
     SandboxClass,
     SandboxPage,
-    Secret,
-    SecretHeader,
     Size,
     Snapshot,
     SnapshotDeleteResult,
@@ -163,20 +161,6 @@ def _enc_provider_time(value: ProviderTime) -> Json:
     return {"kind": value.kind, "at": _stamp(value.at), "source": value.source}
 
 
-def _enc_secret(value: Secret) -> Json:
-    out: Json = {
-        "placeholder": value.placeholder,
-        "value": value.value,
-        "hosts": list(value.hosts),
-    }
-    if value.headers:
-        out["headers"] = [
-            {"name": header.name, "prefix": header.prefix, "suffix": header.suffix}
-            for header in value.headers
-        ]
-    return out
-
-
 def _enc_sandbox(value: Sandbox) -> Json:
     out: Json = {
         "id": value.id,
@@ -213,8 +197,6 @@ def _enc_create_request(value: CreateRequest) -> Json:
     out["env"] = dict(value.env)
     out["labels"] = dict(value.labels)
     _put(out, "snapshot", value.snapshot)
-    if value.secrets:
-        out["secrets"] = [_enc_secret(item) for item in value.secrets]
     if value.preferences is not None:
         out["preferences"] = _enc_preferences(value.preferences)
     _put(out, "prepaid_hold", value.prepaid_hold)
@@ -652,18 +634,6 @@ def _dec_provider_time(data: Json) -> ProviderTime:
     return ProviderTime(kind=data["kind"], at=_time(data["at"]), source=data["source"])
 
 
-def _dec_secret(data: Json) -> Secret:
-    return Secret(
-        placeholder=data["placeholder"],
-        value=data["value"],
-        hosts=tuple(data["hosts"]),
-        headers=tuple(
-            SecretHeader(h["name"], h.get("prefix", ""), h.get("suffix", ""))
-            for h in data.get("headers", ())
-        ),
-    )
-
-
 def _dec_sandbox(data: Json) -> Sandbox:
     return Sandbox(
         id=data["id"],
@@ -691,7 +661,6 @@ def _dec_create_request(data: Json) -> CreateRequest:
         env=dict(data.get("env", {})),
         labels=dict(data.get("labels", {})),
         snapshot=data.get("snapshot"),
-        secrets=tuple(_dec_secret(item) for item in data.get("secrets", ())),
         preferences=_opt(data.get("preferences"), _dec_preferences),
         prepaid_hold=data.get("prepaid_hold"),
         registry_credentials=_opt(data.get("registry_credentials"), _dec_registry_credentials),
@@ -1040,7 +1009,6 @@ _CODECS: dict[type, _Codec] = {
     AccountCost: _Codec("AccountCost", _enc_account_cost, _dec_account_cost),
     CostBatch: _Codec("CostBatch", _enc_cost_batch, _dec_cost_batch),
     ProviderTime: _Codec("ProviderTime", _enc_provider_time, _dec_provider_time),
-    Secret: _Codec("Secret", _enc_secret, _dec_secret),
     AccountCapacity: _Codec("AccountCapacity", _enc_account_capacity, _dec_account_capacity),
     DestroyResult: _Codec(
         "DestroyResult",
@@ -1275,16 +1243,12 @@ _CODECS: dict[type, _Codec] = {
 
 
 def _secret_values(data: Any) -> list[str]:
-    """The write-only strings of a create body (or of one secret), for redaction:
-    `secrets[].value` and `registry_credentials`'s username and password."""
-    items = data.get("secrets") if isinstance(data, dict) else None
-    if isinstance(items, list):
-        found = [item.get("value") for item in items if isinstance(item, dict)]
-    else:
-        found = [data.get("value")] if isinstance(data, dict) else []
+    """The write-only strings of a create body, for redaction: `registry_credentials`'s
+    username and password."""
     credentials = data.get("registry_credentials") if isinstance(data, dict) else None
+    found: list[Any] = []
     if isinstance(credentials, dict):
-        found += [credentials.get("username"), credentials.get("password")]
+        found = [credentials.get("username"), credentials.get("password")]
     return [value for value in found if isinstance(value, str) and value]
 
 
@@ -1292,13 +1256,12 @@ def _error_text(schema: str, error: ValidationError, values: Sequence[str]) -> s
     """One validation error as text that carries no secret value.
 
     A schema message may quote the offending instance, and a create's secret values must reach
-    no error body or log line. An error inside a secret says only which rule failed; any other
-    message has every secret value cut out of it, in plain, `repr` and JSON spelling.
+    no error body or log line. An error inside the registry credentials says only which rule
+    failed; any other message has every secret value cut out of it, in plain, `repr` and JSON
+    spelling.
     """
     path = list(error.path)
-    if schema == "Secret" or (
-        schema == "CreateRequest" and path[:1] in (["secrets"], ["registry_credentials"])
-    ):
+    if schema == "CreateRequest" and path[:1] == ["registry_credentials"]:
         return f"does not satisfy {error.validator}"
     text = error.message
     for value in values:
@@ -1310,7 +1273,7 @@ def _error_text(schema: str, error: ValidationError, values: Sequence[str]) -> s
 def _check(schema: str, data: Any) -> None:
     errors = sorted(validator(schema).iter_errors(data), key=lambda error: list(error.path))
     if errors:
-        values = _secret_values(data) if schema in ("CreateRequest", "Secret") else []
+        values = _secret_values(data) if schema == "CreateRequest" else []
         details = "; ".join(
             f"{'/'.join(map(str, error.path)) or '(root)'}: {_error_text(schema, error, values)}"
             for error in errors[:5]
@@ -1371,9 +1334,7 @@ def _linux_only(cls: type, data: object) -> object:
 #: The schemas that a provider reads. They stay strict (rule `provider-api/unknown-fields-refused`):
 #: a field or word that this version does not define refuses the request.
 _REQUESTS = frozenset(
-    codec.schema
-    for codec in _CODECS.values()
-    if codec.schema.endswith("Request") or codec.schema == "Secret"
+    codec.schema for codec in _CODECS.values() if codec.schema.endswith("Request")
 )
 
 

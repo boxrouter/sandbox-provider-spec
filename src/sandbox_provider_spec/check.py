@@ -33,11 +33,6 @@ ALLOW_ENTRY = (
 DENY_WILDCARD = "a wildcard in deny"
 NO_PORTS = "previews or tcp_ports with no ports"
 DUPLICATE = "duplicate ports, allowlist or denylist entries"
-SECRET_HOST = (
-    "an inject_into host an allowlist does not list or cover by name, a denylist lists or covers "
-    "by name, or with deny_all; a wildcard host needs the same or a parent wildcard allowlist, "
-    "and a denylist must not block any name under it"
-)
 CREDENTIAL = "credential on previews when private is not among the accepted access values"
 IDLE_SECONDS = "idle_seconds without custom_idle_time"
 CHANGEABLE_DENY_ALL_OR_OPEN = "changeable with deny_all or open"
@@ -262,7 +257,6 @@ def check_request(
                 errors.append(f"{UNKNOWN_WORD}: custom_images on a restore")
             _check_gate(gate, body, catalog, errors)
     _check_provider_pins(document, requirements, errors)
-    _check_secret_destinations(requirements, errors)
     if "restores_need" in document and not in_restores_need:
         if "snapshots" not in requirements:
             errors.append(RESTORES_NEED_SNAPSHOTS)
@@ -474,10 +468,6 @@ def _network_entry_is_address(entry: str) -> bool:
     return True
 
 
-def _network_entry_hosts(entries: list[Any]) -> list[str]:
-    return [entry for entry in entries if isinstance(entry, str)]
-
-
 def _allow_entry_bad(policy: str, entry: Any) -> bool:
     if not isinstance(entry, str) or entry == "":
         return True
@@ -514,64 +504,6 @@ def _check_provider_pins(document: dict[str, Any], requirements: Any, errors: li
                     )
     if len(pins) > 1:
         errors.append("request pins to more than one provider")
-
-
-def _check_secret_destinations(requirements: Any, errors: list[str]) -> None:
-    """A named network_lockdown lets every inject_into host through by name."""
-    if not isinstance(requirements, dict):
-        return
-    secrets = requirements.get("hidden_secrets")
-    if not isinstance(secrets, dict):
-        return
-    hosts = secrets.get("inject_into")
-    network = requirements.get("network_lockdown")
-    if not isinstance(hosts, list) or not isinstance(network, dict):
-        return
-    policy = network.get("policy")
-    if policy == "open":
-        return
-    if policy not in ("allowlist", "denylist"):
-        errors.append(f"{SECRET_HOST}: network_lockdown {policy} lets no host through by name")
-        return
-    entries = network.get("allow" if policy == "allowlist" else "deny")
-    if not isinstance(entries, list):
-        return
-    for host in hosts:
-        if not isinstance(host, str):
-            continue
-        normalized = host.lower()
-        if policy == "denylist":
-            if any(
-                not _network_entry_is_address(entry_host)
-                and _deny_entry_overlaps_secret_host(entry_host.lower(), normalized)
-                for entry_host in _network_entry_hosts(entries)
-            ):
-                errors.append(f"{SECRET_HOST}: {host}")
-            continue
-        allowed = any(
-            _allow_entry_covers_secret_host(entry_host.lower(), normalized)
-            for entry_host in _network_entry_hosts(entries)
-        )
-        if not allowed:
-            errors.append(f"{SECRET_HOST}: {host}")
-            continue
-
-
-def _allow_entry_covers_secret_host(entry: str, host: str) -> bool:
-    """Whether the allowlist gives an exact or wildcard secret destination coverage."""
-    if host[:2] == "*.":
-        return entry[:2] == "*." and (host[2:] == entry[2:] or host[2:].endswith("." + entry[2:]))
-    return entry == host or (
-        entry[:2] == "*." and host.endswith(entry[1:]) and len(host) > len(entry[2:])
-    )
-
-
-def _deny_entry_overlaps_secret_host(entry: str, host: str) -> bool:
-    """Whether a deny entry intersects the host or any subdomain in a secret wildcard."""
-    if host.startswith("*."):
-        domain = host[2:]
-        return entry == domain or entry.endswith("." + domain) or domain.endswith("." + entry)
-    return host == entry or host.endswith("." + entry)
 
 
 def check_declaration(

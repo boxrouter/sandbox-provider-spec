@@ -442,7 +442,7 @@ Two more operations are claimed in `classes[].operations`, each on its own, and 
 `account.capacity` is `GET /v1/account/capacity`. It returns `as_of`, `starts` (a list of `{window_seconds, used, limit, remaining}`), `can_start`, `paid_overage_enabled`, `concurrency` (`{active, limit}`) and `prepaid` (`{balance_usd, past_due}`). Every field is present, and a value that you do not know is null, never a zero or a guess.
 
 Other sections are set at create, with no operation of their own: `custom_images`,
-`network_lockdown`, `idle_shutdown`, `hidden_secrets`, and resource asks such as `arch`, `cpu_min`,
+`network_lockdown`, `idle_shutdown`, and resource asks such as `arch`, `cpu_min`,
 `memory_min_mib`, `region`, and `gpu_model`. Desktops and volumes wait for later releases.
 
 ## Routed Classes

@@ -135,13 +135,6 @@ provider that cannot run a sandbox without a lifetime refuses `lifetime_seconds:
   discovery states it meets (the "It fits when" column of `vocabulary.md`). A router sends a class
   the asks it matched the class on, such as `extendable_lifetime: true` for a lifetime it renews.
 
-`create` takes `secrets` when its request names the `hidden_secrets` section (without that
-requirement the request is `invalid_request`). Each secret is a `placeholder` that code in the sandbox sees, the
-`value` that the provider adds to requests for its `hosts`, and optionally the `headers` that carry
-it. The value is write-only: the provider returns it from no operation, and neither a log line nor an
-error body of the server or the client holds it, so the reference server and client cut it out of
-every validation message. Code in the sandbox never reads it.
-
 `get` returns a sandbox's `times` when the provider keeps any: each is a `kind` (`created`,
 `started`, `ready`, `paused`, `resumed`, `stopped`, `ended`, `deadline`, `billed_start`,
 `billed_end`, `requested`, `stop_requested`, `updated` or `checkpointed`), the time `at`, and the

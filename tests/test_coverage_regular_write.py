@@ -166,7 +166,7 @@ def test_existing_check_ids_and_bodies_are_unchanged() -> None:
     prior = [test.id for test in suite.tests if not test.id.startswith(later)]
     assert "files.regular_write.usability.v1.exact_bytes" not in prior
     assert prior[-1] == "coverage.facts.guest_reserved_tcp_ports.8080"
-    assert len(prior) == 120
+    assert len(prior) == 109
 
 
 @pytest.mark.parametrize("case", CASES)

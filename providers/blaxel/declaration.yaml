@@ -52,12 +52,6 @@ gates:
       at_least: 2
     reserved_ports:
     - 8080
-  hidden_secrets:
-  - rotates: unknown
-    scrubs_responses: false
-    injection: sets_header
-    intercepts: all_https
-    transparent: false
   custom_images:
   - source: provider_artifact
   terminal:
@@ -189,22 +183,6 @@ evidence:
   gates.previews.0.reserved_ports:
     tests:
     - coverage.previews.reserved_ports
-    report: reports/prober-default-coverage.json
-  gates.hidden_secrets.0.scrubs_responses:
-    tests:
-    - coverage.hidden_secrets.scrubs_responses.false
-    report: reports/prober-default-coverage.json
-  gates.hidden_secrets.0.injection:
-    tests:
-    - coverage.hidden_secrets.injection.sets_header
-    report: reports/prober-default-coverage.json
-  gates.hidden_secrets.0.intercepts:
-    tests:
-    - coverage.hidden_secrets.intercepts.all_https
-    report: reports/prober-default-coverage.json
-  gates.hidden_secrets.0.transparent:
-    tests:
-    - coverage.hidden_secrets.transparent.false
     report: reports/prober-default-coverage.json
   gates.custom_images.0.source:
     tests:

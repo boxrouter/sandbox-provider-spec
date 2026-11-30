@@ -56,6 +56,7 @@ this class.
   `/dev/fuse`, and full capabilities for root.
 - `sizes`, `default_size`: the instance sizing page says a VM takes the same four CPU/memory
   shapes, accepts 2-100 GB disk on each shape and defaults to 12 GB when the create omits disk.
+  The VM instances page (read 2026-11-27) adds one larger shape, 8 vCPU / 64 GB with 2-100 GB disk.
   The create API accepts an explicit `resources.disk` value in whole GB.
 - `size_is_ceiling: true`: `coverage.facts.size_is_ceiling.true` passed in
   `reports/adapter-vm-size-ceiling.json`.
@@ -73,6 +74,35 @@ The `network_lockdown` variants are those of the default class, proven again on 
 
 TODO(recon): cite the recon report rows for kernel, sizes, regions and the other limits.
 
+## Pause and resume (`declaration-vm.yaml` only)
+
+- Pause is `POST /v1/instances/{id}/stop` and resume is `POST /v1/instances/{id}/start`. The stop page
+  (read 2026-11-24) says a stopped instance "stays down until an explicit `start`", the lifecycle page
+  that "the whole disk persists, like a VM" across `stop` and `start`, and the billing page that a
+  stopped instance bills "the disk rate alone". The VM page says a VM "cold-boots on `start`", so memory
+  and processes are lost: `keeps: files_only`.
+- `pause_resume.files_only` passed on the vm class in `reports/tester-vm-core.json` (SPS 0.5.137,
+  clean checkout `9a0635b263`; the marker file survives, the background process does not). A probe of
+  the same day wrote nine paths, stopped and started a vm instance: every path survived but `/dev/shm`.
+- The default class does not claim it. A probe of 2026-11-25 on a default instance found `/tmp` on a
+  tmpfs (`none /tmp tmpfs` in `/proc/mounts`, a gVisor mount), which a stop empties; only `/var/tmp`, the
+  home directory and `/mnt/agent37-disk` survived, and the suite's row, which writes `/tmp/sps-marker`,
+  read `differs` (`reports/tester-pause-resume-default-20261125.json`). SPS needs the whole root
+  filesystem to survive, so do not claim pause on the default class unless Agent37 changes this and a
+  new report passes.
+- `sleep` is not used for pause: the sleep and exec pages say a sleeper is woken by any request to its
+  URLs and by an exec, which a paused sandbox must not allow, and that a wake which moved host or came
+  from cold storage "boots fresh", so memory survives only usually. Neither `files_only` (the suite
+  expects the process gone) nor `files_and_memory` (it must survive) is then provable.
+- `paused_retention_seconds` stays `unknown`: no page states how long a stopped instance is kept (the
+  platform "never stops an instance on its own", and deletes only one suspended for 30 days).
+
 ## Gates
 
 TODO(certify): one bullet per declared gate with the certified report and test that proves it.
+
+The vm `custom_images` rows (`custom_images.oci`, `custom_images.provider_artifact`,
+`coverage.custom_images.prepare.registry`) need fixtures that the plain core and coverage runs do not
+have, so `reports/tester-vm-custom-images.json` (SPS 0.5.137, run with `--fixture oci_image=<python
+digest ref>`, `image_marker=Debian` and a provider-artifact template made through the adapter, deleted
+afterwards) proves them.

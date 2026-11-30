@@ -238,14 +238,6 @@ def test_ssh_access_is_unsupported(credential: str | None) -> None:
         docker_driver.call("ssh.access", binding, inputs)
 
 
-def test_secret_create_is_unsupported() -> None:
-    docker_driver, _ = driver()
-    with pytest.raises(
-        Unsupported, match="^Standalone Docker Engine has no hidden HTTP credential injection$"
-    ):
-        docker_driver.call("secret.create", sandbox(docker_driver), {})
-
-
 # --- create input keys -------------------------------------------------------------------
 
 

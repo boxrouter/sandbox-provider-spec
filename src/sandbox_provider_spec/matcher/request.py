@@ -43,15 +43,6 @@ from sandbox_provider_spec.matcher.catalog import (
     must_be_named,
 )
 from sandbox_provider_spec.matcher.registry import Registry
-from sandbox_provider_spec.matcher.secret_headers import (
-    exact_secret_hosts,
-    normalize_header_templates,
-)
-from sandbox_provider_spec.matcher.secret_hosts import (
-    allow_entry_covers_secret_host,
-    deny_entry_overlaps_secret_host,
-    valid_secret_hostname,
-)
 
 Mode = Literal["create", "restore", "restores_need"]
 
@@ -426,68 +417,6 @@ def _check_settings(gate: str, knobs: dict[str, list[Any] | str], settings: Docu
         keys = [(mount["provider"], mount["volume"], mount["path"]) for mount in mounts]
         if len(set(keys)) != len(keys):
             raise Rejected("setting", "volumes.mounts repeats a mount", path=f"{where}.mounts")
-    if gate == "hidden_secrets" and "inject_into" in settings:
-        destinations = settings["inject_into"]
-        if not isinstance(destinations, list) or not destinations:
-            raise Rejected(
-                "wrong_type",
-                "hidden_secrets.inject_into is a non-empty list of host names",
-                path=f"{where}.inject_into",
-            )
-        if len(set(map(str, destinations))) != len(destinations):
-            raise Rejected(
-                "setting",
-                "hidden_secrets.inject_into repeats a host",
-                path=f"{where}.inject_into",
-            )
-        for host in destinations:
-            if not valid_secret_hostname(host):
-                raise Rejected(
-                    "setting",
-                    f"{where}.inject_into entries are host names: {host!r}",
-                    path=f"{where}.inject_into",
-                )
-    if gate == "hidden_secrets" and "inject_into" not in settings:
-        raise Rejected(
-            "setting",
-            "hidden_secrets needs inject_into host names",
-            path=f"{where}.inject_into",
-        )
-    if gate == "hidden_secrets":
-        selected_headers = "headers" in settings
-        declares_templates = knobs.get("header_templates") == [True]
-        if selected_headers and not declares_templates:
-            raise Rejected(
-                "setting",
-                "hidden_secrets.headers needs header_templates: true",
-                path=f"{where}.header_templates",
-                fix=f"Set {where}.header_templates to true.",
-            )
-        if declares_templates and not selected_headers:
-            raise Rejected(
-                "setting",
-                "hidden_secrets.header_templates needs headers",
-                path=f"{where}.headers",
-                fix=f'Add {where}.headers, for example [{{"name": "Authorization"}}].',
-            )
-        if selected_headers:
-            if knobs.get("injection") != ["sets_header"]:
-                raise Rejected(
-                    "setting",
-                    "hidden_secrets.headers needs injection: sets_header",
-                    path=f"{where}.injection",
-                    fix=f'Set {where}.injection to "sets_header".',
-                )
-            normalized, error = normalize_header_templates(settings["headers"])
-            if error is not None:
-                raise Rejected("setting", error, path=f"{where}.headers")
-            settings["headers"] = normalized
-            if not exact_secret_hosts(settings.get("inject_into")):
-                raise Rejected(
-                    "setting",
-                    "hidden_secrets.headers needs non-empty exact DNS hosts in inject_into",
-                    path=f"{where}.inject_into",
-                )
     if gate == "volumes" and "mounts" not in settings:
         raise Rejected("setting", "volumes needs mounts", path=f"{where}.mounts")
     if gate == "custom_images" and "image" in settings:
@@ -872,37 +801,6 @@ def validate_request(
             path="requirements.custom_images",
             fix='Add an image, for example "image": "debian:stable".',
         )
-    if "hidden_secrets" in gates and "network_lockdown" in gates:
-        # An allowlist must name each destination; a denylist must not cover it. open lets every
-        # name through; deny_all lets none through. This checks only the starting policy.
-        destinations = gates["hidden_secrets"].settings.get("inject_into", [])
-        lockdown = gates["network_lockdown"]
-        policy = lockdown.knobs["policy"][0]
-        for host in destinations:
-            if policy == "open":
-                shut_out = False
-            elif policy == "denylist":
-                shut_out = any(
-                    entry_kind(entry, "deny") == "names"
-                    and deny_entry_overlaps_secret_host(entry.lower(), host.lower())
-                    for entry in lockdown.settings["deny"]
-                )
-            elif policy == "allowlist":
-                secret_is_allowed = any(
-                    allow_entry_covers_secret_host(pattern.lower(), host.lower())
-                    for pattern in lockdown.settings["allow"]
-                    if entry_kind(pattern, "allow") == "names"
-                )
-                shut_out = not secret_is_allowed
-            else:
-                shut_out = True
-            if shut_out:
-                raise Rejected(
-                    "setting",
-                    f"hidden secret destination {host!r} is not let through by name "
-                    f"by network_lockdown {policy}",
-                    path="requirements.hidden_secrets.inject_into",
-                )
 
     pins = set(extras)
     if image_provider is not None:

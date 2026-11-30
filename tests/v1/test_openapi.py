@@ -17,6 +17,8 @@ from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
 from sandbox_provider_spec import schema_errors
+from sandbox_provider_spec.v1 import CreateRequest
+from sandbox_provider_spec.v1.wire import WireError, from_json
 
 SPEC = Path(__file__).resolve().parents[2] / "spec"
 OPENAPI = SPEC / "provider-api-1.0.openapi.yaml"
@@ -391,7 +393,6 @@ def test_create_request_is_an_sps_request_plus_nine_fields() -> None:
         "env",
         "labels",
         "snapshot",
-        "secrets",
         "preferences",
         "prepaid_hold",
         "registry_credentials",
@@ -399,6 +400,23 @@ def test_create_request_is_an_sps_request_plus_nine_fields() -> None:
         "env_from_secrets",
         "router_volume",
     }
+
+
+def test_a_refused_create_names_no_registry_credential() -> None:
+    username, password = "sentinel-registry-user", "sentinel-registry-password"
+    body = {
+        # Outside the credentials, the schema's own message quotes the offending value.
+        "env": username,
+        "lifetime_seconds": password,
+        # Inside them, it quotes the unexpected name.
+        "registry_credentials": {"username": username, "password": password, password: ""},
+    }
+    with pytest.raises(WireError) as refused:
+        from_json(CreateRequest, body)
+    text = str(refused.value)
+    for field in ("env", "lifetime_seconds", "registry_credentials"):
+        assert f"{field}: " in text
+    assert username not in text and password not in text
 
 
 def price(**fields: Any) -> dict[str, Any]:

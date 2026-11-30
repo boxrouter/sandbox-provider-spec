@@ -458,10 +458,6 @@ export type CreateRequest = unknown & {
      */
     snapshot?: string;
     /**
-     * Credentials that the provider adds to the sandbox's outgoing requests without code in the sandbox being able to read them (needs the `hidden_secrets` section: `requirements` names it, or the request is `invalid_request`). Write-only: no response, log line or error body carries a `value`, and a provider **must not** return one. Code in the sandbox sees only each `placeholder`.
-     */
-    secrets?: Array<Secret>;
-    /**
      * Routing preferences, only for a class with `routed: true` (provider-api.md section 27). A class that is not routed refuses them with `unsupported`. They never relax `resources`, `requirements` or `image`.
      */
     preferences?: Preferences;
@@ -711,41 +707,6 @@ export type MatchResult = {
      * The smallest changes to the request that would admit a route, fewest changed fields first and then most routes gained. Absent or empty when the router proposes none.
      */
     nearest?: Array<NearestChange>;
-};
-
-/**
- * One write-only credential of a create.
- */
-export type Secret = {
-    /**
-     * The text that code in the sandbox sees and may put where the credential belongs.
-     */
-    placeholder: string;
-    /**
-     * The credential. Write-only: it is never returned, logged or put in an error.
-     */
-    value: string;
-    /**
-     * The host names whose requests receive the credential, in the syntax of the `inject_into` setting. The provider adds the credential to requests for these hosts and no others.
-     */
-    hosts: Array<string>;
-    /**
-     * The request headers that carry the credential (needs the `header_templates` knob; `hosts` are then exact host names). Each is set to `prefix`, then the value, then `suffix`. Absent: the provider's default way of carrying it.
-     */
-    headers?: Array<{
-        /**
-         * An HTTP header name.
-         */
-        name: string;
-        /**
-         * Text before the value.
-         */
-        prefix?: string;
-        /**
-         * Text after the value.
-         */
-        suffix?: string;
-    }>;
 };
 
 /**
@@ -1733,7 +1694,6 @@ export type DeclarationGates = {
     pause_resume?: DeclarationGate;
     previews?: DeclarationGate;
     network_lockdown?: DeclarationGate;
-    hidden_secrets?: DeclarationGate;
     snapshots?: DeclarationGate;
     volumes?: DeclarationGate;
     custom_images?: DeclarationGate;
@@ -1792,16 +1752,13 @@ export type DeclarationVariant = unknown & {
     max_allow?: DeclarationNumberOrUnknown;
     max_deny?: DeclarationNumberOrUnknown;
     allow_wildcards?: DeclarationBooleanOrUnknown;
-    inject_wildcards?: DeclarationBooleanOrUnknown;
     entry_kinds?: 'unknown' | Array<'names' | 'addresses' | (string & {})> | (string & {});
     max_mounts?: DeclarationNumberOrUnknown;
     max_tcp_ports?: DeclarationNumberOrUnknown;
-    max_inject_into?: DeclarationNumberOrUnknown;
     idle_seconds?: DeclarationPositiveNumber;
     ports?: Array<number>;
     allow?: Array<string>;
     deny?: Array<string>;
-    inject_into?: Array<string>;
     mounts?: Array<{
         [key: string]: unknown;
     }>;
@@ -1812,6 +1769,7 @@ export type DeclarationVariant = unknown & {
     input?: DeclarationBooleanOrUnknown;
     cancel?: DeclarationBooleanOrUnknown;
     reattach?: DeclarationBooleanOrUnknown;
+    replay?: DeclarationBooleanOrUnknown;
     commands?: DeclarationBooleanOrUnknown;
     files_write?: DeclarationBooleanOrUnknown;
     process_start?: DeclarationBooleanOrUnknown;
@@ -1890,20 +1848,6 @@ export type RequestRequirements = {
         allow?: Array<string>;
         deny?: Array<string>;
     };
-    hidden_secrets?: {
-        rotates?: boolean;
-        scrubs_responses?: boolean;
-        transparent?: boolean;
-        injection?: 'sets_header' | Array<'sets_header'> | (string & {});
-        intercepts?: 'injected_hosts' | 'all_https' | Array<'injected_hosts' | 'all_https' | (string & {})> | (string & {});
-        header_templates?: boolean;
-        headers?: Array<{
-            name: string;
-            prefix?: string;
-            suffix?: string;
-        }>;
-        inject_into: Array<RequestHostname>;
-    };
     snapshots?: {
         keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory' | (string & {})> | (string & {});
         original_after: 'any' | 'continues' | 'briefly_paused' | 'terminated' | Array<'continues' | 'briefly_paused' | 'terminated' | (string & {})> | (string & {});
@@ -1940,6 +1884,7 @@ export type RequestRequirements = {
     };
     terminal?: {
         reattach?: boolean;
+        replay?: boolean;
     };
     docker?: {
         networking?: 'host' | Array<'host'> | (string & {});
@@ -1986,19 +1931,6 @@ export type RequestRequirements = {
         allow?: Array<string>;
         deny?: Array<string>;
     }) | {
-        rotates?: boolean;
-        scrubs_responses?: boolean;
-        transparent?: boolean;
-        injection?: 'sets_header' | Array<'sets_header'> | (string & {});
-        intercepts?: 'injected_hosts' | 'all_https' | Array<'injected_hosts' | 'all_https' | (string & {})> | (string & {});
-        header_templates?: boolean;
-        headers?: Array<{
-            name: string;
-            prefix?: string;
-            suffix?: string;
-        }>;
-        inject_into: Array<RequestHostname>;
-    } | {
         keeps?: 'files_only' | 'files_and_memory' | Array<'files_only' | 'files_and_memory' | (string & {})> | (string & {});
         original_after: 'any' | 'continues' | 'briefly_paused' | 'terminated' | Array<'continues' | 'briefly_paused' | 'terminated' | (string & {})> | (string & {});
         deletable?: boolean;
@@ -2029,6 +1961,7 @@ export type RequestRequirements = {
         reattach?: boolean;
     } | {
         reattach?: boolean;
+        replay?: boolean;
     } | {
         networking?: 'host' | Array<'host'> | (string & {});
     } | {
@@ -2043,8 +1976,6 @@ export type RequestRequirements = {
         revocable?: boolean;
     } | undefined;
 };
-
-export type RequestHostname = unknown | unknown;
 
 export type RequestProviderName = string;
 

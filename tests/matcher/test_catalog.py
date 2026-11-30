@@ -88,31 +88,6 @@ def test_declaration_conflict_rule_names_each_catalog_resource() -> None:
     assert {token for token in expected if token in rule} == expected
 
 
-def test_hidden_secret_selected_header_catalog_shape() -> None:
-    hidden = load_catalog()["gates"]["hidden_secrets"]
-    assert hidden["knobs"]["header_templates"] == {
-        "description": (
-            "Whether the provider can use request-supplied header templates for the secret."
-        ),
-        "kind": "yes_no",
-        "must_be_named": False,
-    }
-    assert hidden["settings"]["headers"] == {
-        "kind": "list",
-        "required": False,
-        "item": {
-            "kind": "object",
-            "required": ["name"],
-            "properties": {
-                "name": {"kind": "nonempty_string"},
-                "prefix": {"kind": "string"},
-                "suffix": {"kind": "string"},
-            },
-            "additional_properties": False,
-        },
-    }
-
-
 def test_catalog_describes_each_gate_and_knob() -> None:
     catalog = load_catalog()
     for gate_name, gate in catalog["gates"].items():

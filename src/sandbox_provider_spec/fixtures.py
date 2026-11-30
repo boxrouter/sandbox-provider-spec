@@ -115,12 +115,6 @@ FIXTURES: Mapping[str, str] = {
         "A map `{candidates, provider_executables}` naming the TCP ports the guest may reserve for "
         "itself."
     ),
-    "hidden_secret_wildcard_host": (
-        "One `*.` wildcard host name of a controlled receiver, for a hidden secret's `inject_into`."
-    ),
-    "hidden_secret_wildcard_urls": (
-        "Two HTTPS URLs on that receiver: a direct child of the wildcard and a deeper subdomain."
-    ),
     "idle_activity_settings": (
         "The `idle_shutdown` setting for observing a long-running command across the idle interval."
     ),
@@ -156,10 +150,6 @@ FIXTURES: Mapping[str, str] = {
         "Distinct controlled names or IPv4 ranges, to prove the denylist entry limit."
     ),
     "max_deny_urls": "One HTTP and one HTTPS URL for each `max_deny_entries` item.",
-    "max_inject_into_hosts": "Distinct receiver host names, for the `inject_into` limit.",
-    "max_inject_into_urls": (
-        "HTTPS URLs, one per host of `max_inject_into_hosts` in the same order."
-    ),
     "max_lifetime_seconds": (
         "The lifetime, in seconds, that the max-lifetime test asks `create` for."
     ),
@@ -241,7 +231,6 @@ DERIVED: Mapping[str, str] = {
     "link_lifetime_wait_ms": "link_lifetime_wait_seconds",
     "max_allow_count": "max_allow_entries",
     "max_deny_count": "max_deny_entries",
-    "max_inject_into_count": "max_inject_into_hosts",
     "max_lifetime_observed_seconds": "max_lifetime_wait_ms",
     "preview_link_lifetime_seconds": "link_lifetime_wait_seconds",
     "preview_process_timeout_ms": "link_lifetime_wait_seconds",

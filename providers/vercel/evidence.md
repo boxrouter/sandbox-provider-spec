@@ -17,9 +17,13 @@ reports, including all baseline tests, before changing `verified.sdks` or its pi
 The [pricing page](https://vercel.com/docs/sandbox/pricing) says
 “Each vCPU includes 2 GB of memory.” Its plan table limits Hobby to 4 vCPUs,
 Pro to 8 and Enterprise to 32. Valid counts are 1 and even counts from 2 to 32.
-The declaration retains the 1/2/4-vCPU configurations available on every plan.
-Pro additionally offers 6/8 vCPUs; Enterprise adds even counts from 10 through 32.
-These larger combinations stay here because `needs` conditions a whole sizes list.
+The declaration lists the 1/2/4-vCPU configurations of every plan, and the 8-vCPU,
+16384-MiB configuration of Pro, which `needs.sizes` conditions on `pro_plan`. An account
+without that condition is offered no size above 4 vCPUs and 8192 MiB
+(`unmet_limits.sizes`). On 2026-11-27, a create with 8 vCPUs and 16384 MiB on a Pro
+team answered status `running` with 8 vCPUs; the sandbox was stopped and deleted at once.
+Pro also documents 6 vCPUs, and Enterprise even counts from 10 through 32. No create of
+those sizes has been run, so they stay out of the declaration.
 
 That table documents a maximum of 15 open ports on every plan. The native
 `previews.listed_ports` result proves only `{at_least: 2}`. Preview variant knobs

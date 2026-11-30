@@ -70,7 +70,6 @@ def test_a_create_step_of_the_suite_encodes_on_the_wire(
         image=None,
         at_end=clean.get("at_end", "destroyed"),
         env={},
-        secrets=(),
         labels={"run": "suite-encode-check"},
         lifetime_seconds=clean.get("lifetime_seconds", 300),
         snapshot=None,
