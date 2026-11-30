@@ -50,6 +50,7 @@ from sandbox_provider_spec.v1 import (
     SpsError,
     WireError,
     from_json,
+    to_json,
 )
 from sandbox_provider_spec.v1.http_client import HttpProvider
 from sandbox_provider_spec.v1.server import create_app
@@ -488,3 +489,9 @@ def test_a_non_linux_routed_class_is_left_out_unread() -> None:
     data["classes"].append(mac)
     found = from_json(Discovery, data)
     assert [item.id for item in found.classes] == ["default"]
+
+
+def test_a_matched_size_with_an_unknown_disk_encodes_it_as_null() -> None:
+    route = dataclasses.replace(RoutedProvider.ROUTES[0], size=Size(cpu=2, memory_mib=2048))
+    wire = to_json(MatchResult(routes=(route,), excluded=()))
+    assert wire["routes"][0]["size"] == {"cpu": 2, "memory_mib": 2048, "disk_mib": None}

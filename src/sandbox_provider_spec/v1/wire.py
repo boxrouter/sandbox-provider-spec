@@ -154,9 +154,12 @@ def _put(out: Json, key: str, value: Any) -> None:
 
 
 def _enc_size(value: Size) -> Json:
-    out: Json = {"cpu": _number(value.cpu), "memory_mib": value.memory_mib}
-    _put(out, "disk_mib", value.disk_mib)
-    return out
+    """`SandboxSize`: `disk_mib` is required, and null when the provider does not know it."""
+    return {
+        "cpu": _number(value.cpu),
+        "memory_mib": value.memory_mib,
+        "disk_mib": value.disk_mib,
+    }
 
 
 def _enc_provider_time(value: ProviderTime) -> Json:
