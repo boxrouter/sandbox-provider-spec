@@ -5040,6 +5040,33 @@ tests:
           utf8: 'gone
 
             '
+  # The command's shell ends on TERM, and a child ignores it: the KILL must still come after the
+  # command has been answered.
+  - op: run
+    target: box
+    in:
+      bash_script: |-
+        child="${TMPDIR:-/tmp}/sps-timeout-orphan"
+        (trap '' TERM; exec sleep 1000) >/dev/null 2>&1 & echo $! > "$child"
+        sleep 1000
+      timeout_ms: 3000
+    expect:
+      equals:
+        timed_out: true
+  - op: run
+    target: box
+    in:
+      bash_script: |-
+        sleep 8
+        child="${TMPDIR:-/tmp}/sps-timeout-orphan"
+        state=$(awk '{print $3}' /proc/$(cat "$child")/stat 2>/dev/null)
+        if [ -z "$state" ] || [ "$state" = Z ]; then echo gone; else echo alive; fi
+    expect:
+      equals:
+        stdout:
+          utf8: 'gone
+
+            '
   rules:
   - provider-api/run-timeout-ends-command
   proves: []

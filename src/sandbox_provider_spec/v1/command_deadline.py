@@ -51,7 +51,11 @@ KILL_AFTER_S = 5
 #: hold.
 #:
 #: The signals start first and the clock's line is written last, so that a caller that no longer
-#: reads cannot delay or stop them. `sudo` reads from the same grace that its `KILL` waits for.
+#: reads cannot delay or stop them. They are sent from a session of their own: the command may be
+#: answered as soon as its first process ends on `TERM`, and a provider that then ends the call's
+#: process group must not end the `KILL` that other processes still wait for. That session starts
+#: before it sends `TERM`, so before anything can be answered. `sudo` reads from the same grace
+#: that its `KILL` waits for.
 #: File 3 is the caller's standard error: the shells' own is dropped, so that their line about a
 #: process that a signal ended does not reach the caller.
 _HELD = r"""exec 3>&2 4>&1 2>/dev/null
@@ -85,10 +89,11 @@ shift 2
         kill -s KILL -- "-$program" || kill -s KILL "$program"
         exit "$clock"
     fi
-    (kill -s TERM -- "-$program"; sleep "$grace"; kill -s KILL -- "-$program") \
-        >/dev/null 3>&- 5<&- &
-    (sleep "$grace" | sudo -n sh -c 'read -r _; kill -s KILL -- "$1"' sh "-$program") \
-        >/dev/null 3>&- 5<&- &
+    setsid sh -c '
+        (sleep "$2" | sudo -n sh -c "read -r _; kill -s KILL -- \"\$1\"" sh "-$1") &
+        kill -s TERM -- "-$1"
+        sleep "$2"
+        kill -s KILL -- "-$1"' sps-grace "$program" "$grace" >/dev/null 3>&- 5<&- &
     printf '\001%s\n' "$0" >&3
     exit 124
 }

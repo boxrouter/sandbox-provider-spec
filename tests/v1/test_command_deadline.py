@@ -129,6 +129,20 @@ def the_program_handles_its_term(sandbox: Sandbox) -> None:
     assert (ran.status, ran.fired, ran.err) == (124, True, b"handled\n"), ran
 
 
+def a_child_that_outlives_the_program_still_gets_the_kill(sandbox: Sandbox) -> None:
+    """The program ends on `TERM`, so the call answers during the grace, and the provider then ends
+    the call's process group, as some do."""
+    then_the_callers_group_ends = (
+        '"$@"; s=$?; read -r _ _ _ _ group _ </proc/$$/stat; kill -s KILL -- "-$group"; exit "$s"'
+    )
+    ran = run(
+        sandbox,
+        "(trap '' TERM; exec sleep 300) >/dev/null 2>&1 & echo $!; sleep 301",
+        around=then_the_callers_group_ends,
+    )
+    all_gone(sandbox, ran.out)
+
+
 def a_limit_shorter_than_the_start_still_holds(sandbox: Sandbox) -> None:
     ran = run(sandbox, "exec sleep 300", limit_ms=1)  # the call answers when the program has ended
     assert (ran.status, ran.fired) == (124, True), ran
@@ -210,6 +224,7 @@ EVERY_USER = (
     the_limit_ends_the_group,
     the_kill_comes_a_grace_after_the_term,
     the_program_handles_its_term,
+    a_child_that_outlives_the_program_still_gets_the_kill,
     a_limit_shorter_than_the_start_still_holds,
     a_commands_own_status_is_not_a_timeout,
     a_normal_end_keeps_its_streams_and_background,
