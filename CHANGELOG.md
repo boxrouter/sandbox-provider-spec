@@ -3,6 +3,14 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.6 — 2026-11-30
+
+- The tests `contract.run_timeout_ends_command` and `processes.cancel.true` now have the process and
+  its child ignore `TERM`, so that they also show that a provider ends a process that ignores it, at
+  a timeout and at `process.cancel`. They look for the child 8 seconds after the answer, which allows
+  a `KILL` sent 5 seconds after `TERM`. The rules are unchanged. Earlier reports no longer stand for
+  these two tests.
+
 ## 0.10.5 — 2026-11-30
 
 - `provider-api/snapshot-delete` now states how long the answer to a repeated delete holds: within
