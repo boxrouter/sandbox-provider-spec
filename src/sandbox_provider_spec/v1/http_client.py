@@ -12,6 +12,7 @@ import ipaddress
 import json
 import re
 import secrets
+import ssl
 from collections.abc import AsyncIterable, AsyncIterator, Mapping, Sequence
 from datetime import datetime
 from types import MappingProxyType
@@ -342,7 +343,7 @@ class HttpProvider(Provider, manifest=False):
     reads a provider, a field or word that this version does not define refuses the result.
     """
 
-    def __init__(  # pylint: disable=super-init-not-called
+    def __init__(  # pylint: disable=super-init-not-called,too-many-arguments
         self,
         base_url: str,
         token: str,
@@ -350,6 +351,7 @@ class HttpProvider(Provider, manifest=False):
         transport: httpx.AsyncBaseTransport | None = None,
         allow_plain_http: bool = False,
         strict: bool = False,
+        terminal_ssl_context: ssl.SSLContext | None = None,
     ) -> None:
         parts = urlsplit(base_url)
         if parts.scheme not in ("http", "https") or not parts.hostname:
@@ -370,6 +372,7 @@ class HttpProvider(Provider, manifest=False):
         self._token = token
         self._plain_http_ok = allow_plain_http
         self._strict = strict
+        self._terminal_ssl_context = terminal_ssl_context
         self.base_url = base_url.rstrip("/")
         self.credentials = MappingProxyType({})
         self._client = provider_client(
@@ -950,6 +953,9 @@ class HttpProvider(Provider, manifest=False):
         """Connect to a terminal link, sending only its URL and `headers`: never this provider's
         `Authorization` header, so that a link works for a client with no account token.
 
+        A `wss://` link is verified with `terminal_ssl_context`, or without one against the
+        system's trust store: `transport` does not carry this connection.
+
         A refusal before the upgrade (a used or expired link) is an `SpsError` whose code is the
         one in the refusal's error body, or the one that its HTTP status names."""
         parts = urlsplit(link.url)
@@ -961,9 +967,13 @@ class HttpProvider(Provider, manifest=False):
             raise SpsError(
                 "provider_error", "The terminal link is plain WebSocket", outcome="unknown"
             )
+        tls: dict[str, Any] = {}
+        if parts.scheme == "wss" and self._terminal_ssl_context is not None:
+            tls["ssl"] = self._terminal_ssl_context
         try:
             socket = await websockets.asyncio.client.connect(
                 link.url,
+                **tls,
                 additional_headers=dict(link.headers),
                 proxy=None,
                 compression=None,
