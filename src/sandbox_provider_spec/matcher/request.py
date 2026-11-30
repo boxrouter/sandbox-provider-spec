@@ -315,15 +315,23 @@ def _check_settings(gate: str, knobs: dict[str, list[Any] | str], settings: Docu
                 "setting",
                 "open without switchable",
                 path=f"{where}.switchable",
-                fix=f"Set {where}.switchable to true.",
+                fix=f"Leave out {where} if the sandbox needs no lockdown, or set "
+                f"{where}.switchable to true and list the policies it may switch to in "
+                f"{where}.switches_to.",
             )
-        if (switchable == [True] and not has_switches_to) or (
-            has_switches_to and switchable is None
-        ):
+        if switchable == [True] and not has_switches_to:
             raise Rejected(
                 "setting",
-                "switchable without switches_to, or switches_to without switchable",
+                "switchable without switches_to",
                 path=f"{where}.switches_to",
+                fix=f"List the policies it may switch to in {where}.switches_to.",
+            )
+        if has_switches_to and switchable is None:
+            raise Rejected(
+                "setting",
+                "switches_to without switchable",
+                path=f"{where}.switchable",
+                fix=f"Set {where}.switchable to true.",
             )
         if has_switches_to:
             switches_to = settings["switches_to"]

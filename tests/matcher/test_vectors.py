@@ -15,6 +15,7 @@ from sandbox_provider_spec.check import UNKNOWN_WORD, check_request, spec_dir
 from sandbox_provider_spec.load import load
 from sandbox_provider_spec.matcher import Registry, Snapshot, declared_fit, match, match_restore
 from sandbox_provider_spec.matcher.matching import ProviderResult
+from sandbox_provider_spec.matcher.request import Rejected, validate_request
 from sandbox_provider_spec.suite import read_suite
 
 ROOT = Path(__file__).resolve().parent
@@ -131,6 +132,45 @@ def test_open_switch_target_requires_switchable_true() -> None:
     result = match(request, [], registry=REGISTRY)
     assert result["rejected"] is not None
     assert result["rejected"]["reason"] == "setting"
+
+
+@pytest.mark.rule("request/refused-before-matching")
+@pytest.mark.parametrize(
+    ("lockdown", "message", "knob", "fix"),
+    [
+        (
+            {"policy": "open"},
+            "open without switchable",
+            "switchable",
+            "Leave out requirements.network_lockdown if the sandbox needs no lockdown, or set "
+            "requirements.network_lockdown.switchable to true and list the policies it may switch "
+            "to in requirements.network_lockdown.switches_to.",
+        ),
+        (
+            {"policy": "deny_all", "switchable": True},
+            "switchable without switches_to",
+            "switches_to",
+            "List the policies it may switch to in requirements.network_lockdown.switches_to.",
+        ),
+        (
+            {"policy": "deny_all", "switches_to": ["allowlist"]},
+            "switches_to without switchable",
+            "switchable",
+            "Set requirements.network_lockdown.switchable to true.",
+        ),
+    ],
+)
+def test_a_half_said_switchable_lockdown_is_refused_with_its_own_fix(
+    lockdown: dict[str, Any], message: str, knob: str, fix: str
+) -> None:
+    with pytest.raises(Rejected) as caught:
+        validate_request({"requirements": {"network_lockdown": lockdown}}, registry=REGISTRY)
+    refusal = caught.value
+    assert (refusal.message, refusal.path, refusal.fix) == (
+        message,
+        f"requirements.network_lockdown.{knob}",
+        fix,
+    )
 
 
 def _declaration(name: str) -> dict[str, Any]:
