@@ -16,6 +16,14 @@ settings pass through unchanged. A `transport` (a test's mock, a caller's addres
 transport, a Unix socket) is used as given; httpx applies the limits only to the transport it
 builds itself.
 
+On the transport httpx builds, the client dials public addresses only (`public_network`): a
+package calls URLs that a provider answered. A host with any other address is refused with a
+`ConnectError` before anything is sent, and the call is not sent again. The check runs when a
+connection opens, so a call on a pooled connection pays nothing. A package whose destination is
+one its caller configured, which may be on the caller's own machine or network, passes
+`public_only=False`. A connection through an environment proxy is the proxy's to resolve, and is
+not checked.
+
 A connection the peer closed while the pool held it idle can still be picked for the next call: the
 pool drops one whose close it has already seen, but not one that closes as the request is sent.
 That call fails at once (a `WriteError`, or a `RemoteProtocolError`/`ReadError` before any byte of
@@ -114,6 +122,15 @@ def observe_failures(observer: FailureObserver | None) -> None:
     _OBSERVER = observer
 
 
+def _refused(error: Exception) -> bool:
+    """Whether the client's address check refused the connection that raised `error`."""
+    from sandbox_provider_spec.v1.public_transport import (  # noqa: PLC0415  # pylint: disable=import-outside-toplevel
+        RefusedConnection,
+    )
+
+    return isinstance(error.__cause__, RefusedConnection)
+
+
 def _resendable(
     request: httpx.Request, error: Exception, *, http2: bool, own_transport: bool
 ) -> bool:
@@ -125,11 +142,12 @@ def _resendable(
     if not isinstance(request.stream, httpx.ByteStream):
         return False
     if isinstance(error, httpx.ConnectError):
-        # Nothing was sent. Only on the library's own transport: a transport the caller supplies
-        # (an address-checking one, a mock) raises `ConnectError` for what it refuses by policy,
-        # and a refusal is never tried again: a second resolution of a name that just resolved
-        # to a forbidden address is what a rebinding attacker wants.
-        return own_transport
+        # Nothing was sent. A refusal is never tried again: a second resolution of a name that
+        # just resolved to a forbidden address is what a rebinding attacker wants. So only the
+        # library's own transport sends again, and not when its address check refused: a
+        # transport the caller supplies (an address-checking one, a mock) raises `ConnectError`
+        # for what it refuses by policy.
+        return own_transport and not _refused(error)
     if isinstance(error, httpx.WriteError):
         # HTTP/1.1 with a stated length (httpx states one for a body it holds): the peer closed
         # the connection before it took the whole request, and a server runs a request only once
@@ -170,7 +188,7 @@ def _h2_fact(error: Exception) -> tuple[str, int | None, int | None]:
 
 
 @functools.cache
-def _client_class() -> type[httpx.AsyncClient]:
+def _client_class() -> Callable[..., httpx.AsyncClient]:
     import httpx  # noqa: PLC0415  # pylint: disable=import-outside-toplevel,redefined-outer-name
 
     # The failures that say a connection was stale. Timeouts are deliberately not here (a
@@ -178,14 +196,25 @@ def _client_class() -> type[httpx.AsyncClient]:
     # the request, and waiting twice as long is no remedy. Do not add them.
     failures = (httpx.ConnectError, httpx.WriteError, httpx.RemoteProtocolError, httpx.ReadError)
 
+    from sandbox_provider_spec.v1.public_transport import (  # noqa: PLC0415  # pylint: disable=import-outside-toplevel
+        PublicNetworkBackend,
+    )
+
     class ProviderClient(httpx.AsyncClient):
         """`httpx.AsyncClient` that logs a failed exchange's class and sends a call once more on a
         stale connection (see the module docstring)."""
 
-        def __init__(self, *args: Any, **kwargs: Any) -> None:
+        def __init__(self, *args: Any, public_only: bool, **kwargs: Any) -> None:
             self._http2 = bool(kwargs.get("http2", False))
             self._own_transport = kwargs.get("transport") is None
             super().__init__(*args, **kwargs)
+            if public_only and self._own_transport:
+                # The transport stays the one httpx built, with its TLS, limit and error-mapping
+                # behaviour, and the environment's proxy transports stay beside it: only where it
+                # dials changes. The attribute is private to httpx and httpcore, which are
+                # pinned; `test_a_provider_client_dials_public_addresses_only` fails if it moves.
+                pool = self._transport._pool  # type: ignore[attr-defined]  # pylint: disable=protected-access,no-member
+                pool._network_backend = PublicNetworkBackend()  # pylint: disable=protected-access
 
         async def send(self, request: httpx.Request, **kwargs: Any) -> httpx.Response:
             started = time.monotonic()
@@ -253,12 +282,14 @@ def provider_client(  # pylint: disable=too-many-arguments
     follow_redirects: bool = False,
     trust_env: bool = True,
     http2: bool = False,
+    public_only: bool = True,
 ) -> httpx.AsyncClient:
     """An `httpx.AsyncClient` with the pool limits above. The other arguments are httpx's own,
     with httpx's defaults (`timeout` 5 seconds; redirects not followed; the environment's proxy
     settings read). `http2` needs httpx's `h2` extra and stays off unless a package asks, and then
     needs a finite read timeout (see the module docstring); `http2=True` with none raises
-    `ValueError`."""
+    `ValueError`. `public_only`, which the module docstring describes, applies to the transport
+    that httpx builds."""
 
     if http2 and _read_timeout(timeout) is None:
         raise ValueError(
@@ -278,4 +309,5 @@ def provider_client(  # pylint: disable=too-many-arguments
         follow_redirects=follow_redirects,
         trust_env=trust_env,
         http2=http2,
+        public_only=public_only,
     )

@@ -5,8 +5,11 @@
 from __future__ import annotations
 
 import asyncio
+import socket
 from collections.abc import AsyncIterator
+from typing import Any
 
+import httpcore
 import httpx
 import pytest
 
@@ -14,6 +17,7 @@ from sandbox_provider_spec.v1 import connections, timing
 
 # Longer than httpx's own keepalive_expiry (5 s), far shorter than the factory's 300 s.
 IDLE_GAP_SECONDS = 5.5
+PUBLIC = "93.184.216.34"
 
 
 class _Server:
@@ -62,7 +66,9 @@ def test_an_idle_connection_outlives_the_httpx_default() -> None:
         async with _Server() as plain_server, _Server() as pooled_server:
             plain, pooled = await asyncio.gather(
                 _connections_after_gap(httpx.AsyncClient(), plain_server),
-                _connections_after_gap(connections.provider_client(), pooled_server),
+                _connections_after_gap(
+                    connections.provider_client(public_only=False), pooled_server
+                ),
             )
         return plain, pooled
 
@@ -71,6 +77,54 @@ def test_an_idle_connection_outlives_the_httpx_default() -> None:
     # the pooled client's single connection is the factory's doing and not the test's gap.
     assert plain == 2
     assert pooled == 1
+
+
+def test_a_provider_client_dials_public_addresses_only() -> None:
+    heard: list[str] = []
+    connections.observe_failures(lambda facts: heard.append(str(facts["resent"])))
+    try:
+
+        async def run() -> int:
+            async with _Server() as server:
+                async with connections.provider_client() as client:
+                    with pytest.raises(httpx.ConnectError, match="public addresses only"):
+                        await client.get(f"http://127.0.0.1:{server.port}/x")
+                return server.connections
+
+        reached = asyncio.run(run())
+    finally:
+        connections.observe_failures(None)
+    assert reached == 0
+    assert heard == ["no"]  # a refusal is not sent again
+
+
+def test_calls_to_one_public_origin_share_one_connection(monkeypatch: pytest.MonkeyPatch) -> None:
+    resolve = socket.getaddrinfo
+    backend: Any = httpcore.AnyIOBackend  # a checker cannot see its optional imports' methods
+    dial = backend.connect_tcp
+    dialed: list[str] = []
+
+    def getaddrinfo(host: str, port: int, *args: Any, **kwargs: Any) -> Any:
+        if host != "provider.example":
+            return resolve(host, port, *args, **kwargs)
+        return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", (PUBLIC, port))]
+
+    async def connect(self: httpcore.AnyIOBackend, host: str, *args: Any, **kwargs: Any) -> Any:
+        dialed.append(host)
+        return await dial(self, "127.0.0.1", *args, **kwargs)  # stands for the public address
+
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+    monkeypatch.setattr(httpcore.AnyIOBackend, "connect_tcp", connect)
+
+    async def run() -> int:
+        async with _Server() as server:
+            async with connections.provider_client(trust_env=False) as client:
+                for _ in range(2):
+                    await client.get(f"http://provider.example:{server.port}/x")
+            return server.connections
+
+    assert asyncio.run(run()) == 1
+    assert dialed == [PUBLIC]
 
 
 def test_the_pool_limits_are_the_documented_ones() -> None:
@@ -170,7 +224,7 @@ def test_an_idempotent_call_on_a_connection_closed_as_it_was_sent_goes_again() -
     async def run() -> tuple[int, int, int]:
         async with _DropsReusedConnection() as server:
             url = f"http://127.0.0.1:{server.port}/x"
-            async with connections.provider_client() as client:
+            async with connections.provider_client(public_only=False) as client:
                 await client.get(url)
                 answer = await client.get(url)  # reuses the connection the server then drops
             return answer.status_code, server.connections, server.requests
@@ -185,7 +239,7 @@ def test_a_call_that_may_have_run_is_not_sent_again() -> None:
     async def run() -> tuple[str, int, int]:
         async with _DropsReusedConnection() as server:
             url = f"http://127.0.0.1:{server.port}/x"
-            async with connections.provider_client() as client:
+            async with connections.provider_client(public_only=False) as client:
                 await client.post(url, content=b"one")
                 try:
                     await client.post(url, content=b"two")
@@ -445,7 +499,7 @@ def test_a_refused_connect_on_the_libraries_own_transport_is_sent_again_once() -
         async def run() -> None:
             async with _Server() as server:
                 port = server.port  # closed again when the block ends: nothing listens
-            async with connections.provider_client() as client:
+            async with connections.provider_client(public_only=False) as client:
                 with pytest.raises(httpx.ConnectError):
                     await client.get(f"http://127.0.0.1:{port}/x")
 

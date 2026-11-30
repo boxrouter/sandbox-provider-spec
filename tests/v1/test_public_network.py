@@ -97,6 +97,25 @@ def test_the_next_address_is_dialed_when_the_first_does_not_connect(
     assert dialed == ["93.184.216.35", PUBLIC]
 
 
+def test_an_address_that_never_answers_holds_up_no_other(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    answers(monkeypatch, "93.184.216.35", PUBLIC)
+
+    async def connect(_self: httpcore.AnyIOBackend, host: str, *_args: Any, **_kwargs: Any) -> str:
+        if host != PUBLIC:
+            await asyncio.sleep(60)
+        return host
+
+    monkeypatch.setattr(httpcore.AnyIOBackend, "connect_tcp", connect)
+
+    async def main() -> object:
+        dial = PublicNetworkBackend().connect_tcp("provider.example", 443, timeout=30)
+        return await asyncio.wait_for(dial, 5)  # far under the half of the connect timeout
+
+    assert asyncio.run(main()) == PUBLIC
+
+
 def test_a_refused_host_is_not_dialed(monkeypatch: pytest.MonkeyPatch) -> None:
     answers(monkeypatch, "127.0.0.1")
     dialed = _dials(monkeypatch)
@@ -137,7 +156,7 @@ def test_a_websocket_to_a_refused_host_opens_no_connection(
     answers(monkeypatch, "127.0.0.1")
     opened: list[str] = []
     monkeypatch.setattr(
-        public_transport, "_LinkConnect", lambda url, **_options: opened.append(url)
+        public_transport, "_link_class", lambda: lambda url, **_options: opened.append(url)
     )
     with pytest.raises(AddressRefused):
         asyncio.run(connect_websocket("wss://provider.example/t", timeout=5))

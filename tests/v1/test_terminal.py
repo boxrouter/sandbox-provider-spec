@@ -639,7 +639,7 @@ def test_the_client_never_sends_its_token_to_the_link(
 
     async def main() -> None:
         provider = client(served)
-        original = public_transport._LinkConnect  # pylint: disable=protected-access
+        original = public_transport._link_class()  # pylint: disable=protected-access
 
         async def spy(url: str, **kwargs: Any) -> Any:
             seen.append(dict(kwargs.get("additional_headers") or {}))
@@ -647,11 +647,10 @@ def test_the_client_never_sends_its_token_to_the_link(
 
         try:
             link = await provider.terminal_link("sbx-17", TerminalRequest())
-            monkeypatch.setattr(public_transport, "_LinkConnect", spy)
+            monkeypatch.setattr(public_transport, "_link_class", lambda: spy)
             terminal = await provider.terminal_connect(link)
             await terminal.close()
         finally:
-            monkeypatch.setattr(public_transport, "_LinkConnect", original)
             await provider.aclose()
 
     run(main())

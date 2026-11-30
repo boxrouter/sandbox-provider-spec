@@ -6,19 +6,20 @@
 for a caller with no event loop, and `connect_websocket` for a WebSocket. Each checks once, when
 it opens a connection, so a request on a pooled connection pays nothing. The addresses are tried
 in the resolver's order within the one connect timeout, and TLS still verifies the host name.
-This module needs the `http` extra.
+This module needs the `http` extra; it imports `websockets` only when a WebSocket is opened.
 """
 
 from __future__ import annotations
 
 import asyncio
+import functools
 import time
+from asyncio import staggered
 from collections.abc import Awaitable, Callable, Iterable, Iterator, Sequence
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urlsplit
 
 import httpcore
-import websockets.asyncio.client
 
 from sandbox_provider_spec.v1.public_network import (
     AddressRefused,
@@ -28,6 +29,7 @@ from sandbox_provider_spec.v1.public_network import (
 
 if TYPE_CHECKING:
     import httpx
+    import websockets.asyncio.client
 
 __all__ = [
     "PublicNetworkBackend",
@@ -40,6 +42,10 @@ __all__ = [
 Addresses = Callable[[str, int], Awaitable[Sequence[str]]]
 #: `Addresses` for a caller with no event loop, which also takes the seconds the lookup may take.
 SyncAddresses = Callable[[str, int, float | None], Sequence[str]]
+
+#: How long a TCP connection attempt of `PublicNetworkBackend` runs alone before the next address
+#: is tried beside it: RFC 8305's delay, and `anyio`'s when it is given a host name.
+_NEXT_ADDRESS_SECONDS = 0.25
 
 
 class RefusedConnection(httpcore.ConnectError):
@@ -89,19 +95,37 @@ class PublicNetworkBackend(httpcore.AsyncNetworkBackend):
         except OSError as error:
             raise httpcore.ConnectError(str(error)) from error
         left = None if timeout is None else timeout - (loop.time() - started)
-        failure: Exception = httpcore.ConnectTimeout("The connection timed out.")
-        for address, seconds in _attempts(addresses, left):
-            try:
-                return await self._backend.connect_tcp(
-                    address,
-                    port,
-                    timeout=seconds,
-                    local_address=local_address,
-                    socket_options=socket_options,
+        connected: list[httpcore.AsyncNetworkStream] = []
+
+        def attempt(address: str) -> Callable[[], Awaitable[None]]:
+            async def connect() -> None:
+                connected.append(
+                    await self._backend.connect_tcp(
+                        address,
+                        port,
+                        timeout=left,
+                        local_address=local_address,
+                        socket_options=socket_options,
+                    )
                 )
-            except (httpcore.ConnectError, httpcore.ConnectTimeout) as error:
-                failure = error
-        raise failure
+
+            return connect
+
+        # The first address that connects wins; the next one starts when an attempt fails, or
+        # after `_NEXT_ADDRESS_SECONDS`, so that an address that never answers holds up no other.
+        try:
+            async with asyncio.timeout(left):
+                _, _, failures = await staggered.staggered_race(
+                    map(attempt, addresses), _NEXT_ADDRESS_SECONDS
+                )
+        except TimeoutError as error:
+            raise httpcore.ConnectTimeout("The connection timed out.") from error
+        finally:
+            for extra in connected[1:]:  # a second address that connected at the same moment
+                await extra.aclose()
+        if not connected:
+            raise [failure for failure in failures if failure is not None][-1]
+        return connected[0]
 
     async def connect_unix_socket(
         self,
@@ -172,12 +196,18 @@ def public_sync_client(
     return client
 
 
-class _LinkConnect(websockets.asyncio.client.connect):
-    """A WebSocket connection that follows no redirect, as a provider's HTTP clients follow
-    none."""
+@functools.cache
+def _link_class() -> type[websockets.asyncio.client.connect]:
+    import websockets.asyncio.client  # noqa: PLC0415  # pylint: disable=import-outside-toplevel,redefined-outer-name
 
-    def process_redirect(self, exc: Exception) -> Exception | str:
-        return exc
+    class LinkConnect(websockets.asyncio.client.connect):
+        """A WebSocket connection that follows no redirect, as a provider's HTTP clients follow
+        none."""
+
+        def process_redirect(self, exc: Exception) -> Exception | str:
+            return exc
+
+    return LinkConnect
 
 
 async def connect_websocket(
@@ -197,8 +227,9 @@ async def connect_websocket(
     address included.
     """
     options["proxy"] = None
+    link = _link_class()
     if addresses is None:
-        return await _LinkConnect(url, open_timeout=timeout, **options)
+        return await link(url, open_timeout=timeout, **options)
     parts = urlsplit(url)
     port = parts.port or (443 if parts.scheme == "wss" else 80)
     loop = asyncio.get_running_loop()
@@ -208,7 +239,7 @@ async def connect_websocket(
     failure: OSError = TimeoutError("The connection timed out.")
     for address, seconds in _attempts(found, timeout - (loop.time() - started)):
         try:
-            return await _LinkConnect(url, host=address, port=port, open_timeout=seconds, **options)
+            return await link(url, host=address, port=port, open_timeout=seconds, **options)
         except OSError as error:  # a refused or silent address, or a failed TLS handshake
             failure = error
     raise failure

@@ -383,6 +383,9 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-instan
             transport=transport,
             follow_redirects=False,
             trust_env=False,
+            # The caller's own endpoint, which may be on this machine; a caller that must reach
+            # public addresses only passes such a `transport` (Core does).
+            public_only=False,
             headers={"Authorization": f"Bearer {token}", "Accept-Encoding": "identity"},
             timeout=httpx.Timeout(_DEFAULT_READ_SECONDS, connect=_CONNECT_SECONDS),
         )
