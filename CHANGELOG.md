@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.9.11 — 2026-11-30
+
+- Adds the native Kubi driver (`drivers/kubi.py`), its optional `kubi` extra (`httpx`), the `kubi:eu-1` region and Kubi's declaration with the run reports it cites. `conformance/historical-suite-rules.json` records the three earlier suite digests those runs used (`sha256:b328a663…`, `sha256:39b29feb…`, `sha256:b4965868…`), so every committed report stays recognized.
+
 ## 0.9.10 — 2026-11-30
 
 - New module `sandbox_provider_spec.v1.testing`: checks that a provider package runs in its own tests, over its own fake of the platform. `assert_stated_asks_change_no_call` fails a package whose `create` makes other calls, when it asks the yes-or-no resource facts that its class states `true`, than a plain `create` makes.
