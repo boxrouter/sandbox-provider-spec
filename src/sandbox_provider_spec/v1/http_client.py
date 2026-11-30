@@ -13,7 +13,7 @@ import json
 import re
 import secrets
 import ssl
-from collections.abc import AsyncIterable, AsyncIterator, Awaitable, Callable, Mapping, Sequence
+from collections.abc import AsyncIterable, AsyncIterator, Mapping, Sequence
 from datetime import datetime
 from types import MappingProxyType
 from typing import Any, TypeVar
@@ -26,6 +26,7 @@ import websockets.exceptions
 from sandbox_provider_spec.v1.connections import provider_client
 from sandbox_provider_spec.v1.errors import ERROR_TABLE, ErrorCode, SpsError
 from sandbox_provider_spec.v1.provider import Provider
+from sandbox_provider_spec.v1.public_transport import Addresses, connect_websocket
 from sandbox_provider_spec.v1.types import (
     AccountCapacity,
     AccountCost,
@@ -138,13 +139,6 @@ def _is_loopback(host: str) -> bool:
         return ipaddress.ip_address(host).is_loopback
     except ValueError:
         return False
-
-
-class _LinkConnect(websockets.asyncio.client.connect):
-    """The connection to a terminal link. It follows no redirect, as the requests follow none."""
-
-    def process_redirect(self, exc: Exception) -> Exception | str:
-        return exc
 
 
 def _id(value: str, what: str) -> str:
@@ -359,7 +353,7 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-instan
         allow_plain_http: bool = False,
         strict: bool = False,
         terminal_ssl_context: ssl.SSLContext | None = None,
-        terminal_address: Callable[[str, int], Awaitable[str]] | None = None,
+        terminal_addresses: Addresses | None = None,
     ) -> None:
         parts = urlsplit(base_url)
         if parts.scheme not in ("http", "https") or not parts.hostname:
@@ -381,7 +375,7 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-instan
         self._plain_http_ok = allow_plain_http
         self._strict = strict
         self._terminal_ssl_context = terminal_ssl_context
-        self._terminal_address = terminal_address
+        self._terminal_addresses = terminal_addresses
         self.base_url = base_url.rstrip("/")
         self.credentials = MappingProxyType({})
         self._client = provider_client(
@@ -964,11 +958,12 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-instan
 
         `transport` does not carry this connection, so two arguments say what `transport` says for
         the requests. A `wss://` link is verified with `terminal_ssl_context`, or without one
-        against the system's trust store. `terminal_address`, when given, is asked for the IP
-        address to dial for the link's host and port; it bounds its own wait, and raises `OSError`
-        or `ValueError` to refuse. TLS still verifies the link's host name. A redirect is never
-        followed, and a `ws://` link is taken only where plain HTTP is allowed: with
-        `allow_plain_http`, or on loopback for a provider that is itself on loopback.
+        against the system's trust store. `terminal_addresses`, when given, is asked for the IP
+        addresses to dial for the link's host and port (`public_network.public_addresses` refuses
+        every one that is not public), and raises `OSError` to refuse. TLS still verifies the
+        link's host name. A redirect is never followed, and a `ws://` link is taken only where
+        plain HTTP is allowed: with `allow_plain_http`, or on loopback for a provider that is
+        itself on loopback.
 
         A refusal before the upgrade (a used or expired link) is an `SpsError` whose code is the
         one in the refusal's error body, or the one that its HTTP status names."""
@@ -988,18 +983,15 @@ class HttpProvider(Provider, manifest=False):  # pylint: disable=too-many-instan
         if parts.scheme == "wss" and self._terminal_ssl_context is not None:
             options["ssl"] = self._terminal_ssl_context
         try:
-            if self._terminal_address is not None:
-                port = parts.port or (443 if parts.scheme == "wss" else 80)
-                options["host"] = await self._terminal_address(parts.hostname, port)
-                options["port"] = port
-            socket = await _LinkConnect(
+            socket = await connect_websocket(
                 link.url,
+                timeout=_CONNECT_SECONDS,
+                addresses=self._terminal_addresses,
                 **options,
                 additional_headers=dict(link.headers),
                 proxy=None,
                 compression=None,
                 max_size=TERMINAL_FRAME_BYTES * 4,
-                open_timeout=_CONNECT_SECONDS,
             )
         except websockets.exceptions.InvalidStatus as error:
             raise _refusal(error.response.status_code, error.response.body) from None
