@@ -1050,3 +1050,18 @@ SDK identity. Current [Python SDK documentation](https://vercel.com/docs/sandbox
 installs `vercel`; migration needs new native reports before the declaration can change
 its SDK set. Its observations and explicit unsupported operations follow the same result
 rules above. See [evidence scope](../providers/vercel/evidence.md).
+
+### Kubi
+
+The [Kubi driver](../src/sandbox_provider_spec/drivers/kubi.py) calls [Kubi's public HTTP
+API](https://docs.trykubi.com) with `httpx`; Kubi publishes no Python SDK. A sandbox is a
+disposable Kubi screen, a Linux desktop in its own VM, named with the run's native name, and
+owned by that name before the create call. The driver always calls `api.trykubi.com`. It covers
+the desktop tests: create applies `requirements.desktop` (with `live_view`), `lifetime_seconds`
+(one hour when none is named), `labels` and `at_end: destroyed`, and any other input or section
+is `unsupported`. An exec that ends `lost` (the screen restarted) is a native failure.
+Screenshots, pointer and keyboard input go through the screen's native screenshot and action
+calls, in the desktop's own pixel space, and the live link is the screen's view-only viewer
+link. Commands long-poll Kubi's exec for up to 25 seconds at a time, within the step's timeout
+plus 60 seconds. Cleanup deletes the screen and confirms that it reads as deleted, and a process
+is killed and confirmed ended.
