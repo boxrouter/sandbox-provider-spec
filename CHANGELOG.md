@@ -3,6 +3,13 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.26 — 2026-11-30
+
+- A request refused for a half-stated switchable `network_lockdown` now says how to correct it in one
+  step. The fix for `open` without `switchable: true` names `switchable` and `switches_to`.
+  `switchable` without `switches_to`, and `switches_to` without `switchable`, are now two refusals,
+  each with its own path and fix.
+
 ## 0.10.25 — 2026-11-30
 
 - Two shared conformance steps no longer ask more of the guest than the baseline's `bash` and `python3`: `run.utf8_output` sends the literal `€` rather than a `printf` `\u` escape, and the cloud-metadata fixture checks zipped lengths itself rather than calling `zip(..., strict=True)`, which needs Python 3.10.
