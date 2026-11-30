@@ -3,6 +3,14 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.14 — 2026-11-30
+
+- `oci_layout.build_layout` reads the registry through one client, which decides what may be
+  dialed: the caller's, or by default one that dials public addresses only. A redirect is followed
+  to an `https` URL only, and each hop is a request of that client.
+- `public_transport.public_sync_client` builds that default for a caller with no event loop, and
+  `public_network.public_addresses_sync` is the address check in that form.
+
 ## 0.10.13 — 2026-11-30
 
 - `connect_websocket` always connects directly, never through an environment proxy: the address
