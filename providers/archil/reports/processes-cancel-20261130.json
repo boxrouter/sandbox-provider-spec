@@ -1,0 +1,146 @@
+{
+  "baseline": "not_run",
+  "check_digests": {
+    "processes.cancel.true": "sha256:bda36a4f8d3838654d304fc908c2a8d8b1d6cc48ba076200176a1fe4a22ea065"
+  },
+  "class": "default",
+  "clean": true,
+  "driver": {
+    "name": "RouterDriver",
+    "version": "0.10.15"
+  },
+  "finished_at": "2026-11-30T15:51:02.934891+00:00",
+  "provider": "archil",
+  "revision": "e07808788ce166b927caefe48640741bf6d8fbcc",
+  "run_id": "public-f32907a617858388434d",
+  "sdk_versions": {
+    "archil": "0.23.0",
+    "httpx": "0.28.1",
+    "sandbox-provider-spec": "0.10.15"
+  },
+  "selected_tests": [
+    "processes.cancel.true"
+  ],
+  "spec": "sandbox-provider-spec/0.1",
+  "started_at": "2026-11-30T15:50:48.195356+00:00",
+  "subject": {
+    "discovery_digest": "sha256:fa3362f66b1d0859810cb373ba0459d13fa94e8baa6061a4903c0988d18246cc",
+    "package": "sps-provider-archil",
+    "package_digest": "sha256:edd497b4440ce1c85f55533089b3416c39f1e31592386132d35ae9c4548e8f1f",
+    "version": "0.1.28"
+  },
+  "suite_digest": "sha256:c4b96644534baf8a70e7a73f6eac50f9cb13072a8c122e8744c92e6b06f00497",
+  "tests": [
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "process",
+          "result": "already_released"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 12587,
+      "id": "processes.cancel.true",
+      "proves": [
+        {
+          "gate": "processes",
+          "knob": "cancel",
+          "value": true
+        }
+      ],
+      "result": "passed",
+      "rules": [
+        "processes/cancel"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "clock.start",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "process.start",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "exists": {
+              "actual": true,
+              "matches": true
+            }
+          },
+          "operation": "files.exists",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stopped": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.process_state",
+          "result": "passed"
+        },
+        {
+          "observations": {},
+          "operation": "process.cancel",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stdout": {
+              "actual": {
+                "b64": "Z29uZQo=",
+                "truncated": false
+              },
+              "matches": true
+            }
+          },
+          "operation": "run",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "stopped": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.process_state",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "within_window": {
+              "matches": true
+            }
+          },
+          "operation": "clock.observe",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "state": {
+              "actual": {
+                "truncated": false,
+                "utf8": "active"
+              },
+              "matches": true
+            }
+          },
+          "operation": "get",
+          "result": "passed"
+        }
+      ]
+    }
+  ]
+}

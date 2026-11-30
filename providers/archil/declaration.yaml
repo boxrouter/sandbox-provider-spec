@@ -2,7 +2,7 @@ spec: sandbox-provider-spec/0.1
 provider: archil
 class: default
 verified:
-  date: 2026-11-27
+  date: 2026-11-30
   sdks: {archil: 0.23.0, httpx: 0.28.1, sandbox-provider-spec: 0.5.162}
 resources:
   kernel: dedicated
@@ -32,7 +32,8 @@ gates:
   custom_images:
   - {source: oci, prepared: false}
   processes:
-  - reattach: true
+  - cancel: true
+    reattach: true
   user_selection:
   - {commands: true, files_write: true, process_start: true}
 evidence:
@@ -51,6 +52,9 @@ evidence:
   gates.custom_images.0.prepared:
     tests: [coverage.custom_images.direct.oci]
     report: reports/actions-user-selection-20261126.json
+  gates.processes.0.cancel:
+    tests: [processes.cancel.true]
+    report: reports/processes-cancel-20261130.json
   gates.processes.0.reattach:
     tests: [processes.reattach.true]
     report: reports/actions-user-selection-20261126.json
