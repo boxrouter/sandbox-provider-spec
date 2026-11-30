@@ -789,8 +789,10 @@ class RouterDriver(ConsistentDriver):  # pylint: disable=too-many-public-methods
         cursor: str | None = None
         try:
             while True:
-                page = self.wait(
-                    self.api.image_list(labels={"sps.test.run": self.run_id}, cursor=cursor)
+                page = self.read(
+                    partial(
+                        self.api.image_list, labels={"sps.test.run": self.run_id}, cursor=cursor
+                    )
                 )
                 ids.update(item.id for item in page.images)
                 cursor = page.next_cursor

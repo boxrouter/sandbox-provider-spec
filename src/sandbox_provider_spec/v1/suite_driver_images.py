@@ -14,6 +14,7 @@ import tarfile
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from dataclasses import dataclass
+from functools import partial
 from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import uuid4
 
@@ -166,6 +167,9 @@ class ImageSteps:
         _image_keys: dict[str, tuple[str, Resource]]
 
         def wait(self, call: Awaitable[T]) -> T:
+            raise NotImplementedError
+
+        def read(self, make: Callable[[], Awaitable[T]]) -> T:
             raise NotImplementedError
 
         def own(self, kind: str, native: object, cleanup: Callable[[], Observation]) -> Resource:
@@ -347,7 +351,7 @@ class ImageSteps:
         ids: builtins.list[str] = []
         cursor: str | None = None
         while True:
-            page = self.wait(self.api.image_list(labels=wanted, cursor=cursor))
+            page = self.read(partial(self.api.image_list, labels=wanted, cursor=cursor))
             ids.extend(item.id for item in page.images if kept or item.id in self._images)
             cursor = page.next_cursor
             if cursor is None:

@@ -1092,8 +1092,8 @@ class ProviderDriver(Driver, AccountSteps, ImageSteps, ProcessSteps, TerminalRep
         ids: builtins.list[str] = []
         cursor: str | None = None
         while True:
-            page = self.wait(
-                self.api.snapshot_list(labels=wanted, sandbox_id=sandbox_id, cursor=cursor)
+            page = self.read(
+                partial(self.api.snapshot_list, labels=wanted, sandbox_id=sandbox_id, cursor=cursor)
             )
             ids.extend(item.id for item in page.snapshots if kept or item.id in self._snapshots)
             cursor = page.next_cursor

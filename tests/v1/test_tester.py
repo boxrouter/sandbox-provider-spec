@@ -21,6 +21,7 @@ import re
 import shutil
 import stat
 import tempfile
+import time
 from collections.abc import AsyncIterable, AsyncIterator, Awaitable, Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -446,6 +447,26 @@ def test_the_sweep_deletes_the_runs_snapshots_and_a_provider_without_them_has_no
     assert {row["kind"] for row in results} == {"sandbox", "snapshot"}
     assert snapshot_driver.snapshot_leftovers() == []
     assert driver.snapshot_leftovers() == []  # LocalProvider has no snapshots: nothing to sweep
+
+
+def test_the_snapshot_sweep_waits_out_a_rate_limited_list(
+    snapshot_driver: ProviderDriver, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listing = snapshot_driver.api.snapshot_list
+    limited = [SpsError("rate_limited", "later", retry_after_seconds=1)]
+
+    async def once_limited(**query: Any) -> Any:
+        if limited:
+            raise limited.pop()
+        return await listing(**query)
+
+    box = snapshot_driver.call("create", None, {})
+    snapshot_driver.call("snapshot.take", box, {})
+    monkeypatch.setattr(snapshot_driver.api, "snapshot_list", once_limited)
+    monkeypatch.setattr(time, "sleep", lambda _seconds: None)
+    results = snapshot_driver.sweep_run()
+    assert {(row["kind"], row["result"]) for row in results} >= {("snapshot", "deleted")}
+    assert all(row["result"] != "error" for row in results) and not limited
 
 
 def test_every_snapshot_operation_needs_the_snapshots_gate() -> None:

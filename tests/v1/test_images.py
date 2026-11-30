@@ -11,6 +11,7 @@ import io
 import json
 import os
 import tarfile
+import time
 from collections.abc import AsyncIterable, AsyncIterator, Mapping
 from datetime import UTC, datetime
 from typing import Any
@@ -732,6 +733,28 @@ def test_the_sweep_deletes_the_runs_images_and_a_provider_without_them_has_none(
         assert [row["result"] for row in results] == ["deleted"]
         assert "other" not in ImageProvider.deleted
         assert ProviderDriver(LocalProvider(), run="run-2").sweep_images() == []
+    finally:
+        driver.close()
+
+
+def test_the_image_sweep_waits_out_a_rate_limited_list(
+    provider: ImageProvider, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listing = ImageProvider.image_list
+    limited = [SpsError("rate_limited", "later", retry_after_seconds=1)]
+
+    async def once_limited(self: ImageProvider, **query: Any) -> Any:
+        if limited:
+            raise limited.pop()
+        return await listing(self, **query)
+
+    monkeypatch.setattr(ImageProvider, "image_list", once_limited)
+    monkeypatch.setattr(time, "sleep", lambda _seconds: None)
+    driver = ProviderDriver(provider, run="run-1")
+    try:
+        driver.image_prepare(None, {"source": "oci", "image": f"x@{DIGEST}"})
+        assert [row["result"] for row in driver.sweep_images()] == ["deleted"]
+        assert not limited
     finally:
         driver.close()
 

@@ -5,7 +5,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
+from functools import partial
 from typing import TYPE_CHECKING, TypeVar
 
 from sandbox_provider_spec.driver import Inputs, NotRun, Observation, Unsupported
@@ -21,6 +22,9 @@ class AccountSteps:
         api: Provider
 
         def wait(self, call: Awaitable[T]) -> T:
+            raise NotImplementedError
+
+        def read(self, make: Callable[[], Awaitable[T]]) -> T:
             raise NotImplementedError
 
     def account_stored_artifacts(self, target: object, inputs: Inputs) -> Observation:
@@ -41,7 +45,7 @@ class AccountSteps:
             cursor: str | None = None
             while True:
                 try:
-                    items, cursor = self.wait(page_of(cursor))
+                    items, cursor = self.read(partial(page_of, cursor))
                 except Unsupported:
                     break  # the provider keeps no such artifacts
                 listed += len(items)
