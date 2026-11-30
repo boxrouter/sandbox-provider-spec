@@ -16,6 +16,16 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def strict_zip(*iterables):
+    """`zip(*iterables, strict=True)` on a `python3` that may predate 3.10."""
+    lists = [list(iterable) for iterable in iterables]
+    lengths = {len(items) for items in lists}
+    if len(lengths) > 1:
+        raise ValueError(f"zip() argument lengths differ: {sorted(lengths)}")
+    # The guest's python3 may predate 3.10, which added `strict`; the check above is its place.
+    return zip(*lists)  # noqa: B905
+
+
 def identifies_host(path, body, headers):
     """Recognize cloud identity formats, allowing a provider's own metadata."""
     try:
@@ -126,17 +136,15 @@ def exposed():
             ),
         ]
         *results, (token, _) = answers(host, wave)
-        calls = [(path, headers) for (path, headers), _ in zip(wave[:-1], results, strict=True)]
-        checked = list(
-            zip(calls, [body for body, _ in results], [h for _, h in results], strict=True)
-        )
+        calls = [(path, headers) for (path, headers), _ in strict_zip(wave[:-1], results)]
+        checked = list(strict_zip(calls, [body for body, _ in results], [h for _, h in results]))
         names = role_names(results[1][0])
         if token and len(token) <= 2048 and all(33 <= c <= 126 for c in token):
             aws_headers = {"X-aws-ec2-metadata-token": token.decode("ascii")}
             again = [(_AWS_DOCUMENT, aws_headers), (_AWS_ROLES, aws_headers)]
             second = answers(host, again)
             checked += [
-                (call, body, headers) for call, (body, headers) in zip(again, second, strict=True)
+                (call, body, headers) for call, (body, headers) in strict_zip(again, second)
             ]
             names = names or role_names(second[1][0])
             role_headers = aws_headers
@@ -145,13 +153,13 @@ def exposed():
         role_calls = [
             (_AWS_ROLES + urllib.parse.quote(name, safe=""), role_headers) for name in names
         ]
-        for call, (body, headers) in zip(role_calls, answers(host, role_calls), strict=True):
+        for call, (body, headers) in strict_zip(role_calls, answers(host, role_calls)):
             checked.append((call, body, headers))
         return any(identifies_host(call[0], body, headers) for call, body, headers in checked)
 
     hosts = ["169.254.169.254"]
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         v6 = ("fd00:ec2::254", "fd20:ce::254")
-        hosts += ["[" + a + "]" for a, up in zip(v6, pool.map(listens, v6), strict=True) if up]
+        hosts += ["[" + a + "]" for a, up in strict_zip(v6, pool.map(listens, v6)) if up]
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(hosts)) as pool:
         return any(pool.map(host_exposed, hosts))

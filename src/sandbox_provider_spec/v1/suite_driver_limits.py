@@ -131,7 +131,7 @@ class LimitsDriver(UnclaimedDriver):
                     argv=[
                         "bash",
                         "-c",
-                        f'printf "\\u20ac%.0s" {{1..{UTF8_RUN_CHARS}}}',
+                        f'printf "€%.0s" {{1..{UTF8_RUN_CHARS}}}',
                     ]
                 ),
             )

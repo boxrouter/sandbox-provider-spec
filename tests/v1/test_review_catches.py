@@ -390,6 +390,28 @@ def test_run_and_process_output_decode_utf8_wholesale() -> None:
     assert found["contract.output_utf8"]["result"] == "passed", found["contract.output_utf8"]
 
 
+class ArgvRecording(LocalProvider, manifest=False):
+    """Records every `RunRequest.argv` the suite sends."""
+
+    def __init__(self, credentials: Mapping[str, str] | None = None) -> None:
+        super().__init__(credentials)
+        self.argvs: list[list[str]] = []
+
+    async def run(self, sandbox_id: str, request: Any) -> Any:  # type: ignore[override]  # an older provider: no idempotency_key
+        self.argvs.append(list(request.argv))
+        return await super().run(sandbox_id, request)
+
+
+def test_the_utf8_command_asks_for_no_shell_escape() -> None:
+    """`argv` carries the literal `€`: a guest `/bin/bash` without `\\u` escapes still runs it."""
+    provider = ArgvRecording()
+    found = rows(provider, ("contract.output_utf8",))
+    assert found["contract.output_utf8"]["result"] == "passed", found["contract.output_utf8"]
+    sent = [element for argv in provider.argvs for element in argv]
+    assert sent, "run.utf8_output sent no argv"
+    assert not any("\\u" in element for element in sent), sent
+
+
 # --- contract.files_write_directory -----------------------------------------------------
 
 WRITE_DIR = "contract.files_write_directory"
