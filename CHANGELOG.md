@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.16 — 2026-11-30
+
+- Archil's declaration claims `processes.cancel`, with the live report as its evidence.
+
 ## 0.10.15 — 2026-11-30
 
 - A client that `connections.provider_client` builds on httpx's own transport dials public
