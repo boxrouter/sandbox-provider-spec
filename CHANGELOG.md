@@ -3,6 +3,33 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.0 — 2026-11-30
+
+- The `hidden_secrets` section is removed. A credential that a program uses without reading it is no
+longer a gate of the specification: the gate, its knobs (`rotates`, `scrubs_responses`, `injection`,
+`header_templates`, `transparent`, `intercepts`), its settings (`inject_into`, `headers`), its limits
+(`max_inject_into`, `inject_wildcards`) and its rules (`hidden_secrets/*`) are gone from the
+vocabulary, the catalog, the request, declaration and HTTP-binding schemas, the matcher and the
+checker. A request or declaration that names `hidden_secrets` is now refused as an unknown section.
+A tool that sends a credential to a sandbox without exposing it needs no provider feature for it.
+- The 1.0 provider API's `create` no longer takes `secrets`, and the `Secret` schema and its Python
+types (`Secret`, `SecretHeader`, `CreateRequest.secrets`) are removed. A `create` that carries
+`secrets` is refused as `invalid_request`, like any field the contract does not define.
+- Conformance: the eleven `coverage.hidden_secrets.*` tests and the three `hidden_secrets.*` tests,
+the operations `secret.create`, `secret.rotate`, `fixture.secret_receiver` and
+`fixture.coverage_secret*`, the fixtures `max_inject_into_*` and `hidden_secret_wildcard_*`, and the
+guest scripts they used are removed. The outgoing suites stay recognized, so a committed run report
+of either suite keeps its meaning (`conformance/historical-suite-rules.json`), and its check digests
+stand under the previous shared digest (`conformance/historical-shared-digests.json`).
+- Declarations of E2B, Vercel and Blaxel no longer state `hidden_secrets` or its evidence, the
+example request `agent-with-api-key` is removed, and the drivers drop their secret operations.
+- `connections.provider_client` refuses `http2=True` with no read timeout (`ValueError`). httpcore sends no RST_STREAM for a response that is closed early and drops that stream's later data without acknowledging it, so on a shared HTTP/2 connection a few large responses that a caller dropped fill the connection's window and every later call waits for data that cannot arrive; a cancelled call does not mark the connection failed, and only a read timeout does. E2B's envd client and Luxor's data client both had `read=None` (both now bounded). The module docstring states the rule: a shared HTTP/2 client has a finite read bound, and a stream that may be dropped takes a client of its own or HTTP/1.1. Tests: `None`, `Timeout(None)`, `Timeout(None, connect=…)` and `Timeout(30, read=None)` are refused with HTTP/2; a read bound is accepted; HTTP/1.1 may have none.
+- The Agent37 vm declaration lists the 8 vCPU / 64 GiB shape (VM instances page, read 2026-11-27).
+- Boat's declaration offers all four documented sizes: `large` (8 vCPU, 16 GB, 111 GB disk) and `xlarge` (16 vCPU, 32 GB, 251 GB disk) beside `small` and `default`, each with its own disk ([size table](https://docs.boat.dev/machines), read 2026-11-27); the class-level `disk_mib` goes, since the sizes no longer share one disk. The sizes need `paid_plan`, and `unmet_limits.sizes.paid_plan` gives the free trial `default` (4 vCPU, 8192 MiB) as its ceiling.
+- The Vercel declaration lists the Pro size of 8 vCPUs and 16384 MiB, conditioned on
+  `pro_plan`, with `unmet_limits.sizes` at 4 vCPUs and 8192 MiB for other accounts.
+- Agent37's vm declaration claims `pause_resume` (`keeps: files_only`), proven by the vm tester core report on SPS 0.5.137, and its evidence notes why the default class cannot (`/tmp` is a tmpfs a stop empties).
+
 ## 0.9.14 — 2026-11-30
 
 - When a command of `run` or `process.start` ends by itself, a process that it left running in the
