@@ -36,6 +36,7 @@ INDEX_TYPES = frozenset(MANIFEST_TYPES[:1] + MANIFEST_TYPES[2:3])
 DOCKER_HUB = "docker.io"
 DOCKER_HUB_REGISTRY = "registry-1.docker.io"
 MAX_MANIFEST_BYTES = 4 * 1024 * 1024  # the OCI distribution spec's bound on a manifest
+_MAX_REDIRECTS = 5
 _CHUNK = 1024 * 1024
 _DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 _CHALLENGE = re.compile(r'(\w+)="([^"]*)"')
@@ -144,14 +145,21 @@ class _Registry:
             return bytes(data), media
 
     def _request(self, url: str, accept: str | None) -> httpx.Response:
+        """The streamed answer to a GET. A redirect is followed to an `https` URL only, one
+        request of the caller's client per hop, so that the client's address rule covers each."""
         headers = {"Accept": accept} if accept else {}
         if self._token:
             headers["Authorization"] = f"Bearer {self._token}"
-        return self._client.send(
-            self._client.build_request("GET", url, headers=headers),
-            stream=True,
-            follow_redirects=True,
-        )
+        request = self._client.build_request("GET", url, headers=headers)
+        for _ in range(_MAX_REDIRECTS + 1):
+            response = self._client.send(request, stream=True, follow_redirects=False)
+            if response.next_request is None:
+                return response
+            response.close()
+            request = response.next_request  # httpx drops `Authorization` for another origin
+            if request.url.scheme != "https":
+                raise LayoutError("the registry redirected to a URL that is not https")
+        raise LayoutError("the registry redirected too many times")
 
     def _authenticate(self, response: httpx.Response) -> bool:
         header = response.headers.get("www-authenticate", "")
@@ -161,7 +169,7 @@ class _Registry:
         realm = fields.pop("realm", None)
         if realm is None or not realm.startswith("https://"):
             return False
-        answer = self._client.get(realm, params=fields)
+        answer = self._client.get(realm, params=fields, follow_redirects=False)
         if answer.status_code != 200:
             return False
         body = answer.json()
@@ -254,14 +262,22 @@ def build_layout(
     `limit` bounds the archive's size in bytes (the provider's `limits.image_layout_bytes`); the
     manifests name every blob's size, so an image over it raises `LayoutTooLarge` before a blob is
     downloaded. Raises `LayoutError` when the image cannot be read or a blob does not match its
-    digest."""
+    digest.
+
+    The registry chooses where its redirects and its token endpoint lead, so every request goes
+    through one client, which decides what may be dialed: `client`, or by default one that dials
+    public addresses only (`public_transport.public_sync_client`)."""
     if not _DIGEST.fullmatch(digest):
         raise LayoutError("the digest is not sha256:<64 hex digits>")
     host, repository = split_reference(reference)
     import httpx  # noqa: PLC0415  # pylint: disable=import-outside-toplevel,redefined-outer-name
 
+    from sandbox_provider_spec.v1.public_transport import (  # noqa: PLC0415  # pylint: disable=import-outside-toplevel
+        public_sync_client,
+    )
+
     own = client is None
-    http = client or httpx.Client(timeout=60.0)
+    http = client or public_sync_client(timeout=60.0)
     file: BinaryIO | None = None
     layout: Layout | None = None
     try:

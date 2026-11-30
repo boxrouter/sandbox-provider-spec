@@ -14,8 +14,16 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import socket
+from collections.abc import Sequence
+from typing import Any
 
-__all__ = ["AddressRefused", "is_public", "public_addresses", "reachable_address"]
+__all__ = [
+    "AddressRefused",
+    "is_public",
+    "public_addresses",
+    "public_addresses_sync",
+    "reachable_address",
+]
 
 # Some cloud-local services use otherwise globally routable or ULA addresses.
 # AWS reserves fd00:ec2::/32 for host services; Azure's platform VIP is fixed.
@@ -70,6 +78,20 @@ async def public_addresses(host: str, port: int, timeout: float | None = None) -
         answers = await asyncio.get_running_loop().getaddrinfo(
             host, port, type=socket.SOCK_STREAM, proto=socket.IPPROTO_TCP
         )
+    return _all_public(answers)
+
+
+def public_addresses_sync(host: str, port: int, timeout: float | None = None) -> tuple[str, ...]:
+    """`public_addresses` for a caller with no event loop. The system resolver alone bounds the
+    lookup: `timeout` is not applied to it."""
+    del timeout
+    return _all_public(
+        socket.getaddrinfo(host, port, type=socket.SOCK_STREAM, proto=socket.IPPROTO_TCP)
+    )
+
+
+def _all_public(answers: Sequence[tuple[Any, ...]]) -> tuple[str, ...]:
+    """The addresses of a name's `getaddrinfo` answers, refused together unless all are public."""
     addresses = [str(answer[4][0]) for answer in answers]
     if not 0 < len(addresses) <= _MAX_ANSWERS or not all(map(is_public, addresses)):
         raise AddressRefused("The destination is not at public addresses only.")

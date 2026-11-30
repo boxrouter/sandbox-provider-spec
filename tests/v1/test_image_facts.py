@@ -9,6 +9,7 @@ import dataclasses
 import hashlib
 import io
 import json
+import socket
 import tarfile
 import tempfile
 import tracemalloc
@@ -18,6 +19,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, ClassVar
 
+import httpcore
 import httpx
 import pytest
 import yaml
@@ -624,6 +626,36 @@ def test_the_tester_builds_an_oci_layout_of_a_public_image_by_digest() -> None:
     assert len([name for name in names if name.startswith("blobs/sha256/")]) == 4
     assert all("/v2/team/app/" in path for path in registry.paths)
     assert not any("1111" in path for path in registry.paths)  # the other platform is not read
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        b"307 Temporary Redirect\r\nLocation: https://inside.test/v2/blob",
+        b'401 Unauthorized\r\nWWW-Authenticate: Bearer realm="https://inside.test/token"',
+        b"307 Temporary Redirect\r\nLocation: http://reg.test/v2/blob",
+    ],
+    ids=["a-redirect-inward", "a-token-realm-inward", "a-redirect-to-plain-http"],
+)
+def test_a_registry_cannot_lead_the_layout_off_public_https(
+    answer: bytes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    names = {"reg.test": "93.184.216.34", "inside.test": "127.0.0.1"}
+    monkeypatch.setattr(
+        socket,
+        "getaddrinfo",
+        lambda host, port, *_args, **_kwargs: [(socket.AF_INET, 1, 6, "", (names[host], port))],
+    )
+    dialed: list[str] = []
+
+    def connect(_self: object, host: str, *_args: object, **_kwargs: object) -> object:
+        dialed.append(host)
+        return httpcore.MockStream([b"HTTP/1.1 " + answer + b"\r\nContent-Length: 0\r\n\r\n"])
+
+    monkeypatch.setattr(httpcore.SyncBackend, "connect_tcp", connect)
+    with pytest.raises(LayoutError):
+        build_layout("reg.test/team/app", "sha256:" + "22" * 32, limit=1 << 20)
+    assert dialed == ["93.184.216.34"]  # the registry's public address, and nothing after it
 
 
 def _layout_of(data: bytes) -> Layout:

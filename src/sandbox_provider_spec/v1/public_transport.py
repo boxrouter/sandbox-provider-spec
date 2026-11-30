@@ -2,28 +2,44 @@
 # SPDX-License-Identifier: Apache-2.0
 """Connections that dial only what `public_network.public_addresses` answers.
 
-`PublicNetworkBackend` is that check for an `httpcore` connection pool, and `connect_websocket`
-for a WebSocket. Each checks once, when it opens a connection, so a request on a pooled
-connection pays nothing. The addresses are tried in the resolver's order within the one connect
-timeout, and TLS still verifies the host name. This module needs the `http` extra.
+`PublicNetworkBackend` is that check for an `httpcore` connection pool, `public_sync_client`
+for a caller with no event loop, and `connect_websocket` for a WebSocket. Each checks once, when
+it opens a connection, so a request on a pooled connection pays nothing. The addresses are tried
+in the resolver's order within the one connect timeout, and TLS still verifies the host name.
+This module needs the `http` extra.
 """
 
 from __future__ import annotations
 
 import asyncio
+import time
 from collections.abc import Awaitable, Callable, Iterable, Iterator, Sequence
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urlsplit
 
 import httpcore
 import websockets.asyncio.client
 
-from sandbox_provider_spec.v1.public_network import AddressRefused, public_addresses
+from sandbox_provider_spec.v1.public_network import (
+    AddressRefused,
+    public_addresses,
+    public_addresses_sync,
+)
 
-__all__ = ["PublicNetworkBackend", "RefusedConnection", "connect_websocket"]
+if TYPE_CHECKING:
+    import httpx
+
+__all__ = [
+    "PublicNetworkBackend",
+    "RefusedConnection",
+    "connect_websocket",
+    "public_sync_client",
+]
 
 #: Answers the addresses to dial for a host and port, or raises `OSError` to refuse.
 Addresses = Callable[[str, int], Awaitable[Sequence[str]]]
+#: `Addresses` for a caller with no event loop, which also takes the seconds the lookup may take.
+SyncAddresses = Callable[[str, int, float | None], Sequence[str]]
 
 
 class RefusedConnection(httpcore.ConnectError):
@@ -36,13 +52,12 @@ def _attempts(
     """Each address in turn with the seconds it may take of `seconds`: half of what is left while
     another address follows, so that one that never answers leaves time for the next, and all of
     it for the last."""
-    loop = asyncio.get_running_loop()
-    deadline = None if seconds is None else loop.time() + seconds
+    deadline = None if seconds is None else time.monotonic() + seconds
     for index, address in enumerate(addresses):
         if deadline is None:
             yield address, None
             continue
-        left = deadline - loop.time()
+        left = deadline - time.monotonic()
         if left <= 0:
             return
         yield address, left if index == len(addresses) - 1 else left / 2
@@ -100,6 +115,61 @@ class PublicNetworkBackend(httpcore.AsyncNetworkBackend):
 
     async def sleep(self, seconds: float) -> None:
         await self._backend.sleep(seconds)
+
+
+class _PublicSyncBackend(httpcore.NetworkBackend):  # pylint: disable=abstract-method
+    """`PublicNetworkBackend` for a caller with no event loop, dialing what `addresses` answers.
+    It opens TCP connections only: a Unix socket stays the base class's refusal."""
+
+    def __init__(self, addresses: SyncAddresses) -> None:
+        self._addresses = addresses
+        self._backend = httpcore.SyncBackend()
+
+    def connect_tcp(
+        self,
+        host: str,
+        port: int,
+        timeout: float | None = None,
+        local_address: str | None = None,
+        socket_options: Iterable[httpcore.SOCKET_OPTION] | None = None,
+    ) -> httpcore.NetworkStream:
+        started = time.monotonic()
+        try:
+            addresses = self._addresses(host, port, timeout)
+        except AddressRefused as error:
+            raise RefusedConnection(str(error)) from error
+        except OSError as error:
+            raise httpcore.ConnectError(str(error)) from error
+        left = None if timeout is None else timeout - (time.monotonic() - started)
+        failure: Exception = httpcore.ConnectTimeout("The connection timed out.")
+        for address, seconds in _attempts(addresses, left):
+            try:
+                return self._backend.connect_tcp(
+                    address,
+                    port,
+                    timeout=seconds,
+                    local_address=local_address,
+                    socket_options=socket_options,
+                )
+            except (httpcore.ConnectError, httpcore.ConnectTimeout) as error:
+                failure = error
+        raise failure
+
+
+def public_sync_client(
+    *, timeout: float, addresses: SyncAddresses = public_addresses_sync
+) -> httpx.Client:
+    """An `httpx.Client` that dials only what `addresses` answers, by default public addresses
+    only. It connects directly, never through an environment proxy, and every connection it opens
+    is checked, a redirect's included. `addresses` raises `OSError` to refuse."""
+    import httpx  # noqa: PLC0415  # pylint: disable=import-outside-toplevel,redefined-outer-name
+
+    client = httpx.Client(timeout=timeout, trust_env=False)
+    # Only where it dials changes. The attribute is private to httpx and httpcore, which are
+    # pinned; a test that a refused address is not dialed fails if it moves.
+    pool = client._transport._pool  # type: ignore[attr-defined]  # pylint: disable=protected-access,no-member
+    pool._network_backend = _PublicSyncBackend(addresses)  # pylint: disable=protected-access
+    return client
 
 
 class _LinkConnect(websockets.asyncio.client.connect):
