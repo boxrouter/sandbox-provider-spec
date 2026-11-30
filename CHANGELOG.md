@@ -3,6 +3,12 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.2 — 2026-11-30
+
+- `sandbox_provider_spec.v1.command_group` is the one way a provider package ends a command inside a sandbox: the
+  command runs in a process group of its own, with nothing beside it, and a second command ends that group (`TERM`,
+  then `KILL` 5 seconds later) when the caller's clock passes the limit, or on a cancel.
+
 ## 0.10.1 — 2026-11-30
 
 - Provider API `run`: `output_limit_bytes` states what an absent field means — the schema's
