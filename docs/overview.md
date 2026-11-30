@@ -1,6 +1,6 @@
 # What SPS Is
 
-A **sandbox** is an isolated machine that an agent or a program controls through an API to run commands, read and write files, and run background processes. Every sandbox in the specification is Linux today, and the specification is built so that other operating systems can be added without changing anything a Linux provider or client relies on.
+A **sandbox** is an isolated machine that an agent or a program controls through an API to run commands, read and write files, and run background processes. Every sandbox in the specification is Linux today, and the specification is built so that other operating systems and other kinds of agent machine can be added without changing anything a Linux provider or client relies on.
 
 Many cloud providers offer sandboxes. At the surface, their interfaces look similar: you create a machine, run a command, copy files in and out, and stop or destroy the machine. Underneath, providers differ in the guarantees that code relies on. On one provider, pausing a sandbox keeps running processes in memory; on another, pausing keeps only the files on disk. One provider's outbound network allowlist accepts domain names; another accepts only IPv4 addresses.
 

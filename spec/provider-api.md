@@ -221,6 +221,10 @@ the exact bytes of each stream as `stdout_base64` and `stderr_base64`, and its `
   `invalid_request` are the caller's faults, so they may answer only a request that is itself too
   large — never a command that ran: a provider that cannot bound the output answers its own
   `provider_error`, outcome `unknown`.
+- With `output_limit_bytes` absent, a provider **SHOULD** keep up to 16777216 bytes (16 MiB) <!-- rule: provider-api/output-absent-limit -->
+  of each stream and **MAY** keep less, never under 524288 bytes or under
+  `limits.output_bytes` when that is smaller; a stream it cut short carries its `truncated`
+  flag true.
 - `stdout` and `stderr` in `text` output **MUST** be the UTF-8 decoding of the bytes the command <!-- rule: provider-api/run-text-utf8 -->
   wrote, with invalid bytes replaced by U+FFFD and multi-byte characters never split: the text of
   the stream is the stream.
@@ -462,9 +466,12 @@ leaves out whole. These changes therefore need a 2.0:
   concluded from the words it knows.
 
 Every class in 1.x is a Linux sandbox today, and the API is built so that another operating system
-can be added without changing anything a Linux provider or client relies on. A class states its
-operating system in `os`: 1.x defines only `linux`, and a class that leaves `os` out runs Linux. A later minor may define another
-value without breaking a consumer written before it, because such a consumer never reads that class.
+or another kind of agent machine can be added without changing anything a Linux provider or
+client relies on. A class states its operating system in `os`: 1.x defines only `linux`, and a
+class that leaves `os` out runs Linux. A later minor may define another
+value without breaking a consumer written before it, because such a consumer never reads that
+class. A version that describes another kind of machine does so under the same additive rule,
+as an optional word a consumer of this version does not read (specification section 13).
 
 - A consumer **MUST** leave out every class whose `os` is a value that it does not define, before <!-- rule: provider-api/other-systems-left-out -->
   it checks or reads anything else in the class: it does not route a request to it, choose it for

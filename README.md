@@ -50,7 +50,7 @@ A minor release only adds: nothing that a provider does becomes wrong in a later
 - Resource facts, sections, knobs, and new values in existing word lists.
 - Price items, units, and price rules.
 - Kinds of provider time and types of terminal message.
-- A class for another operating system, which is never `default`.
+- A class for another operating system or another kind of agent machine, which is never `default`.
 
 A minor may also require an operation that an earlier minor left optional, only of a provider whose discovery states that minor or a later one: `spec_version` `1.1` requires `cost`.
 

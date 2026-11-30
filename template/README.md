@@ -19,7 +19,8 @@ not claim two additions that a provider with the means may add: running as a nam
 (`user_selection`) and exact output bytes (`run.base64`); `docs/implement.md` says how.
 
 Every class an adapter lists is a Linux sandbox (`docs/implement.md` says why): leave out
-machines for other operating systems until the specification defines them.
+machines for other operating systems or other kinds of agent machine until the specification
+defines them.
 
 To ship a real provider, copy this directory and rename its Python package and distribution
 in `pyproject.toml`. Set the provider entry-point key there and `provider_id` in

@@ -70,8 +70,9 @@ credits for, a sandbox whose provider states no cost. Reporting the quantities e
 from your own usage records, is enough ([Cost](docs/implement.md#cost)).
 
 A declaration and its adapter describe the provider's Linux sandboxes only. A provider that
-also offers macOS, Windows, Android or iOS machines leaves those classes out for now; open an
-issue before adding one (see [section 13](spec/spec.md#13-where-the-specification-stops)).
+also offers macOS, Windows, Android or iOS machines, or agent machines of another kind,
+leaves those classes out for now; open an issue before adding one (see
+[section 13](spec/spec.md#13-where-the-specification-stops)).
 
 1. **Choose a conformance path.** Use an installed adapter or HTTP consumer runner, or
    optionally add an independent native driver. A declaration may rely entirely on

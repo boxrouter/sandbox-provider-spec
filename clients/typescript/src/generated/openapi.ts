@@ -1214,7 +1214,7 @@ export type RunRequest = {
      */
     timeout_ms?: number;
     /**
-     * Bytes kept per stream, at most `limits.output_bytes`.
+     * Bytes kept per stream, at most `limits.output_bytes`. Absent, the provider chooses: it SHOULD keep up to 16777216 bytes (16 MiB) per stream and MAY keep less, never under 524288 bytes or under `limits.output_bytes` when that is smaller. A stream it cut short carries its `truncated` flag true (rule `provider-api/output-absent-limit`).
      */
     output_limit_bytes?: number;
     /**

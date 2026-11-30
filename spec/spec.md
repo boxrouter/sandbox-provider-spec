@@ -441,22 +441,25 @@ built on an earlier candidate reads them as words its version does not define.
   isolation facts (`kernel`, `inbound_from_sandboxes` and the loopback baseline rule), and it quotes what a provider says about keeping a sandbox's content
   (`data_retention`) and the audits it holds (`compliance`) without verifying either. Each
   user owns their security model.
-- **Operating systems.** Every sandbox in the specification is Linux today: the baseline
-  assumes a POSIX system with `bash` and `python3`, so a provider that also offers machines
-  with another operating system declares only its Linux sandboxes. The specification is
-  built so that other operating systems can be added without changing anything a Linux
-  provider or client relies on. Runtimes that run only code compiled for them, such as
-  WebAssembly components and JavaScript isolates, grant capabilities per interface instead,
-  and so are a different kind of sandbox from the ones this specification describes; so are
-  the controls an agent harness applies to processes on its own host.
+- **Operating systems and kinds of agent machine.** Every sandbox in the specification is
+  Linux today: the baseline assumes a POSIX system with `bash` and `python3`, so a provider
+  that also offers machines of another kind declares only its Linux sandboxes. The
+  specification is built so that a later version can add another operating system — macOS,
+  Windows, Android, iOS or any other — or another kind of agent machine entirely, without
+  changing anything a Linux provider or client relies on. Runtimes that run only code
+  compiled for them, such as WebAssembly components and JavaScript isolates, grant
+  capabilities per interface, and the controls an agent harness applies to processes on its
+  own host: this version does not describe those machines, and a later version may, under
+  the same additive rules.
 
   Whatever a later version adds for another operating system or another kind of machine,
   these two rules already hold, so that it can only add:
 
-  - A class, declaration or request that names no operating system means Linux. <!-- rule: scope/linux-is-the-default -->
-  - A version that lets a sandbox be another operating system **MUST** add that as an optional <!-- rule: scope/other-systems-are-additive -->
-    word whose absence means Linux, and **MUST NOT** change what a class, declaration or
-    request that names none means.
+  - A class, declaration or request that names no operating system or machine kind means <!-- rule: scope/linux-is-the-default -->
+    Linux.
+  - A version that lets a sandbox be another operating system or another kind of machine <!-- rule: scope/other-systems-are-additive -->
+    **MUST** add that as an optional word whose absence means Linux, and **MUST NOT** change
+    what a class, declaration or request that names none means.
 - **Account quotas.** How many sandboxes an account may run at once, and how fast it may
   create them, belong to the account and change on request. Whoever holds the account knows
   its own.
