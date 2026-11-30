@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.9.10 — 2026-11-30
+
+- New module `sandbox_provider_spec.v1.testing`: checks that a provider package runs in its own tests, over its own fake of the platform. `assert_stated_asks_change_no_call` fails a package whose `create` makes other calls, when it asks the yes-or-no resource facts that its class states `true`, than a plain `create` makes.
+
 ## 0.9.9 — 2026-11-30
 
 - The implementer guide no longer states which asks a router sends. Its "Stated facts" paragraph links to Provider API section 4, which holds that rule, and still says that a package must not attach extra provider work to a fact being asked.
