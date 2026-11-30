@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import shutil
 import signal
 import subprocess
 import time
@@ -96,24 +95,25 @@ def test_a_signal_that_ends_the_program_adds_nothing_to_its_standard_error() -> 
     assert (held.returncode, out, err) == (128 + signal.SIGKILL, "", "")
 
 
-def sudo_without_a_password() -> bool:
-    if os.getuid() == 0 or shutil.which("sudo") is None:
-        return False
-    return subprocess.run(["sudo", "-n", "true"], capture_output=True, check=False).returncode == 0
-
-
-@pytest.mark.skipif(
-    not sudo_without_a_password(), reason="needs a user, not root, with passwordless sudo"
-)
-def test_a_stop_ends_another_users_process_that_ignores_term() -> None:
-    """The program is `sudo`, which the stop's own user may signal, and root's shell below it,
-    which it may not: a plain `kill` of the group reaches the first alone, and succeeds."""
+def test_a_stop_signals_the_group_through_sudo_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A group can hold another user's processes, and a plain `kill` that reaches only some of a
+    group still succeeds. So each signal goes through `sudo`, with the `kill` of the shell that
+    `sudo` starts. The `sudo` here records its call and runs it as this test's user."""
+    log = tmp_path / "sudo.log"
+    sudo = tmp_path / "sudo"
+    sudo.write_text(f'#!/bin/sh\nshift\necho "$*" >>{log}\nexec "$@"\n')
+    sudo.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
     run_id = uuid.uuid4().hex
-    held = start("""exec sudo -n sh -c "trap '' TERM; echo \\$\\$; exec sleep 30" """, run_id)
-    roots = child_of(held)
+    held = start("trap '' TERM; echo $$; exec sleep 30", run_id)
+    program = child_of(held)
     assert stop(run_id)
     assert held.wait(timeout=2) == -signal.SIGTERM
-    assert gone(roots, within_s=7)
+    assert gone(program, within_s=7)  # it ignores TERM, so the KILL through `sudo` ended it
+    for sent in ("TERM", "KILL"):
+        assert f'sh -c kill -s "$@" kill {sent} -- -{program}' in log.read_text().splitlines()
 
 
 def test_run_to_limit_stops_only_a_command_that_has_not_answered() -> None:
