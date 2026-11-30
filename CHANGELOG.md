@@ -3,6 +3,10 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.10.27 — 2026-11-30
+
+- Refreshed provider reports from the prober.
+
 ## 0.10.26 — 2026-11-30
 
 - A request refused for a half-stated switchable `network_lockdown` now says how to correct it in one
