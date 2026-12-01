@@ -6,7 +6,7 @@ Every gate and fact the [Sandbox Provider Specification](spec.md) defines: its k
 what each means, and the rules a provider follows when its declaration offers it. The
 [overview of the gates](spec.md#6-gates) says how requests use them; the words
 **MUST**, **SHOULD** and **MAY** are used as [section 2](spec.md#2-conventions) of the
-specification says.
+specification says. Every gate, knob and fact in this version is defined for Linux.
 
 ## Gates
 

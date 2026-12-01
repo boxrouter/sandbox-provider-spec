@@ -1291,24 +1291,24 @@ def to_json(value: object) -> Json:
     return data
 
 
-#: The one operating system that 1.x defines (provider-api section 13): a class that names none in
-#: `os` runs it.
+#: The one system that 1.x defines (provider-api section 13): a class that names none in `system`
+#: runs it.
 LINUX = "linux"
 
 
 def _runs_linux(item: object) -> bool:
-    return not isinstance(item, Mapping) or item.get("os", LINUX) == LINUX
+    return not isinstance(item, Mapping) or item.get("system", LINUX) == LINUX
 
 
 def _linux_only(cls: type, data: object) -> object:
     """`data` as a 1.x reader reads it (rule `provider-api/other-systems-left-out`): a discovery
-    without the classes that name an operating system other than Linux, taken out before the
+    without the classes that name a system other than Linux, taken out before the
     schema check so that nothing a later minor adds to such a class can refuse the document. A
     single class that names one is refused, as is a discovery that has no other class."""
     if cls is SandboxClass and not _runs_linux(data):
         assert isinstance(data, Mapping)
         raise WireError(
-            f"not a valid SandboxClass: os: {data['os']!r} is not an operating system this "
+            f"not a valid SandboxClass: system: {data['system']!r} is not a system this "
             "version defines"
         )
     if cls is not Discovery or not isinstance(data, Mapping):
@@ -1319,13 +1319,13 @@ def _linux_only(cls: type, data: object) -> object:
     for item in classes:
         if not _runs_linux(item) and item.get("id") == "default":
             raise WireError(
-                "not a valid Discovery: classes: `default` names an operating system other than "
+                "not a valid Discovery: classes: `default` names a system other than "
                 "Linux, which this version does not define"
             )
     kept = [item for item in classes if _runs_linux(item)]
     if not kept:
         raise WireError(
-            "not a valid Discovery: classes: every class names an operating system other than "
+            "not a valid Discovery: classes: every class names a system other than "
             "Linux, and this version reads only Linux classes"
         )
     return {**data, "classes": kept}
@@ -1342,7 +1342,7 @@ def from_json(cls: type[T], data: object, *, strict: bool = False) -> T:
     """The 1.0 value of a JSON document. Raises `WireError` when the document does not fit the
     schema of `cls`.
 
-    A discovery class that names an operating system other than Linux is left out (rule
+    A discovery class that names a system other than Linux is left out (rule
     `provider-api/other-systems-left-out`). A result is read as a later minor may write it (rule
     `provider-api/unknown-words-left-out`): a field that this version does not define is left
     out, and so is the narrowest unit that holds a word that it does not define. A request is

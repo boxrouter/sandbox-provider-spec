@@ -189,8 +189,8 @@ async function readText(response: Response, limit: number): Promise<string> {
 
 /** Whether a discovery class is one that this version reads: it runs Linux, which is the default. */
 function runsLinux(sandboxClass: unknown): boolean {
-  const os = (sandboxClass as { os?: unknown } | null)?.os;
-  return os === undefined || os === "linux";
+  const system = (sandboxClass as { system?: unknown } | null)?.system;
+  return system === undefined || system === "linux";
 }
 
 /** A stream that passes `source` through and fails unless it carries exactly `size` bytes. */
@@ -367,7 +367,7 @@ export class SpsClient {
   // --- required operations --------------------------------------------------------------------
 
   /**
-   * `GET /v1/discovery`: what this account can create, and the prices. A class for another operating
+   * `GET /v1/discovery`: what this account can create, and the prices. A class for another
    * system than Linux is left out (rule `provider-api/other-systems-left-out`).
    */
   async discovery(): Promise<Api.Discovery> {

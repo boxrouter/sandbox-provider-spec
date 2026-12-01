@@ -471,20 +471,20 @@ def test_the_rows_pass_through_the_served_app() -> None:
 
 
 def test_a_non_linux_default_never_reaches_a_sandbox() -> None:
-    """The schema's `default`+`os` guard fails a `default` class that names another os."""
+    """The schema's `default`+`system` guard fails a `default` class that names another system."""
     data = json.loads((EXAMPLES / "Discovery.json").read_text("utf-8"))
-    data["classes"][0]["os"] = "macos"
+    data["classes"][0]["system"] = "macos"
     with pytest.raises(WireError):
         from_json(Discovery, data)
 
 
 def test_a_non_linux_routed_class_is_left_out_unread() -> None:
-    """A class that names another `os` is dropped at the wire, so it can carry no `routed`
+    """A class that names another `system` is dropped at the wire, so it can carry no `routed`
     a reader would honor."""
     data = json.loads((EXAMPLES / "Discovery.json").read_text("utf-8"))
     mac = dict(data["classes"][0])
     mac["id"] = "mac"
-    mac["os"] = "macos"
+    mac["system"] = "macos"
     mac["routed"] = True
     data["classes"].append(mac)
     found = from_json(Discovery, data)

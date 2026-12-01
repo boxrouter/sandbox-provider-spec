@@ -2713,14 +2713,13 @@ components:
           type: string
           minLength: 1
           description: The display name.
-        os:
+        system:
           type: string
           pattern: ^[a-z][a-z0-9_]{0,31}$
           default: linux
-          description: The operating system that a sandbox of this class runs. 1.x defines only `linux`, which is also what
-            a class that leaves the field out runs. A reader leaves out a class that names a value it does not define, before
-            it checks or reads anything else in the class (rule `provider-api/other-systems-left-out`), so a later minor can
-            add another system without changing what any consumer does with the classes it reads.
+          description: The system of the class's sandboxes, which names the baseline they meet. 1.x defines only `linux`,
+            which is also what a class that leaves the field out runs. A reader leaves out a class that names a value it does
+            not define, before it reads anything else in the class (rule `provider-api/other-systems-left-out`).
         routed:
           type: boolean
           default: false
@@ -2977,9 +2976,9 @@ components:
             if:
               type: object
               required:
-              - os
+              - system
               properties:
-                os:
+                system:
                   not:
                     const: linux
             then:
@@ -2990,9 +2989,9 @@ components:
                 properties:
                   id:
                     const: default
-              description: 'A class for an operating system that this version does not define. A reader leaves it out unread
-                (rule `provider-api/other-systems-left-out`), so nothing in it is checked here — except `id`: `default` names
-                a Linux class, so a class for another system may not carry it.'
+              description: 'A class for a system that this version does not define. A reader leaves it out unread (rule `provider-api/other-systems-left-out`),
+                so nothing in it is checked here — except `id`: `default` names a Linux class, so a class for another system
+                may not carry it.'
             else:
               $ref: '#/components/schemas/SandboxClass'
           description: The sandbox classes that this account can use.

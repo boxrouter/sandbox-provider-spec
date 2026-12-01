@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: BoxRouter, Inc.
 # SPDX-License-Identifier: Apache-2.0
-"""A discovery class that names an operating system other than Linux is left out by every reader
+"""A discovery class that names a system other than Linux is left out by every reader
 of this package (Provider API section 13), so a later minor can add one without a consumer of
 this version routing to it, testing it or refusing the document."""
 
@@ -37,7 +37,7 @@ def _other_system_class() -> dict[str, Any]:
     larger size, a section the Linux classes do not claim, a resource fact and a class field that
     this version does not define."""
     other: dict[str, Any] = copy.deepcopy(_example_discovery()["classes"][0])
-    other.update(id="mac", name="macOS machine", os="macos", future_field={"any": "value"})
+    other.update(id="mac", name="macOS machine", system="macos", future_field={"any": "value"})
     other["resources"] = {**other["resources"], "sizes": [{"cpu": 12, "memory_mib": 65536}]}
     other["resources"]["default_size"] = {"cpu": 12, "memory_mib": 65536}
     other["resources"]["xcode_versions"] = ["16.4"]
@@ -49,7 +49,7 @@ def discovery_document() -> dict[str, Any]:
     """A valid 1.1 discovery whose `default` names no system, a class that names `linux`, and the
     other-system class first."""
     document = _example_discovery()
-    explicit = {**copy.deepcopy(document["classes"][0]), "id": "linux-vm", "os": "linux"}
+    explicit = {**copy.deepcopy(document["classes"][0]), "id": "linux-vm", "system": "linux"}
     document["classes"] = [_other_system_class(), document["classes"][0], explicit]
     return document
 
@@ -63,6 +63,35 @@ def test_the_codec_reads_only_the_linux_classes_of_a_discovery() -> None:
 
 
 @pytest.mark.rule("provider-api/other-systems-left-out")
+def test_a_class_that_names_another_system_is_left_out() -> None:
+    """`system` names an operating system or another kind of agent machine: a class that names
+    `browser` is left out exactly as one that names `macos`."""
+    document = discovery_document()
+    document["classes"][1] = {
+        **copy.deepcopy(document["classes"][1]),
+        "id": "browser-session",
+        "system": "browser",
+    }
+
+    found = from_json(Discovery, document)
+
+    assert [item.id for item in found.classes] == ["linux-vm"]
+
+
+@pytest.mark.rule("provider-api/other-systems-left-out")
+def test_a_default_class_for_another_system_is_refused() -> None:
+    """`default` names the Linux class a request with no class gets, so it never names another
+    system."""
+    document = discovery_document()
+    document["classes"][1]["system"] = "macos"
+
+    with pytest.raises(WireError) as raised:
+        from_json(Discovery, document)
+
+    assert "`default`" in str(raised.value)
+
+
+@pytest.mark.rule("provider-api/other-systems-left-out")
 def test_a_discovery_with_no_linux_class_is_refused_with_the_reason() -> None:
     document = discovery_document()
     document["classes"] = [_other_system_class()]
@@ -71,7 +100,7 @@ def test_a_discovery_with_no_linux_class_is_refused_with_the_reason() -> None:
         from_json(Discovery, document)
 
     assert str(raised.value) == (
-        "not a valid Discovery: classes: every class names an operating system other than "
+        "not a valid Discovery: classes: every class names a system other than "
         "Linux, and this version reads only Linux classes"
     )
 
@@ -81,7 +110,7 @@ def test_a_single_other_system_class_is_refused() -> None:
         from_json(SandboxClass, _other_system_class())
 
     assert str(raised.value) == (
-        "not a valid SandboxClass: os: 'macos' is not an operating system this version defines"
+        "not a valid SandboxClass: system: 'macos' is not a system this version defines"
     )
 
 

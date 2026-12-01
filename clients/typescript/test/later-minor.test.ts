@@ -58,15 +58,16 @@ test("a later minor's enum value, fact, section and price item reach the caller 
   assert.equal(open.length, 6);
 });
 
-test("discovery leaves out a class for another operating system", async () => {
+test("discovery leaves out a class for another system", async () => {
   const classes = [
     { id: "default" },
-    { id: "stated", os: "linux" },
-    { id: "mac", os: "macos", a_later_field: true },
-    { id: "none", os: null },
+    { id: "stated", system: "linux" },
+    { id: "mac", system: "macos", a_later_field: true },
+    { id: "browser", system: "browser" },
+    { id: "none", system: null },
   ];
   const discovery = await client(json({ classes })).discovery();
-  assert.deepEqual(discovery.classes, [{ id: "default" }, { id: "stated", os: "linux" }]);
+  assert.deepEqual(discovery.classes, [{ id: "default" }, { id: "stated", system: "linux" }]);
 });
 
 test("a later provider time kind and result field reach the caller unchanged", async () => {

@@ -107,6 +107,8 @@ evidence:
 | `x-<provider>` | no | What this specification does not define. |
 | `evidence` | yes | The evidence for every value other than `unknown`: see [Evidence](#evidence). |
 
+In this version, every declaration describes a Linux class.
+
 An omitted `class` remains omitted in the declaration and has the bare provider name as its
 declaration identity. The reference matcher's route result resolves that usable declaration to
 class `default`; it does not rewrite the declaration or its report identity. Reports for an

@@ -465,26 +465,25 @@ leaves out whole. These changes therefore need a 2.0:
 - a new meaning for a word that 1.x already defines, or a new word that narrows what a consumer
   concluded from the words it knows.
 
-Every class in 1.x is a Linux sandbox today, and the API is built so that another operating system
-or another kind of agent machine can be added without changing anything a Linux provider or
-client relies on. A class states its operating system in `os`: 1.x defines only `linux`, and a
-class that leaves `os` out runs Linux. A later minor may define another
-value without breaking a consumer written before it, because such a consumer never reads that
-class. A version that describes another kind of machine does so under the same additive rule,
-as an optional word a consumer of this version does not read (specification section 13).
+Every class in 1.x is a Linux sandbox today. A class states its system in `system`: 1.x defines
+only `linux`, and a class that leaves `system` out runs Linux. A class never mixes systems.
+Every rule in this document is stated for Linux classes, and discovery's provider-wide `limits`
+describe them. A later minor may add another system only where a consumer of an earlier minor
+stays correct on every surface it reads (specification rule `scope/new-baseline-complete`);
+otherwise that system needs an opt-in binding or a new major.
 
-- A consumer **MUST** leave out every class whose `os` is a value that it does not define, before <!-- rule: provider-api/other-systems-left-out -->
+- A consumer **MUST** leave out every class whose `system` is a value that it does not define, before <!-- rule: provider-api/other-systems-left-out -->
   it checks or reads anything else in the class: it does not route a request to it, choose it for
   a request that names no class, test it, price it, or count its operations, sections or prices
   as the provider's.
 - A router **MUST** keep every route that a `preferences` pin, a ready-made image, a <!-- rule: provider-api/routed-in-class -->
   `router_volume`, a `match` answer or a `nearest` change can reach behind the class the request
-  names, `default` when the request names none, so a request that names no operating system never
+  names, `default` when the request names none, so a request that names no system never
   reaches another one.
 
-A class whose `os` is not `linux` is never `default`, so a `create` that names no class gets a Linux
-sandbox. A consumer that chooses among classes by their facts, as a router does, chooses only among
-the classes it read, so a request that names no operating system never reaches another one. A
+A class whose `system` is not `linux` is never `default`, so a `create` that names no class gets a
+Linux sandbox. A consumer that chooses among classes by their facts, as a router does, chooses only
+among the classes it read, so a request that names no system never reaches another one. A
 discovery whose every class names another system offers such a consumer nothing, and it treats the
 document as one it cannot use.
 
@@ -1067,10 +1066,12 @@ volume, `env_from_secrets` values of saved secrets, and `build_context_id` a sto
 - On a routed class, a mutation repeated with the same `Idempotency-Key` and the same body within <!-- rule: provider-api/routed-idempotent-mutations -->
   24 hours **MUST NOT** repeat its effect and **MUST** return the first result; with another body
   it is `conflict`.
-- Every route behind one routed class **MUST** run the class's `os`: a router never puts routes of <!-- rule: provider-api/routed-default-linux -->
+- Every route behind one routed class **MUST** run the class's `system`: a router never puts routes of <!-- rule: provider-api/routed-default-linux -->
   two systems behind one class, and a routed class named `default` runs Linux, so a `create` that
   names no class gets a Linux sandbox. A router that adds another system adds another routed class
   for it.
+- A provider **MUST NOT** change the system of a class id while it keeps any sandbox, snapshot, <!-- rule: provider-api/class-system-stable -->
+  prepared image or report of that class.
 - A class that is not routed **MUST** refuse a `create` that carries `prepaid_hold`, <!-- rule: provider-api/router-create-fields-refused -->
   `registry_credentials`, `build_context_id`, `env_from_secrets` or `router_volume`, and create
   nothing; a provider with no routed class **MUST** refuse a `destroy` that carries

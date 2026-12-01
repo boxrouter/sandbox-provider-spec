@@ -83,6 +83,7 @@ rules about matching by the test vectors of the reference matcher
 | --- | --- |
 | **Provider** | A service that creates sandboxes through its own API. |
 | **Class** | A kind of sandbox a provider offers that differs wholesale from its others, such as containers and virtual machines. Each class has its own declaration. |
+| **System** | The kind of machine a class's sandboxes are. It names the baseline they meet. This version defines one system, `linux`. A class, declaration or request that names no system means `linux`. |
 | **Plan** | What an account buys from a provider. A provider's **best generally available plan** is the highest plan anyone can buy without a sales conversation, a support request or beta access. |
 | **Baseline** | What every provider does, natively and the same way. A request never asks for it. |
 | **Gate** | An optional feature. A provider offers it or does not. |
@@ -167,8 +168,9 @@ stopped one look the same from inside; they differ in the operation that brings 
 
 ## 5. Baseline
 
-What every provider does, natively and the same way. A request never asks for it, and a
-declaration never states it: a provider passes the baseline tests or it does not.
+What every provider does, natively and the same way, in every class it offers. A request never
+asks for it, and a declaration never states it: each class passes the baseline tests or it does
+not ([matching](matching.md)). This version defines the baseline of one system, Linux.
 
 - A provider **MUST** create a sandbox with the environment variables it is given, and let a <!-- rule: baseline/lifecycle -->
   program get the sandbox, find it among the account's sandboxes and destroy it. A variable the
@@ -441,25 +443,29 @@ built on an earlier candidate reads them as words its version does not define.
   isolation facts (`kernel`, `inbound_from_sandboxes` and the loopback baseline rule), and it quotes what a provider says about keeping a sandbox's content
   (`data_retention`) and the audits it holds (`compliance`) without verifying either. Each
   user owns their security model.
-- **Operating systems and kinds of agent machine.** Every sandbox in the specification is
-  Linux today: the baseline assumes a POSIX system with `bash` and `python3`, so a provider
-  that also offers machines of another kind declares only its Linux sandboxes. The
-  specification is built so that a later version can add another operating system — macOS,
-  Windows, Android, iOS or any other — or another kind of agent machine entirely, without
-  changing anything a Linux provider or client relies on. Runtimes that run only code
+- **Systems and kinds of agent machine.** This version defines one system, `linux`. Every gate,
+  knob and fact in it is defined for Linux sandboxes, and a provider that also offers machines
+  of another kind declares only its Linux sandboxes. A later version may define another system,
+  an operating system or another kind of agent machine, as a new value of `system` with its own
+  complete baseline. Runtimes that run only code
   compiled for them, such as WebAssembly components and JavaScript isolates, grant
   capabilities per interface, and the controls an agent harness applies to processes on its
   own host: this version does not describe those machines, and a later version may, under
   the same additive rules.
 
-  Whatever a later version adds for another operating system or another kind of machine,
-  these two rules already hold, so that it can only add:
-
-  - A class, declaration or request that names no operating system or machine kind means <!-- rule: scope/linux-is-the-default -->
-    Linux.
-  - A version that lets a sandbox be another operating system or another kind of machine <!-- rule: scope/other-systems-are-additive -->
-    **MUST** add that as an optional word whose absence means Linux, and **MUST NOT** change
-    what a class, declaration or request that names none means.
+  - A class, declaration or request that names no system means Linux. <!-- rule: scope/linux-is-the-default -->
+  - A version that defines another system **MUST** add it as a new value of `system`, **MUST** <!-- rule: scope/other-systems-are-additive -->
+    keep the Linux baseline, and **MUST NOT** change what a class, declaration or request that
+    names no system means, or what a result about a Linux class or its resources means.
+  - Before a class of another system may be offered, the version that defines it **MUST** define, <!-- rule: scope/new-baseline-complete -->
+    for that system: its complete baseline; the gates, knobs and facts that apply to it; the
+    operations its classes serve; how a request and a declaration name it; its baseline tests,
+    counted and digested per system so that reports of other systems keep their standing; and
+    how account-wide reads (`list`, `snapshot.list`, `image.list`) and provider-wide limits keep
+    a consumer that names no system correct.
+  - A class that does not meet the Linux baseline **MUST NOT** be offered as a Linux class: not <!-- rule: scope/no-disguised-linux -->
+    by leaving `system` out, not through a field that a reader ignores, and not through an
+    extension.
 - **Account quotas.** How many sandboxes an account may run at once, and how fast it may
   create them, belong to the account and change on request. Whoever holds the account knows
   its own.

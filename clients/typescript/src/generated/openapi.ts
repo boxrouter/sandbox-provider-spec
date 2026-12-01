@@ -308,9 +308,9 @@ export type SandboxClass = {
      */
     name: string;
     /**
-     * The operating system that a sandbox of this class runs. 1.x defines only `linux`, which is also what a class that leaves the field out runs. A reader leaves out a class that names a value it does not define, before it checks or reads anything else in the class (rule `provider-api/other-systems-left-out`), so a later minor can add another system without changing what any consumer does with the classes it reads.
+     * The system of the class's sandboxes, which names the baseline they meet. 1.x defines only `linux`, which is also what a class that leaves the field out runs. A reader leaves out a class that names a value it does not define, before it reads anything else in the class (rule `provider-api/other-systems-left-out`).
      */
-    os?: string;
+    system?: string;
     /**
      * True means a router serves this class: its facts are the union of the routes behind it, each claim holds on its own, and provider-api.md section 27 applies. False (the default) means one provider serves it.
      */
