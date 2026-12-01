@@ -3,6 +3,12 @@
 Notable changes to the specification and its tools. [GOVERNANCE.md](GOVERNANCE.md#versioning)
 says what each kind of release may change.
 
+## 0.11.0 — 2026-12-01
+
+- The discovery class field `os` is now `system`; a class that leaves it out runs Linux, and
+  section 13 of the specification states the obligations a version owes before it may offer a
+  class of another system.
+
 ## 0.10.27 — 2026-11-30
 
 - Refreshed provider reports from the prober.
