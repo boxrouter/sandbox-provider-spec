@@ -19,11 +19,13 @@ identity in the reports is `RouterDriver` 0.11.0, and the run history is committ
   for this provider (`arch.arm64`, `libc.musl`, `package_manager.apk/dnf/pacman/none`,
   `root.by_default`, `disk_in_memory.true`) — the honest negative results the variant probes are
   designed to produce — and `error` on `on_memory_exhausted.process_killed` and
-  `on_memory_exhausted.sandbox_ended`: the probes size their allocation against the 512 MiB they ask
-  for, while this provider's smallest class delivers 2048 MiB, so guest memory never exhausts and no
-  kill can be observed. Over-delivery is spec-legal ("a declared size has at least that much"), the
-  probes are unprovable for any class larger than the probe's assumption, neither value is claimed
-  anywhere in the declaration, and the report is committed unmodified as the honesty model requires.
+  `on_memory_exhausted.sandbox_ended`: the probes create with a 512 MiB memory minimum and cap
+  their allocation at twice that ask, while the sandbox the create delivers exceeds the cap, so
+  the allocator finishes before guest memory ever exhausts and no kill can be observed. A minimum
+  is a floor — delivering more is spec-legal — so the rows are unprovable for any provider whose
+  delivery outlasts the probe's hardcoded calibration, regardless of how memory exhaustion actually
+  behaves. Neither value is claimed anywhere in the declaration, and the report is committed
+  unmodified as the honesty model requires.
 
 ## What the reports cover
 
