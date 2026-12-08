@@ -1,0 +1,46 @@
+spec: sandbox-provider-spec/0.1
+provider: gravixlayer
+class: default
+# Every non-unknown value rests on a granular proof in a committed tester report; everything
+# else is unknown or absent. The coverage run's in-guest probes establish the seven facts below;
+# the catalog facts (sizes, regions, default size) await per-size evidence runs, and no gate is
+# claimed because discovery claims none. evidence.md says what each rests on and what is left out.
+verified:
+  date: 2026-12-07
+  sdks: {"sandbox-provider-spec": "0.11.0"}
+resources:
+  arch: [amd64]
+  root: [sudo]
+  package_manager: apt
+  libc: glibc
+  disk_in_memory: false
+  max_run_seconds:
+    at_least: 600
+  max_process_seconds:
+    at_least: 600
+  kernel: unknown
+  sizes: unknown
+  regions: unknown
+gates: {}
+evidence:
+  resources.arch:
+    tests: [coverage.facts.arch.amd64]
+    report: reports/tester-default-coverage.json
+  resources.root:
+    tests: [coverage.facts.root.sudo]
+    report: reports/tester-default-coverage.json
+  resources.package_manager:
+    tests: [coverage.facts.package_manager.apt]
+    report: reports/tester-default-coverage.json
+  resources.libc:
+    tests: [coverage.facts.libc.glibc]
+    report: reports/tester-default-coverage.json
+  resources.disk_in_memory:
+    tests: [coverage.facts.disk_in_memory.false]
+    report: reports/tester-default-coverage.json
+  resources.max_run_seconds:
+    tests: [coverage.facts.max_run]
+    report: reports/tester-default-coverage.json
+  resources.max_process_seconds:
+    tests: [coverage.facts.max_process]
+    report: reports/tester-default-coverage.json
